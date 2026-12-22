@@ -215,6 +215,21 @@ nav button{font-size:11.5px}
 .mmD{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.mmD .chip{white-space:nowrap}.mmD input{padding:10px;font-size:15px;min-width:0}
 .svSeek{width:100%;accent-color:var(--ac)}
 .mmAl{background:#3a2a22;border-radius:14px;padding:10px 13px;display:flex;flex-direction:column;gap:3px;font-size:14px;font-weight:700;color:#ffd0c2;margin-bottom:10px}
+#vToday,#vMe{gap:10px}
+#vToday .hero svg,#vToday .hero img{max-height:78px;width:auto}
+#vToday .bub{padding:9px 12px;font-size:14.5px}
+#vToday .goal{padding:10px 15px;border-radius:18px}#vToday .goal div{font-size:21px}
+#vToday .seg button{padding:9px 4px}
+#vToday .list{padding:2px 14px}#vToday .list .row{padding:8px 0}
+#vToday .big{padding:14px}
+#vToday .tcard{padding:10px 13px}
+#vMe .two button{padding:9px 8px;font-size:16px}
+.mSet{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.mR{display:flex;align-items:center;gap:8px}.mR>span{font-size:13px;color:var(--sub);font-weight:700;min-width:28px;flex:none}
+.mR .chips{flex-wrap:nowrap;gap:6px}.mR .chip{padding:7px 11px}
+.mR .spd button{padding:8px}.mSet .gS{margin:0}
+.mTg{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid var(--line);padding-top:2px}.mTg .sw{padding:6px 0}.mTg .sw+.sw{border-top:0}
+.mMenu{padding:2px 14px}.mMenu .sw{width:100%;padding:11px 0}.mMenu .sw .ico{width:18px;height:18px}
 /* gate */
 #gate{align-items:center;justify-content:center;gap:14px;text-align:center}
 #gBox{width:100%;max-width:330px;display:flex;flex-direction:column;gap:14px;align-items:stretch}
@@ -1134,7 +1149,7 @@ function streak(){var s={};logs().forEach(function(x){s[x.date]=1;});var d=new D
 function rToday(){
   var b=block(),w=week(),p=me(),its=items(H.place),st=streak();
   var h='<div class="top"><div class="brand">콕이<span>랑</span></div><button class="pill" id="tWho">'+(H.who==='wife'?'아내':'남편')+' · '+esc(p.lv)+'</button></div>';
-  h+='<div class="hero">'+kok(76)+'<div class="bub"><b>'+(w%8+1)+'주차 · '+esc(b.n)+'</b>'+hello()+(st>1?'. '+st+'일째 연속이에요!':'. 오늘 훈련을 시작해 볼까요?')+'</div></div>';
+  h+='<div class="hero">'+kok(60)+'<div class="bub"><b>'+(w%8+1)+'주차 · '+esc(b.n)+'</b>'+hello()+(st>1?'. '+st+'일째 연속이에요!':'. 오늘 훈련을 시작해 볼까요?')+'</div></div>';
   if(week()>=8){var nx=NEXTLV[p.lv]||p.lv;h+='<button class="tcard" id="tNext" style="background:var(--card2)"><span class="ic">'+ic('check')+'</span><span><small>8주 계획을 마쳤어요</small><b>'+(nx!==p.lv?nx+'급 계획으로 올라가기':p.lv+'급 계획 다시, 더 빠르게')+'</b><span class="t">누르면 1주차부터 새로 시작해요</span></span></button>';}
   h+='<div class="goal"><small>이번 주 목표 하나</small><div>'+esc(b.goal)+'</div></div>';
   h+='<div class="seg seg3"><button data-pl="stretch" class="'+(H.place==='stretch'?'on':'')+'">'+ic('shield')+'스트레칭 '+totMin('stretch')+'분</button><button data-pl="home" class="'+(H.place==='home'?'on':'')+'">'+ic('home')+'집 '+totMin('home')+'분</button><button data-pl="court" class="'+(H.place==='court'?'on':'')+'">'+ic('court')+'코트 '+totMin('court')+'분</button></div>';
@@ -1235,17 +1250,18 @@ function logRecv(){LG=null;sheet('<div class="pnH"><h3>기록 받기</h3><button
 
 /* ---------- 화면: 나 ---------- */
 function rMe(){
-  var p=me();
+  var p=me(),L=LV[p.lv];
   var h='<div class="top"><h2>나</h2></div>';
   h+='<div class="two"><button data-who="me" class="'+(H.who!=='wife'?'on':'')+'">남편<small>'+esc(H.prof.me.lv)+' · '+H.prof.me.shape+'칸</small></button><button data-who="wife" class="'+(H.who==='wife'?'on':'')+'">아내<small>'+esc(H.prof.wife.lv)+' · '+H.prof.wife.shape+'칸</small></button></div>';
-  h+='<div class="card"><div class="lab" style="margin-top:0">급수</div><div class="chips">'+['초심','D','C','B','A'].map(function(l){return '<button class="chip'+(p.lv===l?' on':'')+'" data-lv="'+l+'">'+l+'</button>';}).join('')+'</div>';
-  var L=LV[p.lv];h+='<div class="lab">스텝 빠르기 (칸이 바뀌는 간격)</div><div class="spd"><button data-mi="1">'+ic('minus')+'느리게</button><b>'+stepIv().toFixed(2).replace(/0$/,'')+'초</b><button data-mi="-1">'+ic('plus')+'빠르게</button></div><div class="gS" style="margin-top:6px">'+esc(p.lv)+' 기본 '+L.iv+'초 · 30초 하고 30초 쉬기 '+L.sets+'번'+(p.lv==='B'||p.lv==='A'?' · 계획은 C와 같아요':'')+'</div>';
-  h+='<div class="lab">라켓 잡는 손</div><div class="chips"><button class="chip'+(p.hand==='R'?' on':'')+'" data-hand="R">오른손</button><button class="chip'+(p.hand==='L'?' on':'')+'" data-hand="L">왼손</button></div>';
-  h+='<div class="lab">스텝 칸</div><div class="chips"><button class="chip'+(p.shape===8?' on':'')+'" data-sh="8">8칸</button><button class="chip'+(p.shape===6?' on':'')+'" data-sh="6">6칸</button></div></div>';
-  h+='<div class="card" style="padding:4px 14px"><div class="sw">음성 안내<button class="tg'+(H.voice?' on':'')+'" data-tg="voice" aria-label="음성"></button></div><div class="sw">신호음<button class="tg'+(H.sound?' on':'')+'" data-tg="sound" aria-label="신호음"></button></div></div>';
-  h+='<div class="card" style="padding:4px 14px"><button class="sw" style="width:100%" id="mRe">8주 계획 처음부터<span style="color:var(--sub)">'+(week()%8+1)+'주차</span></button><button class="sw" style="width:100%" id="mVid">참고 영상 모음<span></span></button></div>';
-  if(!isApp())h+='<button class="big" id="mInst" style="background:var(--card2);color:#fff">'+ic('home')+'콕이랑 앱으로 설치</button>';
-  h+='<div class="card" style="padding:4px 14px"><button class="sw" style="width:100%" id="mBk">기록 백업 파일 저장<span style="color:var(--sub)">폰에 파일로</span></button><button class="sw" style="width:100%" id="mRs">백업 파일 불러오기<span style="color:var(--sub)">다른 폰·새 주소로</span></button><input type="file" id="mFile" accept=".json,application/json" style="display:none"></div>';
+  var ch=function(on,attr,v,t){return '<button class="chip'+(on?' on':'')+'" '+attr+'="'+v+'">'+t+'</button>';};
+  h+='<div class="card mSet"><div class="mR"><span>급수</span><div class="chips">'+['초심','D','C','B','A'].map(function(l){return ch(p.lv===l,'data-lv',l,l);}).join('')+'</div></div>';
+  h+='<div class="mR"><span>손</span><div class="chips">'+ch(p.hand==='R','data-hand','R','오른손')+ch(p.hand==='L','data-hand','L','왼손')+'</div><span style="margin-left:6px">칸</span><div class="chips">'+ch(p.shape===8,'data-sh',8,'8칸')+ch(p.shape===6,'data-sh',6,'6칸')+'</div></div>';
+  h+='<div class="mR"><span>스텝</span><div class="spd"><button data-mi="1">'+ic('minus')+'느리게</button><b>'+stepIv().toFixed(2).replace(/0$/,'')+'초</b><button data-mi="-1">'+ic('plus')+'빠르게</button></div></div>';
+  h+='<div class="gS">'+esc(p.lv)+' 기본 '+L.iv+'초 간격 · 30초 하고 30초 쉬기 '+L.sets+'번'+(p.lv==='B'||p.lv==='A'?' · 계획은 C와 같아요':'')+'</div>';
+  h+='<div class="mTg"><div class="sw">음성 안내<button class="tg'+(H.voice?' on':'')+'" data-tg="voice" aria-label="음성"></button></div><div class="sw">신호음<button class="tg'+(H.sound?' on':'')+'" data-tg="sound" aria-label="신호음"></button></div></div></div>';
+  h+='<div class="card mMenu"><button class="sw" id="mRe">8주 계획 처음부터<span style="color:var(--sub)">'+(week()%8+1)+'주차</span></button><button class="sw" id="mVid">참고 영상 모음<span></span></button>';
+  if(!isApp())h+='<button class="sw" id="mInst"><span>콕이랑 앱으로 설치</span><span style="color:var(--ac)">'+ic('home')+'</span></button>';
+  h+='<button class="sw" id="mBk">기록 백업 파일 저장<span style="color:var(--sub)">폰에 파일로</span></button><button class="sw" id="mRs">백업 파일 불러오기<span style="color:var(--sub)">다른 폰·새 주소로</span></button><input type="file" id="mFile" accept=".json,application/json" style="display:none"></div>';
   h+='<div class="muted">자세와 전술 설명은 일반 원칙이에요. 코치님 말씀이 먼저예요.</div>';
   $('vMe').innerHTML=h;
 }
