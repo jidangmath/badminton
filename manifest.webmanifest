@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "콕이랑 · 배드민턴 훈련",
+  "short_name": "콕이랑",
+  "description": "콕이와 함께하는 배드민턴 복식 훈련",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e261b",
+  "theme_color": "#0e261b",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
