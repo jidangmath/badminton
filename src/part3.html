@@ -143,7 +143,7 @@ function instGo(){if(INST){INST.prompt();INST.userChoice.then(function(){INST=nu
   var ios=/iPhone|iPad|iPod/.test(navigator.userAgent),h='<div class="pnH"><h3>앱으로 설치</h3><button class="chip" data-x="1">닫기</button></div>';
   if(!onSite())h+='<div>지금 화면은 미리보기라서 설치가 안 돼요. 아래 주소를 폰의 기본 브라우저(아이폰은 사파리, 안드로이드는 크롬)로 연 뒤 다시 이 버튼을 눌러 주세요.</div><a class="vid" href="'+SITE+'" target="_blank" rel="noopener"><span class="ic">'+ic('home')+'</span><span><b>콕이랑 열기</b><span>'+SITE.replace('https://','')+'</span></span></a>';
   else if(ios)h+='<ol class="steps"><li>사파리 아래쪽 <b>공유 버튼</b>(네모에 위 화살표)을 눌러요</li><li><b>홈 화면에 추가</b>를 눌러요</li><li>오른쪽 위 <b>추가</b>를 누르면 끝이에요</li></ol><div class="muted" style="text-align:left">아이폰은 사파리에서만 설치할 수 있어요.</div>';
-  else h+='<ol class="steps"><li>크롬 오른쪽 위 <b>⋮ 메뉴</b>를 눌러요</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요</li><li><b>설치</b>를 누르면 끝이에요</li></ol>';
+  else h+='<div class="miss" style="background:var(--card2)"><b style="color:var(--ac)">설치 창이 안 뜨면</b>이미 설치되어 있을 때가 많아요. 크롬은 이미 설치된 앱의 설치 창은 다시 띄우지 않아요. 홈 화면이나 앱 목록에서 콕이랑 아이콘을 찾아 열어 보세요.</div><div class="lab">아이콘이 없다면</div><ol class="steps"><li>크롬 오른쪽 위 <b>⋮ 메뉴</b>를 눌러요</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요</li><li><b>설치</b>를 누르면 끝이에요</li></ol>';
   sheet(h);}
 var BKK=['kokiran','bhubLog','kokQ','kokT','kokStar','kokGames','kokPair','kokSB'];
 function bkSave(){var o={app:'kokiran',v:1,at:new Date().toISOString(),data:{}};BKK.forEach(function(k){var v=localStorage.getItem(k);if(v!=null)o.data[k]=v;});
