@@ -176,8 +176,9 @@ function sbDraw(){var L=SB.flip?'b':'a',Rr=SB.flip?'a':'b';
   h+='<div class="sbMsg">'+(SB.msg?esc(SB.msg):esc(sbServer())+' 서브')+'</div>';
   h+='<div class="sbRow">'+half(L)+half(Rr)+'</div>';
   if(SB.pend&&Date.now()<SB.pend.until){var t=SB.pend.t;h+='<div class="sbWhy"><small>'+(t==='a'?'우리 득점':'상대 득점')+' 이유</small>'+WHY[t].map(function(w,i){return '<button class="chip" data-sbw="'+i+'">'+w+'</button>';}).join('')+'</div>';}
+  h+='<button class="sbLU" id="sbU2">되돌리기</button>';
   h+='<div class="sbBot"><button class="chip" id="sbF">좌우 바꾸기</button><button class="chip'+(SBS.why?' on':'')+'" id="sbWy">이유 기록 '+(SBS.why?'켬':'끔')+'</button><button class="chip" id="sbN">새 경기</button></div>';
-  $('sbBody').innerHTML=h;}
+  $('sbBody').innerHTML=h;$('sbBody').classList.add('sbPlay');}
 function sbOpen(na,nb){if(na)SBS.na=na;if(nb)SBS.nb=nb;lsSet('kokSB',SBS);sbSetup();$('sb').classList.add('on');}
 function sbSetup(){var inp=function(id,v){return '<input class="sbIn" id="'+id+'" value="'+esc(v)+'" maxlength="6">';};
   var num=function(k,lab,opts){return '<div class="lab">'+lab+'</div><div class="chips">'+opts.map(function(o){return '<button class="chip'+(SBS[k]===o?' on':'')+'" data-sbs="'+k+':'+o+'">'+(o||'없음')+'</button>';}).join('')+'</div>';};
@@ -186,7 +187,7 @@ function sbSetup(){var inp=function(id,v){return '<input class="sbIn" id="'+id+'
   h+='<div class="lab">먼저 서브</div><div class="chips"><button class="chip'+(SBS.first==='a'?' on':'')+'" data-sbs="first:a">우리</button><button class="chip'+(SBS.first==='b'?' on':'')+'" data-sbs="first:b">상대</button></div><div class="muted" style="text-align:left;margin-top:6px">첫 칸에 적은 사람이 오른쪽 코트에서 시작해요.</div></div>';
   h+='<div class="card">'+num('to','몇 점 경기',[25,21,15])+num('ch','코트 체인지',[13,11,8,0])+num('du','듀스 시작',[24,20,14])+num('cap','최대 점수',[0,30,29])+'</div>';
   h+='<button class="big" id="sbGo">'+ic('play')+'경기 시작</button>';
-  $('sbBody').innerHTML=h;SB=null;}
+  $('sbBody').innerHTML=h;$('sbBody').classList.remove('sbPlay');SB=null;}
 function sbReadNames(){['sbA0','sbA1','sbB0','sbB1'].forEach(function(id,i){var e=$(id);if(!e)return;var v=e.value.trim()||(i<2?['나','짝'][i]:['상대1','상대2'][i-2]);if(i<2)SBS.na[i]=v;else SBS.nb[i-2]=v;});lsSet('kokSB',SBS);}
 function sbEnd(){var w=SB.over,min=Math.max(1,Math.round((Date.now()-SB.t0)/60000));
   var g={d:dkey(new Date()),a:SB.a,b:SB.b,na:SBS.na.slice(),nb:SBS.nb.slice(),min:min,why:SB.why.slice(),to:SBS.to};
@@ -194,7 +195,7 @@ function sbEnd(){var w=SB.over,min=Math.max(1,Math.round((Date.now()-SB.t0)/6000
   var h='<div class="sbTop"><span></span><b>경기 끝</b><span></span></div><div style="text-align:center;margin:10px 0;display:flex;flex-direction:column;align-items:center">'+kok(90)+'<div class="rName">'+(w==='a'?'우리 승리!':'다음엔 이겨요')+'</div><div class="sbFin">'+SB.a+' : '+SB.b+'</div><div class="muted">'+min+'분 · 도구 탭에 저장했어요</div></div>';
   if(g.why.length)h+=whySum(g.why);
   h+='<div class="two"><button class="big" style="background:var(--card2);color:#fff" id="sbBack">되돌리기</button><button class="big" style="background:var(--ac);color:#1a1a1a" id="sbN">새 경기</button></div>';
-  $('sbBody').innerHTML=h;}
+  $('sbBody').innerHTML=h;$('sbBody').classList.remove('sbPlay');}
 function whySum(W){var c={a:{},b:{}};W.forEach(function(x){c[x[0]][x[1]]=(c[x[0]][x[1]]||0)+1;});
   var part=function(t,lab){var k=Object.keys(c[t]).sort(function(p,q){return c[t][q]-c[t][p];});if(!k.length)return '';return '<div class="lab">'+lab+'</div>'+k.map(function(x){return '<div class="wbar"><span>'+esc(x)+'</span><i style="width:'+Math.min(100,c[t][x]*12)+'%"></i><b>'+c[t][x]+'</b></div>';}).join('');};
   return '<div class="card">'+part('a','우리가 점수를 얻은 방법')+part('b','우리가 점수를 잃은 이유')+'</div>';}
@@ -205,7 +206,7 @@ $('sbBody').onclick=function(e){var b=hb(e);if(!b)return;var p=b.getAttribute('d
   if(!SB)return;
   if(p){sbPoint(p);return;}
   if(w!==null&&SB.pend){SB.why.push([SB.pend.t,WHY[SB.pend.t][+w]]);SB.pend=null;sbDraw();return;}
-  if(b.id==='sbU'){sbUndo();return;}
+  if(b.id==='sbU'||b.id==='sbU2'){sbUndo();return;}
   if(b.id==='sbBack'){var G=lsGet('kokGames',[]);G.shift();lsSet('kokGames',G);sbUndo();return;}
   if(b.id==='sbF'){SB.flip=!SB.flip;sbDraw();return;}
   if(b.id==='sbWy'){SBS.why=!SBS.why;lsSet('kokSB',SBS);SB.pend=null;sbDraw();return;}
