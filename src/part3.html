@@ -13,6 +13,7 @@ function rToday(){
   var sm=H.place==='stretch';
   h+='<div class="list'+(sm?' l2':'')+'">'+its.map(function(x,i){return '<button class="row" data-ti="'+i+'">'+(sm?'':'<span class="ic">'+ic(x.ic)+'</span>')+'<span class="n">'+esc(x.n)+(DV[x.n]&&!sm?'<small class="see">'+ic('eye')+'보기</small>':'')+'</span><span class="m">'+x.min+'분</span></button>';}).join('')+'</div>';
   h+='<button class="big" id="tGo">'+ic('play')+(sm?'스트레칭 시작':'콕이랑 시작')+'</button>';
+  if(INST&&!isApp())h+='<button class="tcard" id="tInst" style="background:var(--card2)"><span class="ic">'+ic('home')+'</span><span><small>주소창 없이 전체 화면으로</small><b>콕이랑 앱으로 설치</b></span></button>';
   var tc=todayCard(),tg=libGet(tc[0],tc[1]);
   h+='<button class="tcard" data-tc="'+tc[0]+':'+tc[1]+'"><span class="ic">'+ic(tg.c.ic)+'</span><span><small>오늘의 카드 · '+esc(tg.c.n)+'</small><b>'+esc(tg.x[1])+'</b><span class="t">'+esc(tg.x[2])+'</span></span></button>';
   $('vToday').innerHTML=h;
@@ -22,6 +23,7 @@ $('vToday').onclick=function(e){var b=hb(e);if(!b)return;
   if(b.id==='tGo'){runStart();return;}
   var ti=b.getAttribute('data-ti');if(ti!==null){itemSheet(items(H.place)[+ti]);return;}
   if(b.id==='tWho'){go('vMe');return;}
+  if(b.id==='tInst'){instGo();return;}
   if(b.id==='tNext'){var p=me(),nx=NEXTLV[p.lv]||p.lv;if(nx===p.lv){var c=LV[p.lv]||LV.D;p.iv=Math.max(1,Math.round((stepIv()-0.25)*100)/100);}else{p.lv=nx;delete p.iv;}H.start=dkey(mon(new Date()));hSave();say(nx+'급 계획을 시작해요');rToday();return;}
   var tc=b.getAttribute('data-tc');if(tc){var q=tc.split(':');cardSheet(q[0],+q[1]);}
 };
@@ -112,6 +114,7 @@ function rMe(){
   h+='<div class="lab">스텝 칸</div><div class="chips"><button class="chip'+(p.shape===8?' on':'')+'" data-sh="8">8칸</button><button class="chip'+(p.shape===6?' on':'')+'" data-sh="6">6칸</button></div></div>';
   h+='<div class="card" style="padding:4px 14px"><div class="sw">음성 안내<button class="tg'+(H.voice?' on':'')+'" data-tg="voice" aria-label="음성"></button></div><div class="sw">신호음<button class="tg'+(H.sound?' on':'')+'" data-tg="sound" aria-label="신호음"></button></div></div>';
   h+='<div class="card" style="padding:4px 14px"><button class="sw" style="width:100%" id="mRe">8주 계획 처음부터<span style="color:var(--sub)">'+(week()%8+1)+'주차</span></button><button class="sw" style="width:100%" id="mVid">참고 영상 모음<span></span></button></div>';
+  if(!isApp())h+='<button class="big" id="mInst" style="background:var(--card2);color:#fff">'+ic('home')+'콕이랑 앱으로 설치</button>';
   h+='<div class="card" style="padding:4px 14px"><button class="sw" style="width:100%" id="mBk">기록 백업 파일 저장<span style="color:var(--sub)">폰에 파일로</span></button><button class="sw" style="width:100%" id="mRs">백업 파일 불러오기<span style="color:var(--sub)">다른 폰·새 주소로</span></button><input type="file" id="mFile" accept=".json,application/json" style="display:none"></div>';
   h+='<div class="muted">자세와 전술 설명은 일반 원칙이에요. 코치님 말씀이 먼저예요.</div>';
   $('vMe').innerHTML=h;
@@ -128,8 +131,20 @@ $('vMe').onclick=function(e){var b=hb(e);if(!b)return;var p=me(),v;
   if(b.id==='mTip'){sheet('<div class="pnH"><h3>복식 규칙과 팁</h3><button class="chip" data-x="1">닫기</button></div><div class="gS">눈을 감고 장면을 떠올리며 읽어요. 일반 원칙이라 코치님 말씀이 먼저예요.</div><div class="tipl">'+TIPS.map(function(t){return '<div><b><span style="color:var(--ac);font-size:12px;margin-right:6px">'+esc(t[0])+'</span>'+esc(t[1])+'</b><span>'+esc(t[2])+'</span></div>';}).join('')+'</div>');return;}
   if(b.id==='mVid'){vidSheet(0);return;}
   if(b.id==='mBk'){bkSave();return;}
+  if(b.id==='mInst'){instGo();return;}
   if(b.id==='mRs'){$('mFile').click();return;}
 };
+var INST=null,SITE='https://jidangmath.github.io/badminton/';
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();INST=e;if(view==='vMe')rMe();if(view==='vToday')rToday();});
+window.addEventListener('appinstalled',function(){INST=null;try{localStorage.setItem('kokInst','1');}catch(x){}if(view==='vMe')rMe();});
+function isApp(){try{return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}catch(e){return false;}}
+function onSite(){return location.hostname==='jidangmath.github.io';}
+function instGo(){if(INST){INST.prompt();INST.userChoice.then(function(){INST=null;rMe();});return;}
+  var ios=/iPhone|iPad|iPod/.test(navigator.userAgent),h='<div class="pnH"><h3>앱으로 설치</h3><button class="chip" data-x="1">닫기</button></div>';
+  if(!onSite())h+='<div>지금 화면은 미리보기라서 설치가 안 돼요. 아래 주소를 폰의 기본 브라우저(아이폰은 사파리, 안드로이드는 크롬)로 연 뒤 다시 이 버튼을 눌러 주세요.</div><a class="vid" href="'+SITE+'" target="_blank" rel="noopener"><span class="ic">'+ic('home')+'</span><span><b>콕이랑 열기</b><span>'+SITE.replace('https://','')+'</span></span></a>';
+  else if(ios)h+='<ol class="steps"><li>사파리 아래쪽 <b>공유 버튼</b>(네모에 위 화살표)을 눌러요</li><li><b>홈 화면에 추가</b>를 눌러요</li><li>오른쪽 위 <b>추가</b>를 누르면 끝이에요</li></ol><div class="muted" style="text-align:left">아이폰은 사파리에서만 설치할 수 있어요.</div>';
+  else h+='<ol class="steps"><li>크롬 오른쪽 위 <b>⋮ 메뉴</b>를 눌러요</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요</li><li><b>설치</b>를 누르면 끝이에요</li></ol>';
+  sheet(h);}
 var BKK=['kokiran','bhubLog','kokQ','kokT','kokStar','kokGames','kokPair','kokSB'];
 function bkSave(){var o={app:'kokiran',v:1,at:new Date().toISOString(),data:{}};BKK.forEach(function(k){var v=localStorage.getItem(k);if(v!=null)o.data[k]=v;});
   var blob=new Blob([JSON.stringify(o)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kokiran-backup-'+dkey(new Date())+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
