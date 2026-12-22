@@ -13,6 +13,7 @@ function rToday(){
   var sm=H.place==='stretch';
   h+='<div class="list'+(sm?' l2':'')+'">'+its.map(function(x,i){return '<button class="row" data-ti="'+i+'">'+(sm?'':'<span class="ic">'+ic(x.ic)+'</span>')+'<span class="n">'+esc(x.n)+(DV[x.n]&&!sm?'<small class="see">'+ic('eye')+'보기</small>':'')+'</span><span class="m">'+x.min+'분</span></button>';}).join('')+'</div>';
   h+='<button class="big" id="tGo">'+ic('play')+(sm?'스트레칭 시작':'콕이랑 시작')+'</button>';
+  var pa=(typeof mmAlerts==='function'?mmAlerts():[]).filter(function(x){return x.indexOf('아픈')>=0;});if(pa.length)h+='<div class="mmAl"><div>'+esc(pa[0])+'</div></div>';
   if(INST&&!isApp())h+='<button class="tcard" id="tInst" style="background:var(--card2)"><span class="ic">'+ic('home')+'</span><span><small>주소창 없이 전체 화면으로</small><b>콕이랑 앱으로 설치</b></span></button>';
   var tc=todayCard(),tg=libGet(tc[0],tc[1]);
   h+='<button class="tcard" data-tc="'+tc[0]+':'+tc[1]+'"><span class="ic">'+ic(tg.c.ic)+'</span><span><small>오늘의 카드 · '+esc(tg.c.n)+'</small><b>'+esc(tg.x[1])+'</b><span class="t">'+esc(tg.x[2])+'</span></span></button>';
@@ -80,6 +81,7 @@ $('vLearn').onclick=function(e){var b=hb(e);if(!b)return;var c=b.getAttribute('d
   if(k!==null){if(k.indexOf(':')>0){var z=k.split(':');cardSheet(z[0],+z[1]);}else cardSheet(libCat,+k);}};
 $('vLearn').addEventListener('input',function(e){if(e.target.id==='lbQ'){libQ=e.target.value;$('lbRes').innerHTML=libResHtml();}});
 $('pn').onclick=function(e){var b=hb(e);if(!b||b.disabled)return;
+  var mm=b.getAttribute('data-mm');if(mm){var q=mm.split(':'),m=mmGet();if(q[0]==='sh')m.sh=Math.max(0,m.sh+(+q[1]));else if(q[0]==='pain'){var dd=daysSince(m.pain[q[1]]);if(dd>=0&&dd<=3)delete m.pain[q[1]];else m.pain[q[1]]=dkey(new Date());}else m[q[0]]=dkey(new Date());lsSet('kokMemo',m);mmSheet();if(view==='vTool')rTool();if(view==='vToday')rToday();return;}
   if(b.id==='bkGo'&&BKIN){Object.keys(BKIN.data).forEach(function(k){if(BKK.indexOf(k)>=0)localStorage.setItem(k,BKIN.data[k]);});location.reload();return;}
   if(b.id==='gmDel'){if(!b.getAttribute('data-c')){b.setAttribute('data-c','1');b.textContent='한 번 더 누르면 지워요';return;}var G=lsGet('kokGames',[]);G.splice(+b.getAttribute('data-gi'),1);lsSet('kokGames',G);sheetX();rTool();return;}
   var stz=b.getAttribute('data-star');if(stz){var z=stz.split(':'),g=libGet(z[0],+z[1]),on=starTog(z[0],g.x);b.classList.toggle('on',on);b.textContent=on?'★':'☆';if(libCat===null||libCat==='★')rLearn();return;}
@@ -145,7 +147,7 @@ function instGo(){if(INST){INST.prompt();INST.userChoice.then(function(){INST=nu
   else if(ios)h+='<ol class="steps"><li>사파리 아래쪽 <b>공유 버튼</b>(네모에 위 화살표)을 눌러요</li><li><b>홈 화면에 추가</b>를 눌러요</li><li>오른쪽 위 <b>추가</b>를 누르면 끝이에요</li></ol><div class="muted" style="text-align:left">아이폰은 사파리에서만 설치할 수 있어요.</div>';
   else h+='<div class="miss" style="background:var(--card2)"><b style="color:var(--ac)">설치 창이 안 뜨면</b>이미 설치되어 있을 때가 많아요. 크롬은 이미 설치된 앱의 설치 창은 다시 띄우지 않아요. 홈 화면이나 앱 목록에서 콕이랑 아이콘을 찾아 열어 보세요.</div><div class="lab">아이콘이 없다면</div><ol class="steps"><li>크롬 오른쪽 위 <b>⋮ 메뉴</b>를 눌러요</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요</li><li><b>설치</b>를 누르면 끝이에요</li></ol>';
   sheet(h);}
-var BKK=['kokiran','bhubLog','kokQ','kokT','kokStar','kokGames','kokPair','kokSB'];
+var BKK=['kokiran','bhubLog','kokQ','kokT','kokStar','kokGames','kokPair','kokSB','kokCnt','kokMemo'];
 function bkSave(){var o={app:'kokiran',v:1,at:new Date().toISOString(),data:{}};BKK.forEach(function(k){var v=localStorage.getItem(k);if(v!=null)o.data[k]=v;});
   var blob=new Blob([JSON.stringify(o)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kokiran-backup-'+dkey(new Date())+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
   sheet('<div class="pnH"><h3>백업 파일 저장</h3><button class="chip" data-x="1">닫기</button></div><div>파일이 내려받기 폴더에 저장돼요. 파일이 안 보이면 아래 글자를 길게 눌러 복사해 메모에 붙여 두어도 돼요.</div><textarea class="sbIn" rows="4" style="text-align:left;font-size:12px" readonly>'+esc(JSON.stringify(o))+'</textarea>');}
