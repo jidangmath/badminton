@@ -184,7 +184,10 @@ function mon(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDa
 function startD(){if(!H.start){H.start=dkey(mon(new Date()));hSave();}var a=H.start.split('-');return new Date(+a[0],+a[1]-1,+a[2]);}
 function week(){return Math.max(0,Math.round((mon(new Date())-startD())/(7*864e5)));}
 function block(){return PLAN[planKey()][Math.floor(week()/2)%4];}
+var STR_PICK=[0,1,2,4,8,10];
 function items(place){
+  if(place==='stretch'){var sc=LIB.filter(function(c){return c.id==='stretch';})[0];
+    return STR_PICK.map(function(i){var x=sc.it[i],st=String(x[3]).split('|');return {k:'do',ic:'shield',n:x[1].replace('운동 전: ',''),min:1,cue:st.slice(0,2).join(' · '),v:x[5]||'warmup',fig:x[7]||'',nr:1};});}
   var b=block(),L=LV[me().lv]||LV.D;
   return b[place].map(function(it){
     if(it[0]==='step')return {k:'step',ic:'step',n:'랜덤 스텝',min:Math.round(L.sets*(L.work+L.rest)/60),cue:'켜진 칸으로 가서 치는 동작, 그리고 가운데로',v:'footwork'};

@@ -7,9 +7,9 @@ function build(custom){
   its.forEach(function(x,i){
     if(x.k==='step'){for(var s=0;s<L.sets;s++){sg.push({t:'step',it:i,x:x,sec:L.work,set:s+1,of:L.sets});if(s<L.sets-1)sg.push({t:'breath',it:i,sec:L.rest,set:s+2,of:L.sets});}}
     else sg.push({t:'do',it:i,x:x,sec:x.min*60});
-    if(i<its.length-1)sg.push({t:'rest',it:i,sec:60,nx:its[i+1]});
+    if(i<its.length-1&&!x.nr)sg.push({t:'rest',it:i,sec:60,nx:its[i+1]});
   });
-  return {custom:!!custom,its:its,sg:sg,i:-1,end:0,left:0,pause:false,el:0,last:-1,cueT:0,lit:-1,q:null,qa:-1,iv:stepIv(),tip:null};
+  return {custom:!!custom,stretch:!custom&&H.place==='stretch',its:its,sg:sg,i:-1,end:0,left:0,pause:false,el:0,last:-1,cueT:0,lit:-1,q:null,qa:-1,iv:stepIv(),tip:null};
 }
 function runStart(custom){
   try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.resume)ac.resume();}catch(e){}
@@ -20,9 +20,10 @@ function runStop(){if(!R)return;clearInterval(R.timer);R=null;$('run').classList
 function seg(){return R.sg[R.i];}
 function segNext(){
   R.i++;R.lit=-1;
+  if(R.i>=R.sg.length&&R.stretch){runStop();H.place=H.prevPlace||'home';hSave();go('vToday');say('몸이 풀렸어요. 이제 훈련을 시작해 볼까요?');return;}
   if(R.i>=R.sg.length){var mins=Math.max(5,Math.round(R.el/60/5)*5),its=R.its;runStop();afterShow(mins,its);return;}
   var s=seg();R.left=s.sec;R.end=Date.now()+s.sec*1000;R.cueT=Date.now()+600;
-  if(s.t==='ready'){if(R.custom){R.end=Date.now()+3000;R.left=3;say('따라 하기. '+R.its[0].n);}else say('콕이랑 시작해요. 이번 주 목표는, '+block().goal+'.');}
+  if(s.t==='ready'){if(R.custom){R.end=Date.now()+3000;R.left=3;say('따라 하기. '+R.its[0].n);}else if(R.stretch)say('스트레칭부터 해요. 천천히, 아프지 않게.');else say('콕이랑 시작해요. 이번 주 목표는, '+block().goal+'.');}
   else if(s.t==='step'){beep(1200);vib(120);say(s.set===1?'랜덤 스텝 '+s.of+'세트. 시작':s.set+'세트 시작');}
   else if(s.t==='do'){beep(880);vib(150);say(s.x.n+', '+s.x.min+'분. '+s.x.cue);}
   else if(s.t==='breath'){beep(500);R.tip=TIPS[deck('kokT',TIPS.length)];say('숨 고르기. '+R.tip[1]+'. '+R.tip[2]);}
@@ -82,7 +83,7 @@ $('rBody').onclick=function(e){var b=hb(e);if(!b||!R)return;var q=b.getAttribute
 $('rPause').onclick=function(){if(!R)return;if(R.pause){R.pause=false;R.end=Date.now()+R.left*1000;R.cueT=Date.now()+500;}else{R.pause=true;try{speechSynthesis.cancel();}catch(e){}}draw();};
 $('rNext').onclick=function(){if(R)segNext();};
 $('rX').onclick=function(){if(!R)return;var b=$('rX');if(b.getAttribute('data-c')!=='1'){b.setAttribute('data-c','1');b.style.background='var(--warn)';setTimeout(function(){b.removeAttribute('data-c');b.style.background='';},2500);return;}
-  b.removeAttribute('data-c');b.style.background='';if(R.el>=300){var mins=Math.max(5,Math.round(R.el/60/5)*5),its=R.its;runStop();afterShow(mins,its);}else runStop();};
+  b.removeAttribute('data-c');b.style.background='';if(R.el>=300&&!R.stretch){var mins=Math.max(5,Math.round(R.el/60/5)*5),its=R.its;runStop();afterShow(mins,its);}else runStop();};
 
 /* ---------- 끝나고: 기록 → 영상 ---------- */
 var AF=null;

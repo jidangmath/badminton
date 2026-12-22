@@ -8,15 +8,16 @@ function rToday(){
   var h='<div class="top"><div class="brand">콕이<span>랑</span></div><button class="pill" id="tWho">'+(H.who==='wife'?'아내':'남편')+' · '+esc(p.lv)+'</button></div>';
   h+='<div class="hero">'+kok(76)+'<div class="bub"><b>'+(w%8+1)+'주차 · '+esc(b.n)+'</b>'+hello()+(st>1?'. '+st+'일째 연속이에요!':'. 오늘 훈련을 시작해 볼까요?')+'</div></div>';
   h+='<div class="goal"><small>이번 주 목표 하나</small><div>'+esc(b.goal)+'</div></div>';
-  h+='<div class="seg"><button data-pl="home" class="'+(H.place==='home'?'on':'')+'">'+ic('home')+'집 '+totMin('home')+'분</button><button data-pl="court" class="'+(H.place==='court'?'on':'')+'">'+ic('court')+'코트 '+totMin('court')+'분</button></div>';
-  h+='<div class="list">'+its.map(function(x,i){return '<button class="row" data-ti="'+i+'"><span class="ic">'+ic(x.ic)+'</span><span class="n">'+esc(x.n)+(DV[x.n]?'<small class="see">'+ic('eye')+'보기</small>':'')+'</span><span class="m">'+x.min+'분</span></button>';}).join('')+'</div>';
-  h+='<button class="big" id="tGo">'+ic('play')+'콕이랑 시작</button>';
+  h+='<div class="seg seg3"><button data-pl="stretch" class="'+(H.place==='stretch'?'on':'')+'">'+ic('shield')+'스트레칭 '+totMin('stretch')+'분</button><button data-pl="home" class="'+(H.place==='home'?'on':'')+'">'+ic('home')+'집 '+totMin('home')+'분</button><button data-pl="court" class="'+(H.place==='court'?'on':'')+'">'+ic('court')+'코트 '+totMin('court')+'분</button></div>';
+  var sm=H.place==='stretch';
+  h+='<div class="list'+(sm?' l2':'')+'">'+its.map(function(x,i){return '<button class="row" data-ti="'+i+'">'+(sm?'':'<span class="ic">'+ic(x.ic)+'</span>')+'<span class="n">'+esc(x.n)+(DV[x.n]&&!sm?'<small class="see">'+ic('eye')+'보기</small>':'')+'</span><span class="m">'+x.min+'분</span></button>';}).join('')+'</div>';
+  h+='<button class="big" id="tGo">'+ic('play')+(sm?'스트레칭 시작':'콕이랑 시작')+'</button>';
   var tc=todayCard(),tg=libGet(tc[0],tc[1]);
   h+='<button class="tcard" data-tc="'+tc[0]+':'+tc[1]+'"><span class="ic">'+ic(tg.c.ic)+'</span><span><small>오늘의 카드 · '+esc(tg.c.n)+'</small><b>'+esc(tg.x[1])+'</b><span class="t">'+esc(tg.x[2])+'</span></span></button>';
   $('vToday').innerHTML=h;
 }
 $('vToday').onclick=function(e){var b=hb(e);if(!b)return;
-  var pl=b.getAttribute('data-pl');if(pl){H.place=pl;hSave();rToday();return;}
+  var pl=b.getAttribute('data-pl');if(pl){if(pl!=='stretch')H.prevPlace=pl;H.place=pl;hSave();rToday();return;}
   if(b.id==='tGo'){runStart();return;}
   var ti=b.getAttribute('data-ti');if(ti!==null){itemSheet(items(H.place)[+ti]);return;}
   if(b.id==='tWho'){go('vMe');return;}
@@ -62,7 +63,7 @@ function fieldsHtml(L){return '<div class="lab">코치님 한마디</div><input 
 function readFields(L){var c=$('fC'),n=$('fN'),l=$('fL');if(c)L.coach=c.value.trim();if(n){L.next=n.value.trim();L.good='';}if(l)L.link=l.value.trim();}
 function saveLG(){var a=logs();if(LG.id)a=a.map(function(x){return x.id===LG.id?LG:x;});else{LG.id='e'+Date.now().toString(36)+Math.floor(Math.random()*1e3);LG.ts=Date.now();a.push(LG);}logsSave(a);}
 function itemSheet(x){if(!x)return;var h='<div class="pnH"><span class="pill" style="padding:5px 10px">'+x.min+'분</span><button class="chip" data-x="1">닫기</button></div>';
-  h+='<h3 style="margin:0;font-size:22px">'+esc(x.n)+'</h3>'+visHtml(x.n);
+  h+='<h3 style="margin:0;font-size:22px">'+esc(x.n)+'</h3>'+(DV[x.n]?visHtml(x.n):x.fig&&FIG[x.fig]?'<div class="fig">'+figSvg(x.fig)+'</div>':'');
   h+='<div class="goal" style="padding:12px 14px"><div style="font-size:17px;margin:0">'+esc(x.cue)+'</div></div>';
   if(x.v&&VD[x.v])h+=vidHtml(x.v,true);
   sheet(h);$('pn').scrollTop=0;}
