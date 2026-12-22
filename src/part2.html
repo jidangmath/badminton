@@ -119,7 +119,8 @@ var TIPS=[
 ];
 
 /* ---------- 추천 영상 ---------- */
-var VT={grip:'그립',clear:'하이클리어',drop:'드롭',footwork:'풋워크',split:'스플릿 스텝',serve:'숏서브',receive:'서브 리시브',net:'헤어핀',drive:'드라이브',block:'스매시 수비',smash:'스매시',rotation:'복식 자리·로테이션',warmup:'준비운동',stretch:'스트레칭',legs:'하체·스텝 운동',footdrill:'스텝 훈련',tactics:'복식 전술',rules:'복식 규칙',backclear:'백핸드 클리어',push:'푸시',lift:'리프트',injury:'부상 예방'};
+var VT={grip:'그립',clear:'하이클리어',drop:'드롭',footwork:'풋워크',split:'스플릿 스텝',serve:'숏서브',receive:'서브 리시브',net:'헤어핀',drive:'드라이브',block:'스매시 수비',smash:'스매시',rotation:'복식 자리·로테이션',warmup:'준비운동',stretch:'스트레칭',legs:'하체·스텝 운동',footdrill:'스텝 훈련',tactics:'복식 전술',rules:'복식 규칙',backclear:'백핸드 클리어',push:'푸시',lift:'리프트',injury:'부상 예방',mixed:'혼합복식',lefty:'왼손잡이 복식',watch:'복식 경기 보는 눈',defense:'수비 자세',mistake:'복식에서 피할 플레이',backhand:'백핸드 기초',netplay:'네트 앞 플레이',racket:'라켓 고르기'};
+var VG=[['기술',['grip','clear','drop','smash','drive','net','netplay','push','lift','backhand','backclear','serve','receive','block','defense']],['스텝 · 몸',['footwork','split','footdrill','legs','warmup','stretch','injury']],['복식',['rotation','tactics','mixed','lefty','watch','mistake']],['규칙 · 장비',['rules','racket']]];
 // [영상 id, 짧은 제목, 채널, 길이] — 제목과 채널로 고른 추천(일반 레슨), 코치님 설명이 먼저
 var VD={
  grip:[['giXK9YAeJEI','입문자용 라켓 그립','장기린(국가대표 출신)','7:44'],['OAsIhsbZbTU','겁나 자세한 배드민턴 그립','풀스윙','4:02']],
@@ -143,6 +144,14 @@ var VD={
  push:[['dGbgUaBVUBM','푸시 기초부터 실수 줄이기','달인콕TV','7:09'],['JdEvhRMoCy0','푸시 잘하는 핵심 3가지','마형TV','8:52']],
  lift:[['g7ICYRlPSt0','언더클리어 레슨','김포의아들','6:35'],['lLzE2OHYpvw','언더 클리어 꿀팁','Big Minton','10:53']],
  injury:[['qwOuBqkHQWo','어깨·팔꿈치·손목 부상 예방','척추관절TV','11:25'],['tpmqFUpWNZo','무릎·발목 부상 가이드','척추관절TV','8:43']],
+ mixed:[['-amLgcTi0V8','혼복 단기 속성 필승 비법','full-swing','6:12'],['ZlgjjSHNa7Q','혼합복식 리시브와 수비 요령','콕콕배드민턴','6:10'],['LRkHiRb_xHc','혼합복식을 따로 배워야 하는 이유','엘스TV','9:27']],
+ lefty:[['zeX4zd77S9w','가운데 공, 왼손+오른손이면 누가?','랠리25','4:52'],['pwz1vv92CY8','오른손·왼손 상황별 공략','콕콕배드민턴','8:16']],
+ watch:[['nAqYcyBkk4k','복식에서 알아야 할 최소한의 지식 (D·C조)','변두리콕TV','5:19'],['483ANhuYzJM','복식 위치 선정, 이렇게만','변두리콕TV','4:24'],['ZbRjnROzyqo','이용대가 알려주는 복식의 정석','원더플레이','22:11']],
+ defense:[['_AlVtucWMqo','든든한 수비 자세 6가지','민턴독학 아나조','8:17'],['xHyLaKNL2-w','고수의 수비 자세 디테일','마형TV','12:26']],
+ mistake:[['VyTAetbhbHA','복식에서 하지 말아야 할 5가지','마형TV','10:13'],['SR1qLSBK6Pc','복식 기본 자리 3가지','마형TV','14:07']],
+ backhand:[['OG4lRG0JcwU','하루 2분 백핸드 기본 스윙','민턴독학 아나조','2:08'],['2n7mzfHBMxw','백핸드 드라이브, 그립의 시작','인호코치','22:53']],
+ netplay:[['5785XGFyHMY','네트 앞 13가지 기법','배드민턴 여행','8:27']],
+ racket:[['TqJGaO1VQlY','라켓 살 때 중요한 5가지','민턴로그','14:43'],['4J8QgutdfjQ','나에게 맞는 라켓 찾기','마형TV','14:14']],
  rotation:[['zaew3ORmQ2E','로테이션 가장 쉽게','김포의아들','8:18'],['ChA7xNT7h-o','누가 앞, 누가 뒤?','풀스윙','15:52']]
 };
 var CH=['풀스윙 배드민턴'];
@@ -701,7 +710,7 @@ function rLearn(){
 function vidFor(cid,x){var t=x[1];
   if(/푸시/.test(t))return 'push';if(/리프트/.test(t))return 'lift';if(/백핸드 클리어/.test(t))return 'backclear';
   if(x[5])return x[5];
-  var K=[[/스트레칭|늘리기/,'stretch'],[/몸풀기/,'warmup'],[/스매시/,'smash'],[/드롭/,'drop'],[/드라이브/,'drive'],[/수비|버티/,'block'],[/네트|헤어핀|가로/,'net'],[/서브/,cid==='rule'?'rules':'serve'],[/리시브/,'receive'],[/높게|올렸|올려/,'clear'],[/스텝|첫발|발/,'split']];
+  var K=[[/혼합|혼복/,'mixed'],[/왼손/,'lefty'],[/스트레칭|늘리기/,'stretch'],[/몸풀기/,'warmup'],[/스매시/,'smash'],[/드롭/,'drop'],[/드라이브/,'drive'],[/수비|버티/,'block'],[/네트|헤어핀|가로/,'net'],[/서브/,cid==='rule'?'rules':'serve'],[/리시브/,'receive'],[/높게|올렸|올려/,'clear'],[/스텝|첫발|발/,'split']];
   for(var i=0;i<K.length;i++)if(K[i][0].test(t))return K[i][1];
   return {duo:'rotation',adv:'tactics',feet:'footdrill',body:'legs',rule:'rules',scene:'tactics',think:'tactics',tip:'tactics',mind:'tactics',stretch:'stretch'}[cid]||'';}
 var BODYFIG={'양발 줄넘기':'jump','제자리 빠른 발':'feet','런지':'lunge','스쿼트':'squat','스쿼트 점프':'sqjump','사이드 셔플':'shuffle','종아리 들기':'calf','라인 점프':'line','플랭크':'plank','몸풀기 (운동 전)':'warm','종아리·허벅지 스트레칭 (운동 후)':'calfst','손목·어깨 스트레칭':'shoulder'};
