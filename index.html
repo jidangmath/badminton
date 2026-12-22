@@ -133,9 +133,9 @@ h2{margin:0;font-size:22px;letter-spacing:-.4px}
 .tipl{display:flex;flex-direction:column;gap:8px}
 .tipl div{background:var(--card);border-radius:14px;padding:11px 13px}
 .tipl b{display:block;font-size:15px}.tipl span{font-size:13.5px;color:var(--sub);line-height:1.45}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tile{background:var(--card);border-radius:16px;padding:11px 12px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:0}
-.tile .ic{width:32px;height:32px;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--ac)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.tile{background:var(--card);border-radius:16px;padding:9px 12px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:0}
+.tile .ic{width:28px;height:28px;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--ac)}
 .tile b{font-size:15.5px;line-height:1.25}.tile span:last-child{font-size:12.5px;color:var(--sub)}
 .lrow{width:100%;text-align:left;align-items:flex-start}
 .lrow .n small{display:block;font-size:13px;color:var(--sub);font-weight:500;margin-top:2px;line-height:1.4}
@@ -162,6 +162,22 @@ button.row{width:100%;text-align:left}
 .lvA{background:#1f8a6e;color:#fff}
 .lvf{display:flex;gap:6px;margin:2px 0 10px;overflow-x:auto;flex-shrink:0}.lvf button{flex:none;padding:7px 12px;border-radius:999px;background:var(--card);color:var(--sub);font-weight:800;font-size:14px}.lvf button.on{background:var(--ac);color:#1a1a1a}.lvf small{font-weight:600;opacity:.75}
 .vgh{font-size:13px;font-weight:800;color:var(--ac);margin:6px 2px -2px}
+.sbB{flex:1;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.sbTop{display:flex;align-items:center;justify-content:space-between;gap:8px}.sbTop b{font-size:14px;color:var(--sub);text-align:center}
+.sbMsg{text-align:center;font-weight:900;font-size:18px;color:var(--ac);min-height:24px}
+.sbRow{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:260px}
+.sbH{border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#1d4733;color:#fff;padding:10px 6px}
+.sbH.sba{background:#1f4f9a}.sbH.sbb{background:#3d464e}.sbH.srv{outline:4px solid var(--ac);outline-offset:-4px}
+.sbN{font-size:15px;font-weight:800;opacity:.9;text-align:center}.sbS{font-size:min(30vw,150px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}.sbSv{font-size:13px;font-weight:800;color:var(--ac);min-height:18px}
+.sbWhy{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}.sbWhy small{width:100%;text-align:center;color:var(--sub);font-weight:700}
+.sbBot{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.sbIn{background:var(--card2);border:0;border-radius:12px;padding:11px;color:inherit;font-size:16px;font-weight:700;text-align:center;width:100%;font-family:inherit}
+.sbFin{font-size:64px;font-weight:900;color:var(--ac)}
+.wbar{display:grid;grid-template-columns:92px 1fr 28px;align-items:center;gap:8px;font-size:14px;margin:5px 0}.wbar i{display:block;height:10px;border-radius:5px;background:var(--ac)}.wbar b{text-align:right}
+.prM{display:flex;flex-direction:column;gap:6px}.prM small{color:var(--sub);font-weight:800}.prV{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:19px}.prV span{color:var(--sub);font-size:14px}.prM .chip{align-self:flex-end}
+nav button{font-size:11.5px}
+.lbTools{display:grid;grid-template-columns:1.4fr 1fr;gap:7px;margin-top:7px}.lbTools button{background:var(--card);border-radius:14px;padding:9px;font-weight:800;font-size:14.5px;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--sub)}.lbTools .ico{width:16px;height:16px}
+.chip.star.on{background:var(--ac);color:#1a1a1a}
 /* gate */
 #gate{align-items:center;justify-content:center;gap:14px;text-align:center}
 #gBox{width:100%;max-width:330px;display:flex;flex-direction:column;gap:14px;align-items:stretch}
@@ -201,12 +217,14 @@ button.row{width:100%;text-align:left}
     <section class="view on" id="vToday"></section>
     <section class="view" id="vLearn"></section>
     <section class="view" id="vLog"></section>
+    <section class="view" id="vTool"></section>
     <section class="view" id="vMe"></section>
   </div>
   <nav>
     <button class="on" data-v="vToday"><svg class="ico" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>오늘</button>
     <button data-v="vLearn"><svg class="ico" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 8h6"/></svg>배우기</button>
     <button data-v="vLog"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>기록</button>
+    <button data-v="vTool"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M12 4v14M7 9v4M17 9v4"/></svg>도구</button>
     <button data-v="vMe"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>나</button>
   </nav>
 </div>
@@ -219,6 +237,8 @@ button.row{width:100%;text-align:left}
   <div class="rCtl" id="rCtl"><button id="rPause"></button><button id="rNext" class="pri"></button></div>
 </div>
 
+<div class="scr" id="sb"><div id="sbBody" class="sbB"></div></div>
+<div class="scr" id="pr"><div id="prBody" class="sbB"></div></div>
 <div class="scr" id="after"><div id="aBody" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:14px"></div></div>
 
 <div class="sheet" id="sheet"><div class="pn" id="pn"></div></div>
@@ -383,9 +403,23 @@ var PLAN={
     {n:'공격과 수비 전환',goal:'올라오면 앞뒤, 올리면 좌우',
       home:[['step'],['do','racket','스매시 빈 스윙',3,'몸통이 먼저, 팔은 나중','smash'],['do','shield','수비 블록 동작',3,'라켓 면만 대고 짧게','block']],
       court:[['do','warm','몸풀기',10,'클리어와 드라이브','clear'],['do','bolt','스매시와 블록',15,'한 명이 올려 주면 스매시, 받는 쪽은 블록','block'],['do','bolt','드라이브 공방',15,'낮게 주고받다가 뜨면 공격','drive'],['do','game','게임',20,'내 거, 앞, 뒤 하고 콜해요','rotation']]}
+ ],
+ C:[ {n:'네트 앞 싸움',goal:'라켓은 높게, 먼저 잡기',
+      home:[['step'],['do','net','리시브 푸시 동작',3,'라켓을 세우고 짧게 밀어요','receive'],['do','net','네트 앞 런지',3,'라켓을 내밀고 크게 한 발','net'],['do','grip','그립 전환',3,'포핸드 백핸드를 빠르게','grip']],
+      court:[['do','warm','몸풀기',10,'헤어핀 주고받기','net'],['do','net','헤어핀 주고받기',15,'네트에 붙여 높은 곳에서','net'],['do','net','3구까지만',15,'서브, 리시브, 3구에서 먼저 공격','receive'],['do','game','게임',20,'앞사람은 라켓을 늘 위로','rotation']]},
+    {n:'드라이브와 미드 코트',goal:'짧게 끊고 앞으로',
+      home:[['step'],['do','racket','드라이브 빈 스윙',3,'라켓을 앞에, 짧게 끊어요','drive'],['do','step','스플릿 반응',3,'착지하자마자 첫발','split'],['do','shield','수비 블록 동작',3,'면만 대고 앞쪽 빈 곳으로','block']],
+      court:[['do','warm','몸풀기',10,'반코트 드라이브','drive'],['do','bolt','드라이브 공방',15,'낮게 빠르게, 뜨면 공격','drive'],['do','bolt','스매시와 블록',15,'블록은 앞사람 옆으로','block'],['do','game','게임',20,'드라이브 뒤 한 발 앞으로','rotation']]},
+    {n:'공격 이어 가기',goal:'스매시 뒤 한 발 앞',
+      home:[['step'],['do','racket','스매시 빈 스윙',3,'몸통 먼저, 치고 한 발 앞','smash'],['do','racket','클리어 → 드롭 빈 스윙',4,'같은 자세에서 다른 공','drop'],['do','step','뒤로 가기 스텝',3,'옆으로 서고 뒷발부터','footwork']],
+      court:[['do','warm','몸풀기',10,'클리어와 드롭','clear'],['do','racket','클리어와 드롭 섞기',15,'상대가 못 알아채게','drop'],['do','step','스텝 피딩',15,'구석까지 가서 치는 동작, 10개씩 교대','footwork'],['do','game','게임',20,'공격권을 지키며 이어 가기','tactics']]},
+    {n:'로테이션과 작전',goal:'낮게 치면 앞뒤, 올리면 좌우',
+      home:[['step'],['do','step','스플릿 스텝',3,'상대가 칠 때 살짝 뛰어요','split'],['do','serve','숏서브 동작',3,'같은 동작으로 짧고 낮게','serve'],['do','racket','드라이브 빈 스윙',3,'짧게 끊어 휘둘러요','drive']],
+      court:[['do','warm','몸풀기',10,'드라이브와 클리어','drive'],['do','rot','둘이서 자리 바꾸기',15,'공격은 앞뒤, 수비는 좌우','rotation'],['do','shuttle','서브와 리시브',15,'리시브는 띄우지 않기','receive'],['do','game','게임',20,'작전 하나 정하고 들어가기','tactics']]}
  ]
 };
-function planKey(){return me().lv==='초심'?'B':'D';}
+function planKey(){var l=me().lv;return l==='초심'?'B':l==='D'?'D':'C';}
+var NEXTLV={'초심':'D','D':'C','C':'C','B':'B','A':'A'};
 function mon(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x;}
 function startD(){if(!H.start){H.start=dkey(mon(new Date()));hSave();}var a=H.start.split('-');return new Date(+a[0],+a[1]-1,+a[2]);}
 function week(){return Math.max(0,Math.round((mon(new Date())-startD())/(7*864e5)));}
@@ -894,7 +928,12 @@ function rLearn(){
     var tot=libAll().length;
     h='<div class="top"><h2>배우기</h2><span class="pill">카드 '+tot+'장</span></div>';
     h+='<div class="tiles">'+LIB.map(function(c){return '<button class="tile" data-cat="'+c.id+'"><span class="ic">'+ic(c.ic)+'</span><b>'+esc(c.n)+'</b><span>'+esc(c.d)+' · '+c.it.length+'</span></button>';}).join('')+'</div>';
-    h+='<div class="muted">일반 원칙이에요. 코치님 말씀이 먼저예요.</div>';
+    h+='<div class="lbTools"><button id="lbFind">'+ic('eye')+'카드 찾기</button><button id="lbStar">★ 별표 '+starL().length+'</button></div>';
+  } else if(libCat==='?'){
+    h='<div class="top"><button class="pill" id="lbBack">← 배우기</button></div><input id="lbQ" class="sbIn" style="text-align:left" placeholder="카드 찾기" value="'+esc(libQ)+'"><div id="lbRes">'+libResHtml()+'</div>';
+  } else if(libCat==='★'){
+    var L=starL(),rows=[];L.forEach(function(k){var a=k.split('|'),c=LIB.filter(function(x){return x.id===a[0];})[0];if(!c)return;c.it.forEach(function(x,i){if(x[1]===a.slice(1).join('|'))rows.push(libRow(c.id,i));});});
+    h='<div class="top"><button class="pill" id="lbBack">← 배우기</button><span class="pill">'+rows.length+'장</span></div><h2>별표 카드</h2>'+(rows.length?'<div class="list">'+rows.join('')+'</div>':'<div class="muted">카드를 열고 ☆를 누르면 여기에 모여요. 다시 보고 싶은 카드를 모아 이미지 트레이닝해요.</div>');
   } else {
     var c=LIB.filter(function(x){return x.id===libCat;})[0],lvs=['기본','D','C','B','A'].filter(function(l){return c.it.some(function(x){return x[0]===l;});});
     if(libLv&&lvs.indexOf(libLv)<0)libLv='';var vw=libView(libCat);
@@ -912,10 +951,17 @@ function vidFor(cid,x){var t=x[1];
   return {duo:'rotation',adv:'tactics',feet:'footdrill',body:'legs',rule:'rules',scene:'tactics',think:'tactics',tip:'tactics',mind:'tactics',stretch:'stretch'}[cid]||'';}
 var BODYFIG={'양발 줄넘기':'jump','제자리 빠른 발':'feet','런지':'lunge','스쿼트':'squat','스쿼트 점프':'sqjump','사이드 셔플':'shuffle','종아리 들기':'calf','라인 점프':'line','플랭크':'plank','몸풀기 (운동 전)':'warm','종아리·허벅지 스트레칭 (운동 후)':'calfst','손목·어깨 스트레칭':'shoulder'};
 LIB.forEach(function(c){if(c.id==='body')c.it.forEach(function(x){if(!x[7]&&BODYFIG[x[1]])x[7]=BODYFIG[x[1]];});});
-var libLv='';
+var libLv='',libQ='';
+function starK(cid,x){return cid+'|'+x[1];}
+function starL(){try{return JSON.parse(localStorage.getItem('kokStar'))||[];}catch(e){return [];}}
+function starHas(cid,x){return starL().indexOf(starK(cid,x))>=0;}
+function starTog(cid,x){var L=starL(),k=starK(cid,x),i=L.indexOf(k);if(i>=0)L.splice(i,1);else L.unshift(k);try{localStorage.setItem('kokStar',JSON.stringify(L));}catch(e){}return i<0;}
+function libRow(cid,i){var c=LIB.filter(function(x){return x.id===cid;})[0],x=c.it[i];return '<button class="row lrow" data-card="'+cid+':'+i+'"><span class="lv lv'+esc(x[0])+'">'+esc(x[0])+'</span><span class="n">'+esc(x[1])+'<small>'+esc(c.n)+' · '+esc(x[2])+'</small></span></button>';}
+function libFind(q){var r=[];q=q.trim();if(!q)return r;LIB.forEach(function(c){c.it.forEach(function(x,i){if((x[1]+' '+x[2]+' '+x[3]+' '+(x[4]||'')).indexOf(q)>=0)r.push([c.id,i]);});});return r;}
+function libResHtml(){var r=libFind(libQ);return libQ.trim()?(r.length?'<div class="list">'+r.slice(0,60).map(function(z){return libRow(z[0],z[1]);}).join('')+'</div>':'<div class="muted">찾는 카드가 없어요.</div>'):'<div class="muted">예: 서브, 백핸드, 수비, 스플릿</div>';}
 function libView(cid){var c=LIB.filter(function(x){return x.id===cid;})[0],r=[];c.it.forEach(function(x,i){if(!libLv||x[0]===libLv)r.push(i);});return r;}
 function cardSheet(cid,i){var g=libGet(cid,i);if(!g)return;var x=g.x,st=String(x[3]||'').split('|').filter(Boolean);
-  var h='<div class="pnH"><span class="pill" style="padding:5px 10px">'+esc(g.c.n)+' · '+esc(x[0])+'</span><button class="chip" data-x="1">닫기</button></div>';
+  var h='<div class="pnH"><span class="pill" style="padding:5px 10px">'+esc(g.c.n)+' · '+esc(x[0])+'</span><span style="display:flex;gap:6px"><button class="chip star'+(starHas(cid,x)?' on':'')+'" data-star="'+cid+':'+i+'">'+(starHas(cid,x)?'★':'☆')+'</button><button class="chip" data-x="1">닫기</button></span></div>';
   h+='<h3 style="margin:0;font-size:22px">'+esc(x[1])+'</h3><div class="goal" style="padding:12px 14px"><div style="font-size:17px;margin:0">'+esc(x[2])+'</div></div>';
   if(x[7]&&FIG[x[7]])h+='<div class="fig">'+figSvg(x[7])+'</div>';
   if(st.length)h+='<ol class="steps">'+st.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ol>';
@@ -1049,6 +1095,7 @@ function rToday(){
   var b=block(),w=week(),p=me(),its=items(H.place),st=streak();
   var h='<div class="top"><div class="brand">콕이<span>랑</span></div><button class="pill" id="tWho">'+(H.who==='wife'?'아내':'남편')+' · '+esc(p.lv)+'</button></div>';
   h+='<div class="hero">'+kok(76)+'<div class="bub"><b>'+(w%8+1)+'주차 · '+esc(b.n)+'</b>'+hello()+(st>1?'. '+st+'일째 연속이에요!':'. 오늘 훈련을 시작해 볼까요?')+'</div></div>';
+  if(week()>=8){var nx=NEXTLV[p.lv]||p.lv;h+='<button class="tcard" id="tNext" style="background:var(--card2)"><span class="ic">'+ic('check')+'</span><span><small>8주 계획을 마쳤어요</small><b>'+(nx!==p.lv?nx+'급 계획으로 올라가기':p.lv+'급 계획 다시, 더 빠르게')+'</b><span class="t">누르면 1주차부터 새로 시작해요</span></span></button>';}
   h+='<div class="goal"><small>이번 주 목표 하나</small><div>'+esc(b.goal)+'</div></div>';
   h+='<div class="seg seg3"><button data-pl="stretch" class="'+(H.place==='stretch'?'on':'')+'">'+ic('shield')+'스트레칭 '+totMin('stretch')+'분</button><button data-pl="home" class="'+(H.place==='home'?'on':'')+'">'+ic('home')+'집 '+totMin('home')+'분</button><button data-pl="court" class="'+(H.place==='court'?'on':'')+'">'+ic('court')+'코트 '+totMin('court')+'분</button></div>';
   var sm=H.place==='stretch';
@@ -1063,6 +1110,7 @@ $('vToday').onclick=function(e){var b=hb(e);if(!b)return;
   if(b.id==='tGo'){runStart();return;}
   var ti=b.getAttribute('data-ti');if(ti!==null){itemSheet(items(H.place)[+ti]);return;}
   if(b.id==='tWho'){go('vMe');return;}
+  if(b.id==='tNext'){var p=me(),nx=NEXTLV[p.lv]||p.lv;if(nx===p.lv){var c=LV[p.lv]||LV.D;p.iv=Math.max(1,Math.round((stepIv()-0.25)*100)/100);}else{p.lv=nx;delete p.iv;}H.start=dkey(mon(new Date()));hSave();say(nx+'급 계획을 시작해요');rToday();return;}
   var tc=b.getAttribute('data-tc');if(tc){var q=tc.split(':');cardSheet(q[0],+q[1]);}
 };
 
@@ -1113,11 +1161,17 @@ $('vLearn').onclick=function(e){var b=hb(e);if(!b)return;var c=b.getAttribute('d
   if(c){libCat=c;libLv='';rLearn();$('main').scrollTop=0;return;}
   var lf=b.getAttribute('data-lvf');if(lf!==null){libLv=lf;rLearn();return;}
   if(b.id==='lbBack'){libCat=null;rLearn();return;}
-  if(k!==null)cardSheet(libCat,+k);};
+  if(b.id==='lbFind'){libCat='?';rLearn();var q=$('lbQ');if(q)q.focus();return;}
+  if(b.id==='lbStar'){libCat='★';rLearn();return;}
+  if(k!==null){if(k.indexOf(':')>0){var z=k.split(':');cardSheet(z[0],+z[1]);}else cardSheet(libCat,+k);}};
+$('vLearn').addEventListener('input',function(e){if(e.target.id==='lbQ'){libQ=e.target.value;$('lbRes').innerHTML=libResHtml();}});
 $('pn').onclick=function(e){var b=hb(e);if(!b||b.disabled)return;
+  if(b.id==='bkGo'&&BKIN){Object.keys(BKIN.data).forEach(function(k){if(BKK.indexOf(k)>=0)localStorage.setItem(k,BKIN.data[k]);});location.reload();return;}
+  if(b.id==='gmDel'){if(!b.getAttribute('data-c')){b.setAttribute('data-c','1');b.textContent='한 번 더 누르면 지워요';return;}var G=lsGet('kokGames',[]);G.splice(+b.getAttribute('data-gi'),1);lsSet('kokGames',G);sheetX();rTool();return;}
+  var stz=b.getAttribute('data-star');if(stz){var z=stz.split(':'),g=libGet(z[0],+z[1]),on=starTog(z[0],g.x);b.classList.toggle('on',on);b.textContent=on?'★':'☆';if(libCat===null||libCat==='★')rLearn();return;}
   var vg=b.getAttribute('data-vg');if(vg!==null){vidSheet(+vg);return;}
   var nv=b.getAttribute('data-nav'),fl=b.getAttribute('data-follow');
-  if(nv){var q=nv.split(':');if(libCat&&libCat!==q[0]){libCat=q[0];rLearn();}cardSheet(q[0],+q[1]);return;}
+  if(nv){var q=nv.split(':');if(libCat&&libCat!=='?'&&libCat!=='★'&&libCat!==q[0]){libCat=q[0];rLearn();}cardSheet(q[0],+q[1]);return;}
   if(fl){var g=libGet(fl.split(':')[0],+fl.split(':')[1]),st=String(g.x[3]).split('|');sheetX();runStart([{k:'do',ic:g.c.ic,n:g.x[1],min:g.x[6],cue:st.slice(0,2).join(' · '),v:'',fig:g.x[7]||''}]);return;}
   if(b.getAttribute('data-x')){sheetX();return;}
   var m=b.getAttribute('data-m'),g=b.getAttribute('data-g');
@@ -1141,11 +1195,12 @@ function rMe(){
   var h='<div class="top"><h2>나</h2></div>';
   h+='<div class="two"><button data-who="me" class="'+(H.who!=='wife'?'on':'')+'">남편<small>'+esc(H.prof.me.lv)+' · '+H.prof.me.shape+'칸</small></button><button data-who="wife" class="'+(H.who==='wife'?'on':'')+'">아내<small>'+esc(H.prof.wife.lv)+' · '+H.prof.wife.shape+'칸</small></button></div>';
   h+='<div class="card"><div class="lab" style="margin-top:0">급수</div><div class="chips">'+['초심','D','C','B','A'].map(function(l){return '<button class="chip'+(p.lv===l?' on':'')+'" data-lv="'+l+'">'+l+'</button>';}).join('')+'</div>';
-  var L=LV[p.lv];h+='<div class="lab">스텝 빠르기 (칸이 바뀌는 간격)</div><div class="spd"><button data-mi="1">'+ic('minus')+'느리게</button><b>'+stepIv().toFixed(2).replace(/0$/,'')+'초</b><button data-mi="-1">'+ic('plus')+'빠르게</button></div><div class="gS" style="margin-top:6px">'+esc(p.lv)+' 기본 '+L.iv+'초 · 30초 하고 30초 쉬기 '+L.sets+'번'+(p.lv!=='초심'&&p.lv!=='D'?' · 계획은 D와 같아요':'')+'</div>';
+  var L=LV[p.lv];h+='<div class="lab">스텝 빠르기 (칸이 바뀌는 간격)</div><div class="spd"><button data-mi="1">'+ic('minus')+'느리게</button><b>'+stepIv().toFixed(2).replace(/0$/,'')+'초</b><button data-mi="-1">'+ic('plus')+'빠르게</button></div><div class="gS" style="margin-top:6px">'+esc(p.lv)+' 기본 '+L.iv+'초 · 30초 하고 30초 쉬기 '+L.sets+'번'+(p.lv==='B'||p.lv==='A'?' · 계획은 C와 같아요':'')+'</div>';
   h+='<div class="lab">라켓 잡는 손</div><div class="chips"><button class="chip'+(p.hand==='R'?' on':'')+'" data-hand="R">오른손</button><button class="chip'+(p.hand==='L'?' on':'')+'" data-hand="L">왼손</button></div>';
   h+='<div class="lab">스텝 칸</div><div class="chips"><button class="chip'+(p.shape===8?' on':'')+'" data-sh="8">8칸</button><button class="chip'+(p.shape===6?' on':'')+'" data-sh="6">6칸</button></div></div>';
   h+='<div class="card" style="padding:4px 14px"><div class="sw">음성 안내<button class="tg'+(H.voice?' on':'')+'" data-tg="voice" aria-label="음성"></button></div><div class="sw">신호음<button class="tg'+(H.sound?' on':'')+'" data-tg="sound" aria-label="신호음"></button></div></div>';
-  h+='<div class="card" style="padding:4px 14px"><button class="sw" style="width:100%" id="mRe">8주 계획 처음부터<span style="color:var(--sub)">'+(week()%8+1)+'주차</span></button><button class="sw" style="width:100%" id="mTip">복식 규칙과 팁<span style="color:var(--sub)">'+TIPS.length+'개</span></button><button class="sw" style="width:100%" id="mVid">참고 영상 모음<span></span></button></div>';
+  h+='<div class="card" style="padding:4px 14px"><button class="sw" style="width:100%" id="mRe">8주 계획 처음부터<span style="color:var(--sub)">'+(week()%8+1)+'주차</span></button><button class="sw" style="width:100%" id="mVid">참고 영상 모음<span></span></button></div>';
+  h+='<div class="card" style="padding:4px 14px"><button class="sw" style="width:100%" id="mBk">기록 백업 파일 저장<span style="color:var(--sub)">폰에 파일로</span></button><button class="sw" style="width:100%" id="mRs">백업 파일 불러오기<span style="color:var(--sub)">다른 폰·새 주소로</span></button><input type="file" id="mFile" accept=".json,application/json" style="display:none"></div>';
   h+='<div class="muted">자세와 전술 설명은 일반 원칙이에요. 코치님 말씀이 먼저예요.</div>';
   $('vMe').innerHTML=h;
 }
@@ -1160,7 +1215,16 @@ $('vMe').onclick=function(e){var b=hb(e);if(!b)return;var p=me(),v;
   if(b.id==='mPin'){gOpen('make');return;}
   if(b.id==='mTip'){sheet('<div class="pnH"><h3>복식 규칙과 팁</h3><button class="chip" data-x="1">닫기</button></div><div class="gS">눈을 감고 장면을 떠올리며 읽어요. 일반 원칙이라 코치님 말씀이 먼저예요.</div><div class="tipl">'+TIPS.map(function(t){return '<div><b><span style="color:var(--ac);font-size:12px;margin-right:6px">'+esc(t[0])+'</span>'+esc(t[1])+'</b><span>'+esc(t[2])+'</span></div>';}).join('')+'</div>');return;}
   if(b.id==='mVid'){vidSheet(0);return;}
+  if(b.id==='mBk'){bkSave();return;}
+  if(b.id==='mRs'){$('mFile').click();return;}
 };
+var BKK=['kokiran','bhubLog','kokQ','kokT','kokStar','kokGames','kokPair','kokSB'];
+function bkSave(){var o={app:'kokiran',v:1,at:new Date().toISOString(),data:{}};BKK.forEach(function(k){var v=localStorage.getItem(k);if(v!=null)o.data[k]=v;});
+  var blob=new Blob([JSON.stringify(o)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kokiran-backup-'+dkey(new Date())+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
+  sheet('<div class="pnH"><h3>백업 파일 저장</h3><button class="chip" data-x="1">닫기</button></div><div>파일이 내려받기 폴더에 저장돼요. 파일이 안 보이면 아래 글자를 길게 눌러 복사해 메모에 붙여 두어도 돼요.</div><textarea class="sbIn" rows="4" style="text-align:left;font-size:12px" readonly>'+esc(JSON.stringify(o))+'</textarea>');}
+var BKIN=null;
+document.addEventListener('change',function(e){if(!e.target||e.target.id!=='mFile')return;var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(o.app!=='kokiran'||!o.data)throw 0;BKIN=o;
+  sheet('<div class="pnH"><h3>백업 불러오기</h3><button class="chip" data-x="1">닫기</button></div><div>'+esc((o.at||'').slice(0,10))+'에 저장한 백업이에요. 불러오면 이 폰의 지금 기록은 백업 내용으로 바뀌어요.</div><button class="big" id="bkGo">불러오기</button>');}catch(x){sheet('<div class="pnH"><h3>백업 불러오기</h3><button class="chip" data-x="1">닫기</button></div><div>콕이랑 백업 파일이 아니에요.</div>');}};r.readAsText(f);e.target.value='';});
 function vidSheet(g){var n=0;Object.keys(VD).forEach(function(k){n+=VD[k].length;});
   var h='<div class="pnH"><h3>참고 영상 '+n+'개</h3><button class="chip" data-x="1">닫기</button></div><div class="lvf">'+VG.map(function(x,i){return '<button data-vg="'+i+'" class="'+(i===g?'on':'')+'">'+x[0]+'</button>';}).join('')+'</div>';
   VG[g][1].forEach(function(k){if(!VD[k])return;h+='<div class="vgh">'+esc(VT[k])+'</div>'+vidHtml(k);});
@@ -1170,7 +1234,7 @@ function vidHtml(k,one){var L=VD[k]||[];return (one?L.slice(0,1):L).map(function
 function bwfHtml(){return '<a class="vid" target="_blank" rel="noopener" href="'+BWF+'"><span class="ic">'+ic('yt')+'</span><span><b>세계배드민턴연맹 기초 영상</b><span>Shuttle Time · 영어</span></span></a>';}
 
 function go(v){view=v;[].forEach.call(document.querySelectorAll('.view'),function(s){s.classList.toggle('on',s.id===v);});[].forEach.call(document.querySelectorAll('nav button'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===v);});
-  if(v==='vToday')rToday();else if(v==='vLog')rLog();else if(v==='vLearn')rLearn();else rMe();$('main').scrollTop=0;}
+  if(v==='vToday')rToday();else if(v==='vLog')rLog();else if(v==='vLearn')rLearn();else if(v==='vTool')rTool();else rMe();$('main').scrollTop=0;}
 document.querySelector('nav').onclick=function(e){var b=hb(e);if(b)go(b.getAttribute('data-v'));};
 
 /* ---------- 훈련 진행 ---------- */
@@ -1303,6 +1367,137 @@ $('gBox').onclick=function(e){var b=hb(e);if(!b||b.disabled)return;var k=b.getAt
     else if(G.st==='confirm'){if(v===G.first){H.pin=v;hSave();if(H.who)gClose();else{G.st='who';gDraw();}}else{G.st='make';G.buf='';gDraw();gMsg('두 번이 달라요. 다시 정해 주세요');}}
     else{if(v===H.pin){if(H.who)gClose();else{G.st='who';gDraw();}}else{G.buf='';gDraw();gMsg('숫자가 달라요');vib(200);}}
   },150);
+};
+
+
+/* ---------- 도구: 점수판 · 짝 뽑기 · 경기 기록 ---------- */
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var SBS=lsGet('kokSB',{to:25,ch:13,du:24,cap:0,why:false,na:['나','짝'],nb:['상대1','상대2'],first:'a'});
+var SB=null;
+function sbNew(){SB={a:0,b:0,serve:SBS.first,pos:{a:SBS.na.slice(),b:SBS.nb.slice()},hist:[],why:[],flip:false,changed:false,over:'',t0:Date.now(),pend:null};}
+function sbServer(){var t=SB.serve;return SB.pos[t][SB[t]%2===0?0:1];}
+function sbWin(){var a=SB.a,b=SB.b,hi=Math.max(a,b),lo=Math.min(a,b);
+  if(SBS.cap&&hi>=SBS.cap)return a>b?'a':'b';
+  if(hi>=SBS.to&&hi-lo>=2)return a>b?'a':'b';
+  if(hi>=SBS.to&&lo<SBS.du)return a>b?'a':'b';return '';}
+function sbPoint(t){if(SB.over)return;
+  SB.hist.push(JSON.stringify({a:SB.a,b:SB.b,serve:SB.serve,pos:SB.pos,flip:SB.flip,changed:SB.changed,why:SB.why.length}));
+  if(t===SB.serve){SB.pos[t]=[SB.pos[t][1],SB.pos[t][0]];}
+  SB[t]++;SB.serve=t;beep(t==='a'?880:660,0,.08);vib(40);
+  var msg='';
+  if(!SB.changed&&(SB.a===SBS.ch||SB.b===SBS.ch)&&SBS.ch>0){SB.changed=true;SB.flip=!SB.flip;msg='코트 체인지';}
+  SB.over=sbWin();
+  var s=SB.serve,o=s==='a'?'b':'a',sp=SB[s]+' 대 '+SB[o];
+  if(SB.over){say('게임. '+SB.a+' 대 '+SB.b);sbEnd();return;}
+  if(SB.a===SB.b&&SB.a>=SBS.du)msg=msg||'듀스';
+  else if(sbGP())msg=msg||'게임 포인트';
+  say(sp+(msg?'. '+msg:''));SB.msg=msg;
+  if(SBS.why)SB.pend={t:t,until:Date.now()+5000};
+  sbDraw();}
+function sbGP(){var a=SB.a,b=SB.b;var na=a+1,nb=b+1;
+  var wa=(function(){var x=SB.a;SB.a=na;var w=sbWin();SB.a=x;return w;})(),wb=(function(){var x=SB.b;SB.b=nb;var w=sbWin();SB.b=x;return w;})();return wa==='a'||wb==='b';}
+function sbUndo(){var h=SB.hist.pop();if(!h)return;var o=JSON.parse(h);SB.a=o.a;SB.b=o.b;SB.serve=o.serve;SB.pos=o.pos;SB.flip=o.flip;SB.changed=o.changed;SB.why.length=o.why;SB.over='';SB.pend=null;SB.msg='';beep(400,0,.08);sbDraw();}
+var WHY={a:['스매시','푸시·네트','드롭','드라이브','상대 범실'],b:['우리 범실','상대 스매시','네트 앞','아웃·폴트','상대 잘함']};
+function sbCourt(){
+  /* 가로 코트: 왼쪽 팀은 오른쪽 코트가 아래, 오른쪽 팀은 오른쪽 코트가 위 */
+  var L=SB.flip?'b':'a',Rr=SB.flip?'a':'b',srv=sbServer();
+  var tag=function(t,i,x,y){var nm=SB.pos[t][i],on=nm===srv&&SB.serve===t;return '<g><rect x="'+(x-30)+'" y="'+(y-11)+'" width="60" height="22" rx="11" fill="'+(on?'var(--ac)':t==='a'?'#2f6df6':'#5b6670')+'"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" font-size="12" font-weight="800" fill="'+(on?'#1a1a1a':'#fff')+'">'+esc(nm).slice(0,5)+'</text></g>';};
+  var h='<svg viewBox="0 0 300 120" width="100%" style="display:block;max-width:420px;margin:0 auto"><rect x="4" y="4" width="292" height="112" rx="4" fill="#2d6a4a" stroke="rgba(255,255,255,.6)"/><path d="M150 0V120" stroke="#fff" stroke-width="3"/><path d="M108 4V116M192 4V116M4 60H108M192 60H296" stroke="rgba(255,255,255,.6)"/>';
+  h+=tag(L,0,56,88)+tag(L,1,56,32)+tag(Rr,0,244,32)+tag(Rr,1,244,88);
+  return h+'</svg>';}
+function sbDraw(){var L=SB.flip?'b':'a',Rr=SB.flip?'a':'b';
+  var nm=function(t){return esc((t==='a'?SBS.na:SBS.nb).join(' · '));};
+  var half=function(t){return '<button class="sbH sb'+t+(SB.serve===t?' srv':'')+'" data-sbp="'+t+'"><span class="sbN">'+nm(t)+'</span><span class="sbS">'+SB[t]+'</span>'+(SB.serve===t?'<span class="sbSv">서브 · '+(SB[t]%2===0?'오른쪽':'왼쪽')+'</span>':'<span class="sbSv"></span>')+'</button>';};
+  var h='<div class="sbTop"><button class="x" id="sbX" aria-label="닫기"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>'+SBS.to+'점 · '+SBS.ch+'점 체인지 · '+SBS.du+' 듀스</b><button class="chip" id="sbU">되돌리기</button></div>';
+  h+=sbCourt();
+  h+='<div class="sbMsg">'+(SB.msg?esc(SB.msg):esc(sbServer())+' 서브')+'</div>';
+  h+='<div class="sbRow">'+half(L)+half(Rr)+'</div>';
+  if(SB.pend&&Date.now()<SB.pend.until){var t=SB.pend.t;h+='<div class="sbWhy"><small>'+(t==='a'?'우리 득점':'상대 득점')+' 이유</small>'+WHY[t].map(function(w,i){return '<button class="chip" data-sbw="'+i+'">'+w+'</button>';}).join('')+'</div>';}
+  h+='<div class="sbBot"><button class="chip" id="sbF">좌우 바꾸기</button><button class="chip'+(SBS.why?' on':'')+'" id="sbWy">이유 기록 '+(SBS.why?'켬':'끔')+'</button><button class="chip" id="sbN">새 경기</button></div>';
+  $('sbBody').innerHTML=h;}
+function sbOpen(na,nb){if(na)SBS.na=na;if(nb)SBS.nb=nb;lsSet('kokSB',SBS);sbSetup();$('sb').classList.add('on');}
+function sbSetup(){var inp=function(id,v){return '<input class="sbIn" id="'+id+'" value="'+esc(v)+'" maxlength="6">';};
+  var num=function(k,lab,opts){return '<div class="lab">'+lab+'</div><div class="chips">'+opts.map(function(o){return '<button class="chip'+(SBS[k]===o?' on':'')+'" data-sbs="'+k+':'+o+'">'+(o||'없음')+'</button>';}).join('')+'</div>';};
+  var h='<div class="sbTop"><button class="x" id="sbX" aria-label="닫기"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>점수판</b><span></span></div>';
+  h+='<div class="card"><div class="lab" style="margin-top:0">우리 팀</div><div class="two">'+inp('sbA0',SBS.na[0])+inp('sbA1',SBS.na[1])+'</div><div class="lab">상대 팀</div><div class="two">'+inp('sbB0',SBS.nb[0])+inp('sbB1',SBS.nb[1])+'</div>';
+  h+='<div class="lab">먼저 서브</div><div class="chips"><button class="chip'+(SBS.first==='a'?' on':'')+'" data-sbs="first:a">우리</button><button class="chip'+(SBS.first==='b'?' on':'')+'" data-sbs="first:b">상대</button></div><div class="muted" style="text-align:left;margin-top:6px">첫 칸에 적은 사람이 오른쪽 코트에서 시작해요.</div></div>';
+  h+='<div class="card">'+num('to','몇 점 경기',[25,21,15])+num('ch','코트 체인지',[13,11,8,0])+num('du','듀스 시작',[24,20,14])+num('cap','최대 점수',[0,30,29])+'</div>';
+  h+='<button class="big" id="sbGo">'+ic('play')+'경기 시작</button>';
+  $('sbBody').innerHTML=h;SB=null;}
+function sbReadNames(){['sbA0','sbA1','sbB0','sbB1'].forEach(function(id,i){var e=$(id);if(!e)return;var v=e.value.trim()||(i<2?['나','짝'][i]:['상대1','상대2'][i-2]);if(i<2)SBS.na[i]=v;else SBS.nb[i-2]=v;});lsSet('kokSB',SBS);}
+function sbEnd(){var w=SB.over,min=Math.max(1,Math.round((Date.now()-SB.t0)/60000));
+  var g={d:dkey(new Date()),a:SB.a,b:SB.b,na:SBS.na.slice(),nb:SBS.nb.slice(),min:min,why:SB.why.slice(),to:SBS.to};
+  var G=lsGet('kokGames',[]);G.unshift(g);lsSet('kokGames',G.slice(0,200));
+  var h='<div class="sbTop"><span></span><b>경기 끝</b><span></span></div><div style="text-align:center;margin:10px 0;display:flex;flex-direction:column;align-items:center">'+kok(90)+'<div class="rName">'+(w==='a'?'우리 승리!':'다음엔 이겨요')+'</div><div class="sbFin">'+SB.a+' : '+SB.b+'</div><div class="muted">'+min+'분 · 도구 탭에 저장했어요</div></div>';
+  if(g.why.length)h+=whySum(g.why);
+  h+='<div class="two"><button class="big" style="background:var(--card2);color:#fff" id="sbBack">되돌리기</button><button class="big" style="background:var(--ac);color:#1a1a1a" id="sbN">새 경기</button></div>';
+  $('sbBody').innerHTML=h;}
+function whySum(W){var c={a:{},b:{}};W.forEach(function(x){c[x[0]][x[1]]=(c[x[0]][x[1]]||0)+1;});
+  var part=function(t,lab){var k=Object.keys(c[t]).sort(function(p,q){return c[t][q]-c[t][p];});if(!k.length)return '';return '<div class="lab">'+lab+'</div>'+k.map(function(x){return '<div class="wbar"><span>'+esc(x)+'</span><i style="width:'+Math.min(100,c[t][x]*12)+'%"></i><b>'+c[t][x]+'</b></div>';}).join('');};
+  return '<div class="card">'+part('a','우리가 점수를 얻은 방법')+part('b','우리가 점수를 잃은 이유')+'</div>';}
+$('sbBody').onclick=function(e){var b=hb(e);if(!b)return;var p=b.getAttribute('data-sbp'),w=b.getAttribute('data-sbw'),s=b.getAttribute('data-sbs');
+  if(b.id==='sbX'){if(SB&&!SB.over&&SB.hist.length&&!b.getAttribute('data-c')){b.setAttribute('data-c','1');b.style.background='var(--warn)';setTimeout(function(){b.removeAttribute('data-c');b.style.background='';},2000);return;}$('sb').classList.remove('on');wake(false);SB=null;rTool();return;}
+  if(s){var q=s.split(':');sbReadNames();SBS[q[0]]=q[0]==='first'?q[1]:+q[1];lsSet('kokSB',SBS);sbSetup();return;}
+  if(b.id==='sbGo'){sbReadNames();sbNew();wake(true);say('경기 시작. '+sbServer()+' 서브');sbDraw();return;}
+  if(!SB)return;
+  if(p){sbPoint(p);return;}
+  if(w!==null&&SB.pend){SB.why.push([SB.pend.t,WHY[SB.pend.t][+w]]);SB.pend=null;sbDraw();return;}
+  if(b.id==='sbU'){sbUndo();return;}
+  if(b.id==='sbBack'){var G=lsGet('kokGames',[]);G.shift();lsSet('kokGames',G);sbUndo();return;}
+  if(b.id==='sbF'){SB.flip=!SB.flip;sbDraw();return;}
+  if(b.id==='sbWy'){SBS.why=!SBS.why;lsSet('kokSB',SBS);SB.pend=null;sbDraw();return;}
+  if(b.id==='sbN'){sbSetup();return;}
+};
+setInterval(function(){if(SB&&SB.pend&&Date.now()>SB.pend.until&&$('sb').classList.contains('on')){SB.pend=null;sbDraw();}},1000);
+
+/* 짝 · 대진 뽑기 */
+var PR=lsGet('kokPair',null);
+function prInit(n,courts,names){var nm=[];for(var i=0;i<n;i++)nm.push((names&&names[i])||String(i+1));PR={nm:nm,courts:courts,g:nm.map(function(){return 0;}),pt:{},op:{},round:0,cur:null,rest:[]};prNext(true);}
+function pk(i,j){return i<j?i+'-'+j:j+'-'+i;}
+function prNext(first){if(!first&&PR.cur){PR.cur.forEach(function(m){m.forEach(function(i){PR.g[i]++;});PR.pt[pk(m[0],m[1])]=(PR.pt[pk(m[0],m[1])]||0)+1;PR.pt[pk(m[2],m[3])]=(PR.pt[pk(m[2],m[3])]||0)+1;[[0,2],[0,3],[1,2],[1,3]].forEach(function(x){var k=pk(m[x[0]],m[x[1]]);PR.op[k]=(PR.op[k]||0)+1;});});}
+  var n=PR.nm.length,k=Math.min(PR.courts,Math.floor(n/4)),ids=PR.nm.map(function(_,i){return i;});
+  ids.sort(function(a,b){return (PR.g[a]-PR.g[b])||(Math.random()-.5);});
+  var play=ids.slice(0,4*k),rest=ids.slice(4*k),best=null,bs=1e9;
+  for(var t=0;t<400;t++){var sh=play.slice().sort(function(){return Math.random()-.5;}),ms=[],sc=0;
+    for(var c=0;c<k;c++){var m=sh.slice(c*4,c*4+4);ms.push(m);sc+=3*((PR.pt[pk(m[0],m[1])]||0)+(PR.pt[pk(m[2],m[3])]||0));[[0,2],[0,3],[1,2],[1,3]].forEach(function(x){sc+=PR.op[pk(m[x[0]],m[x[1]])]||0;});}
+    if(sc<bs){bs=sc;best=ms;if(!sc)break;}}
+  PR.cur=best;PR.rest=rest;PR.round++;lsSet('kokPair',PR);}
+function prDraw(){var h='<div class="sbTop"><button class="x" id="prX" aria-label="닫기"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>짝 · 대진 뽑기</b><span></span></div>';
+  if(!PR){h+='<div class="card"><div class="lab" style="margin-top:0">몇 명?</div><div class="spd"><button data-prn="-1">'+ic('minus')+'</button><b id="prN">'+(window.PRNUM||8)+'명</b><button data-prn="1">'+ic('plus')+'</button></div>';
+    h+='<div class="lab">코트 수</div><div class="chips">'+[1,2,3,4].map(function(c){return '<button class="chip'+((window.PRCRT||1)===c?' on':'')+'" data-prc="'+c+'">'+c+'면</button>';}).join('')+'</div>';
+    h+='<div class="lab">별명 (줄마다 한 명, 비우면 번호)</div><textarea id="prT" rows="4" class="sbIn" style="width:100%;text-align:left" placeholder="1&#10;2&#10;3"></textarea></div>';
+    h+='<button class="big" id="prGo">'+ic('play')+'짝 뽑기</button>';}
+  else{h+='<div class="rKind" style="text-align:center">'+PR.round+'번째 판</div>';
+    PR.cur.forEach(function(m,c){var A=[PR.nm[m[0]],PR.nm[m[1]]],B=[PR.nm[m[2]],PR.nm[m[3]]];h+='<div class="card prM"><small>코트 '+(c+1)+'</small><div class="prV"><b>'+esc(A.join(' · '))+'</b><span>vs</span><b>'+esc(B.join(' · '))+'</b></div><button class="chip" data-prsb="'+c+'">점수판</button></div>';});
+    if(PR.rest.length)h+='<div class="card"><small class="muted">쉬는 사람</small><div style="font-weight:800;font-size:17px;margin-top:4px">'+esc(PR.rest.map(function(i){return PR.nm[i];}).join(', '))+'</div></div>';
+    h+='<button class="big" id="prNx">'+ic('next')+'이번 판 끝 · 다음 판</button><div class="two"><button class="chip" id="prRe">이번 판 다시 섞기</button><button class="chip" id="prRs">처음부터</button></div>';
+    h+='<div class="muted">판 수: '+PR.nm.map(function(x,i){return esc(x)+(/^\d+$/.test(x)?'번':'')+' '+PR.g[i]+'판';}).join(' · ')+'</div>';}
+  $('prBody').innerHTML=h;}
+$('prBody').onclick=function(e){var b=hb(e);if(!b)return;var n=b.getAttribute('data-prn'),c=b.getAttribute('data-prc'),s=b.getAttribute('data-prsb');
+  if(b.id==='prX'){$('pr').classList.remove('on');rTool();return;}
+  if(n){window.PRNUM=Math.max(4,Math.min(24,(window.PRNUM||8)+(+n)));$('prN').textContent=window.PRNUM+'명';return;}
+  if(c){window.PRCRT=+c;var t=$('prT').value;prDraw();$('prT').value=t;return;}
+  if(b.id==='prGo'){var lines=$('prT').value.split('\n').map(function(x){return x.trim();}).filter(Boolean);var cnt=lines.length>=4?lines.length:(window.PRNUM||8);prInit(cnt,window.PRCRT||1,lines);prDraw();return;}
+  if(b.id==='prNx'){prNext(false);prDraw();beep(880,0,.1);return;}
+  if(b.id==='prRe'){PR.round--;prNext(true);prDraw();return;}
+  if(b.id==='prRs'){if(!b.getAttribute('data-c')){b.setAttribute('data-c','1');b.textContent='한 번 더 누르면 처음부터';return;}PR=null;lsSet('kokPair',null);prDraw();return;}
+  if(s!==null){var m=PR.cur[+s];$('pr').classList.remove('on');sbOpen([PR.nm[m[0]],PR.nm[m[1]]],[PR.nm[m[2]],PR.nm[m[3]]]);return;}
+};
+
+/* 도구 탭 */
+function rTool(){var G=lsGet('kokGames',[]);
+  var h='<div class="top"><h2>도구</h2></div>';
+  h+='<div class="tiles"><button class="tile" id="tlSb"><span class="ic">'+ic('game')+'</span><b>점수판</b><span>'+SBS.to+'점 · '+SBS.ch+' 체인지 · '+SBS.du+' 듀스</span></button><button class="tile" id="tlPr"><span class="ic">'+ic('rot')+'</span><b>짝 · 대진 뽑기</b><span>'+(PR?PR.round+'번째 판 진행 중':'클럽에서 여럿이')+'</span></button></div>';
+  if(G.length){var win=G.filter(function(g){return g.a>g.b;}).length;
+    h+='<div class="lab">최근 경기 · '+G.length+'경기 '+win+'승</div><div class="list">'+G.slice(0,8).map(function(g,i){return '<button class="row" data-gm="'+i+'"><span class="lv '+(g.a>g.b?'lvD':'')+'">'+(g.a>g.b?'승':'패')+'</span><span class="n">'+g.a+' : '+g.b+'<small>'+esc(g.d.slice(5).replace('-','/'))+' · '+esc(g.na.join('·'))+' vs '+esc(g.nb.join('·'))+(g.why&&g.why.length?' · 이유 '+g.why.length:'')+'</small></span></button>';}).join('')+'</div>';
+    var all=[];G.forEach(function(g){all=all.concat(g.why||[]);});if(all.length)h+='<div class="lab">전체 경기 이유 모아 보기</div>'+whySum(all);}
+  else h+='<div class="muted" style="margin-top:14px">점수판으로 경기하면 여기에 쌓여요.</div>';
+  $('vTool').innerHTML=h;}
+$('vTool').onclick=function(e){var b=hb(e);if(!b)return;
+  if(b.id==='tlSb'){sbOpen();return;}
+  if(b.id==='tlPr'){prDraw();$('pr').classList.add('on');return;}
+  var gm=b.getAttribute('data-gm');if(gm!==null){var g=lsGet('kokGames',[])[+gm];sheet('<div class="pnH"><h3>'+g.a+' : '+g.b+'</h3><button class="chip" data-x="1">닫기</button></div><div class="muted" style="text-align:left">'+esc(g.d)+' · '+g.min+'분 · '+esc(g.na.join('·'))+' vs '+esc(g.nb.join('·'))+'</div>'+(g.why&&g.why.length?whySum(g.why):'<div class="muted">이유 기록 없이 한 경기예요.</div>')+'<button class="chip" id="gmDel" data-gi="'+gm+'">이 경기 지우기</button>');}
 };
 
 syncQ();

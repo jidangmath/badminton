@@ -131,6 +131,137 @@ $('gBox').onclick=function(e){var b=hb(e);if(!b||b.disabled)return;var k=b.getAt
   },150);
 };
 
+
+/* ---------- 도구: 점수판 · 짝 뽑기 · 경기 기록 ---------- */
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var SBS=lsGet('kokSB',{to:25,ch:13,du:24,cap:0,why:false,na:['나','짝'],nb:['상대1','상대2'],first:'a'});
+var SB=null;
+function sbNew(){SB={a:0,b:0,serve:SBS.first,pos:{a:SBS.na.slice(),b:SBS.nb.slice()},hist:[],why:[],flip:false,changed:false,over:'',t0:Date.now(),pend:null};}
+function sbServer(){var t=SB.serve;return SB.pos[t][SB[t]%2===0?0:1];}
+function sbWin(){var a=SB.a,b=SB.b,hi=Math.max(a,b),lo=Math.min(a,b);
+  if(SBS.cap&&hi>=SBS.cap)return a>b?'a':'b';
+  if(hi>=SBS.to&&hi-lo>=2)return a>b?'a':'b';
+  if(hi>=SBS.to&&lo<SBS.du)return a>b?'a':'b';return '';}
+function sbPoint(t){if(SB.over)return;
+  SB.hist.push(JSON.stringify({a:SB.a,b:SB.b,serve:SB.serve,pos:SB.pos,flip:SB.flip,changed:SB.changed,why:SB.why.length}));
+  if(t===SB.serve){SB.pos[t]=[SB.pos[t][1],SB.pos[t][0]];}
+  SB[t]++;SB.serve=t;beep(t==='a'?880:660,0,.08);vib(40);
+  var msg='';
+  if(!SB.changed&&(SB.a===SBS.ch||SB.b===SBS.ch)&&SBS.ch>0){SB.changed=true;SB.flip=!SB.flip;msg='코트 체인지';}
+  SB.over=sbWin();
+  var s=SB.serve,o=s==='a'?'b':'a',sp=SB[s]+' 대 '+SB[o];
+  if(SB.over){say('게임. '+SB.a+' 대 '+SB.b);sbEnd();return;}
+  if(SB.a===SB.b&&SB.a>=SBS.du)msg=msg||'듀스';
+  else if(sbGP())msg=msg||'게임 포인트';
+  say(sp+(msg?'. '+msg:''));SB.msg=msg;
+  if(SBS.why)SB.pend={t:t,until:Date.now()+5000};
+  sbDraw();}
+function sbGP(){var a=SB.a,b=SB.b;var na=a+1,nb=b+1;
+  var wa=(function(){var x=SB.a;SB.a=na;var w=sbWin();SB.a=x;return w;})(),wb=(function(){var x=SB.b;SB.b=nb;var w=sbWin();SB.b=x;return w;})();return wa==='a'||wb==='b';}
+function sbUndo(){var h=SB.hist.pop();if(!h)return;var o=JSON.parse(h);SB.a=o.a;SB.b=o.b;SB.serve=o.serve;SB.pos=o.pos;SB.flip=o.flip;SB.changed=o.changed;SB.why.length=o.why;SB.over='';SB.pend=null;SB.msg='';beep(400,0,.08);sbDraw();}
+var WHY={a:['스매시','푸시·네트','드롭','드라이브','상대 범실'],b:['우리 범실','상대 스매시','네트 앞','아웃·폴트','상대 잘함']};
+function sbCourt(){
+  /* 가로 코트: 왼쪽 팀은 오른쪽 코트가 아래, 오른쪽 팀은 오른쪽 코트가 위 */
+  var L=SB.flip?'b':'a',Rr=SB.flip?'a':'b',srv=sbServer();
+  var tag=function(t,i,x,y){var nm=SB.pos[t][i],on=nm===srv&&SB.serve===t;return '<g><rect x="'+(x-30)+'" y="'+(y-11)+'" width="60" height="22" rx="11" fill="'+(on?'var(--ac)':t==='a'?'#2f6df6':'#5b6670')+'"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" font-size="12" font-weight="800" fill="'+(on?'#1a1a1a':'#fff')+'">'+esc(nm).slice(0,5)+'</text></g>';};
+  var h='<svg viewBox="0 0 300 120" width="100%" style="display:block;max-width:420px;margin:0 auto"><rect x="4" y="4" width="292" height="112" rx="4" fill="#2d6a4a" stroke="rgba(255,255,255,.6)"/><path d="M150 0V120" stroke="#fff" stroke-width="3"/><path d="M108 4V116M192 4V116M4 60H108M192 60H296" stroke="rgba(255,255,255,.6)"/>';
+  h+=tag(L,0,56,88)+tag(L,1,56,32)+tag(Rr,0,244,32)+tag(Rr,1,244,88);
+  return h+'</svg>';}
+function sbDraw(){var L=SB.flip?'b':'a',Rr=SB.flip?'a':'b';
+  var nm=function(t){return esc((t==='a'?SBS.na:SBS.nb).join(' · '));};
+  var half=function(t){return '<button class="sbH sb'+t+(SB.serve===t?' srv':'')+'" data-sbp="'+t+'"><span class="sbN">'+nm(t)+'</span><span class="sbS">'+SB[t]+'</span>'+(SB.serve===t?'<span class="sbSv">서브 · '+(SB[t]%2===0?'오른쪽':'왼쪽')+'</span>':'<span class="sbSv"></span>')+'</button>';};
+  var h='<div class="sbTop"><button class="x" id="sbX" aria-label="닫기"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>'+SBS.to+'점 · '+SBS.ch+'점 체인지 · '+SBS.du+' 듀스</b><button class="chip" id="sbU">되돌리기</button></div>';
+  h+=sbCourt();
+  h+='<div class="sbMsg">'+(SB.msg?esc(SB.msg):esc(sbServer())+' 서브')+'</div>';
+  h+='<div class="sbRow">'+half(L)+half(Rr)+'</div>';
+  if(SB.pend&&Date.now()<SB.pend.until){var t=SB.pend.t;h+='<div class="sbWhy"><small>'+(t==='a'?'우리 득점':'상대 득점')+' 이유</small>'+WHY[t].map(function(w,i){return '<button class="chip" data-sbw="'+i+'">'+w+'</button>';}).join('')+'</div>';}
+  h+='<div class="sbBot"><button class="chip" id="sbF">좌우 바꾸기</button><button class="chip'+(SBS.why?' on':'')+'" id="sbWy">이유 기록 '+(SBS.why?'켬':'끔')+'</button><button class="chip" id="sbN">새 경기</button></div>';
+  $('sbBody').innerHTML=h;}
+function sbOpen(na,nb){if(na)SBS.na=na;if(nb)SBS.nb=nb;lsSet('kokSB',SBS);sbSetup();$('sb').classList.add('on');}
+function sbSetup(){var inp=function(id,v){return '<input class="sbIn" id="'+id+'" value="'+esc(v)+'" maxlength="6">';};
+  var num=function(k,lab,opts){return '<div class="lab">'+lab+'</div><div class="chips">'+opts.map(function(o){return '<button class="chip'+(SBS[k]===o?' on':'')+'" data-sbs="'+k+':'+o+'">'+(o||'없음')+'</button>';}).join('')+'</div>';};
+  var h='<div class="sbTop"><button class="x" id="sbX" aria-label="닫기"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>점수판</b><span></span></div>';
+  h+='<div class="card"><div class="lab" style="margin-top:0">우리 팀</div><div class="two">'+inp('sbA0',SBS.na[0])+inp('sbA1',SBS.na[1])+'</div><div class="lab">상대 팀</div><div class="two">'+inp('sbB0',SBS.nb[0])+inp('sbB1',SBS.nb[1])+'</div>';
+  h+='<div class="lab">먼저 서브</div><div class="chips"><button class="chip'+(SBS.first==='a'?' on':'')+'" data-sbs="first:a">우리</button><button class="chip'+(SBS.first==='b'?' on':'')+'" data-sbs="first:b">상대</button></div><div class="muted" style="text-align:left;margin-top:6px">첫 칸에 적은 사람이 오른쪽 코트에서 시작해요.</div></div>';
+  h+='<div class="card">'+num('to','몇 점 경기',[25,21,15])+num('ch','코트 체인지',[13,11,8,0])+num('du','듀스 시작',[24,20,14])+num('cap','최대 점수',[0,30,29])+'</div>';
+  h+='<button class="big" id="sbGo">'+ic('play')+'경기 시작</button>';
+  $('sbBody').innerHTML=h;SB=null;}
+function sbReadNames(){['sbA0','sbA1','sbB0','sbB1'].forEach(function(id,i){var e=$(id);if(!e)return;var v=e.value.trim()||(i<2?['나','짝'][i]:['상대1','상대2'][i-2]);if(i<2)SBS.na[i]=v;else SBS.nb[i-2]=v;});lsSet('kokSB',SBS);}
+function sbEnd(){var w=SB.over,min=Math.max(1,Math.round((Date.now()-SB.t0)/60000));
+  var g={d:dkey(new Date()),a:SB.a,b:SB.b,na:SBS.na.slice(),nb:SBS.nb.slice(),min:min,why:SB.why.slice(),to:SBS.to};
+  var G=lsGet('kokGames',[]);G.unshift(g);lsSet('kokGames',G.slice(0,200));
+  var h='<div class="sbTop"><span></span><b>경기 끝</b><span></span></div><div style="text-align:center;margin:10px 0;display:flex;flex-direction:column;align-items:center">'+kok(90)+'<div class="rName">'+(w==='a'?'우리 승리!':'다음엔 이겨요')+'</div><div class="sbFin">'+SB.a+' : '+SB.b+'</div><div class="muted">'+min+'분 · 도구 탭에 저장했어요</div></div>';
+  if(g.why.length)h+=whySum(g.why);
+  h+='<div class="two"><button class="big" style="background:var(--card2);color:#fff" id="sbBack">되돌리기</button><button class="big" style="background:var(--ac);color:#1a1a1a" id="sbN">새 경기</button></div>';
+  $('sbBody').innerHTML=h;}
+function whySum(W){var c={a:{},b:{}};W.forEach(function(x){c[x[0]][x[1]]=(c[x[0]][x[1]]||0)+1;});
+  var part=function(t,lab){var k=Object.keys(c[t]).sort(function(p,q){return c[t][q]-c[t][p];});if(!k.length)return '';return '<div class="lab">'+lab+'</div>'+k.map(function(x){return '<div class="wbar"><span>'+esc(x)+'</span><i style="width:'+Math.min(100,c[t][x]*12)+'%"></i><b>'+c[t][x]+'</b></div>';}).join('');};
+  return '<div class="card">'+part('a','우리가 점수를 얻은 방법')+part('b','우리가 점수를 잃은 이유')+'</div>';}
+$('sbBody').onclick=function(e){var b=hb(e);if(!b)return;var p=b.getAttribute('data-sbp'),w=b.getAttribute('data-sbw'),s=b.getAttribute('data-sbs');
+  if(b.id==='sbX'){if(SB&&!SB.over&&SB.hist.length&&!b.getAttribute('data-c')){b.setAttribute('data-c','1');b.style.background='var(--warn)';setTimeout(function(){b.removeAttribute('data-c');b.style.background='';},2000);return;}$('sb').classList.remove('on');wake(false);SB=null;rTool();return;}
+  if(s){var q=s.split(':');sbReadNames();SBS[q[0]]=q[0]==='first'?q[1]:+q[1];lsSet('kokSB',SBS);sbSetup();return;}
+  if(b.id==='sbGo'){sbReadNames();sbNew();wake(true);say('경기 시작. '+sbServer()+' 서브');sbDraw();return;}
+  if(!SB)return;
+  if(p){sbPoint(p);return;}
+  if(w!==null&&SB.pend){SB.why.push([SB.pend.t,WHY[SB.pend.t][+w]]);SB.pend=null;sbDraw();return;}
+  if(b.id==='sbU'){sbUndo();return;}
+  if(b.id==='sbBack'){var G=lsGet('kokGames',[]);G.shift();lsSet('kokGames',G);sbUndo();return;}
+  if(b.id==='sbF'){SB.flip=!SB.flip;sbDraw();return;}
+  if(b.id==='sbWy'){SBS.why=!SBS.why;lsSet('kokSB',SBS);SB.pend=null;sbDraw();return;}
+  if(b.id==='sbN'){sbSetup();return;}
+};
+setInterval(function(){if(SB&&SB.pend&&Date.now()>SB.pend.until&&$('sb').classList.contains('on')){SB.pend=null;sbDraw();}},1000);
+
+/* 짝 · 대진 뽑기 */
+var PR=lsGet('kokPair',null);
+function prInit(n,courts,names){var nm=[];for(var i=0;i<n;i++)nm.push((names&&names[i])||String(i+1));PR={nm:nm,courts:courts,g:nm.map(function(){return 0;}),pt:{},op:{},round:0,cur:null,rest:[]};prNext(true);}
+function pk(i,j){return i<j?i+'-'+j:j+'-'+i;}
+function prNext(first){if(!first&&PR.cur){PR.cur.forEach(function(m){m.forEach(function(i){PR.g[i]++;});PR.pt[pk(m[0],m[1])]=(PR.pt[pk(m[0],m[1])]||0)+1;PR.pt[pk(m[2],m[3])]=(PR.pt[pk(m[2],m[3])]||0)+1;[[0,2],[0,3],[1,2],[1,3]].forEach(function(x){var k=pk(m[x[0]],m[x[1]]);PR.op[k]=(PR.op[k]||0)+1;});});}
+  var n=PR.nm.length,k=Math.min(PR.courts,Math.floor(n/4)),ids=PR.nm.map(function(_,i){return i;});
+  ids.sort(function(a,b){return (PR.g[a]-PR.g[b])||(Math.random()-.5);});
+  var play=ids.slice(0,4*k),rest=ids.slice(4*k),best=null,bs=1e9;
+  for(var t=0;t<400;t++){var sh=play.slice().sort(function(){return Math.random()-.5;}),ms=[],sc=0;
+    for(var c=0;c<k;c++){var m=sh.slice(c*4,c*4+4);ms.push(m);sc+=3*((PR.pt[pk(m[0],m[1])]||0)+(PR.pt[pk(m[2],m[3])]||0));[[0,2],[0,3],[1,2],[1,3]].forEach(function(x){sc+=PR.op[pk(m[x[0]],m[x[1]])]||0;});}
+    if(sc<bs){bs=sc;best=ms;if(!sc)break;}}
+  PR.cur=best;PR.rest=rest;PR.round++;lsSet('kokPair',PR);}
+function prDraw(){var h='<div class="sbTop"><button class="x" id="prX" aria-label="닫기"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>짝 · 대진 뽑기</b><span></span></div>';
+  if(!PR){h+='<div class="card"><div class="lab" style="margin-top:0">몇 명?</div><div class="spd"><button data-prn="-1">'+ic('minus')+'</button><b id="prN">'+(window.PRNUM||8)+'명</b><button data-prn="1">'+ic('plus')+'</button></div>';
+    h+='<div class="lab">코트 수</div><div class="chips">'+[1,2,3,4].map(function(c){return '<button class="chip'+((window.PRCRT||1)===c?' on':'')+'" data-prc="'+c+'">'+c+'면</button>';}).join('')+'</div>';
+    h+='<div class="lab">별명 (줄마다 한 명, 비우면 번호)</div><textarea id="prT" rows="4" class="sbIn" style="width:100%;text-align:left" placeholder="1&#10;2&#10;3"></textarea></div>';
+    h+='<button class="big" id="prGo">'+ic('play')+'짝 뽑기</button>';}
+  else{h+='<div class="rKind" style="text-align:center">'+PR.round+'번째 판</div>';
+    PR.cur.forEach(function(m,c){var A=[PR.nm[m[0]],PR.nm[m[1]]],B=[PR.nm[m[2]],PR.nm[m[3]]];h+='<div class="card prM"><small>코트 '+(c+1)+'</small><div class="prV"><b>'+esc(A.join(' · '))+'</b><span>vs</span><b>'+esc(B.join(' · '))+'</b></div><button class="chip" data-prsb="'+c+'">점수판</button></div>';});
+    if(PR.rest.length)h+='<div class="card"><small class="muted">쉬는 사람</small><div style="font-weight:800;font-size:17px;margin-top:4px">'+esc(PR.rest.map(function(i){return PR.nm[i];}).join(', '))+'</div></div>';
+    h+='<button class="big" id="prNx">'+ic('next')+'이번 판 끝 · 다음 판</button><div class="two"><button class="chip" id="prRe">이번 판 다시 섞기</button><button class="chip" id="prRs">처음부터</button></div>';
+    h+='<div class="muted">판 수: '+PR.nm.map(function(x,i){return esc(x)+(/^\d+$/.test(x)?'번':'')+' '+PR.g[i]+'판';}).join(' · ')+'</div>';}
+  $('prBody').innerHTML=h;}
+$('prBody').onclick=function(e){var b=hb(e);if(!b)return;var n=b.getAttribute('data-prn'),c=b.getAttribute('data-prc'),s=b.getAttribute('data-prsb');
+  if(b.id==='prX'){$('pr').classList.remove('on');rTool();return;}
+  if(n){window.PRNUM=Math.max(4,Math.min(24,(window.PRNUM||8)+(+n)));$('prN').textContent=window.PRNUM+'명';return;}
+  if(c){window.PRCRT=+c;var t=$('prT').value;prDraw();$('prT').value=t;return;}
+  if(b.id==='prGo'){var lines=$('prT').value.split('\n').map(function(x){return x.trim();}).filter(Boolean);var cnt=lines.length>=4?lines.length:(window.PRNUM||8);prInit(cnt,window.PRCRT||1,lines);prDraw();return;}
+  if(b.id==='prNx'){prNext(false);prDraw();beep(880,0,.1);return;}
+  if(b.id==='prRe'){PR.round--;prNext(true);prDraw();return;}
+  if(b.id==='prRs'){if(!b.getAttribute('data-c')){b.setAttribute('data-c','1');b.textContent='한 번 더 누르면 처음부터';return;}PR=null;lsSet('kokPair',null);prDraw();return;}
+  if(s!==null){var m=PR.cur[+s];$('pr').classList.remove('on');sbOpen([PR.nm[m[0]],PR.nm[m[1]]],[PR.nm[m[2]],PR.nm[m[3]]]);return;}
+};
+
+/* 도구 탭 */
+function rTool(){var G=lsGet('kokGames',[]);
+  var h='<div class="top"><h2>도구</h2></div>';
+  h+='<div class="tiles"><button class="tile" id="tlSb"><span class="ic">'+ic('game')+'</span><b>점수판</b><span>'+SBS.to+'점 · '+SBS.ch+' 체인지 · '+SBS.du+' 듀스</span></button><button class="tile" id="tlPr"><span class="ic">'+ic('rot')+'</span><b>짝 · 대진 뽑기</b><span>'+(PR?PR.round+'번째 판 진행 중':'클럽에서 여럿이')+'</span></button></div>';
+  if(G.length){var win=G.filter(function(g){return g.a>g.b;}).length;
+    h+='<div class="lab">최근 경기 · '+G.length+'경기 '+win+'승</div><div class="list">'+G.slice(0,8).map(function(g,i){return '<button class="row" data-gm="'+i+'"><span class="lv '+(g.a>g.b?'lvD':'')+'">'+(g.a>g.b?'승':'패')+'</span><span class="n">'+g.a+' : '+g.b+'<small>'+esc(g.d.slice(5).replace('-','/'))+' · '+esc(g.na.join('·'))+' vs '+esc(g.nb.join('·'))+(g.why&&g.why.length?' · 이유 '+g.why.length:'')+'</small></span></button>';}).join('')+'</div>';
+    var all=[];G.forEach(function(g){all=all.concat(g.why||[]);});if(all.length)h+='<div class="lab">전체 경기 이유 모아 보기</div>'+whySum(all);}
+  else h+='<div class="muted" style="margin-top:14px">점수판으로 경기하면 여기에 쌓여요.</div>';
+  $('vTool').innerHTML=h;}
+$('vTool').onclick=function(e){var b=hb(e);if(!b)return;
+  if(b.id==='tlSb'){sbOpen();return;}
+  if(b.id==='tlPr'){prDraw();$('pr').classList.add('on');return;}
+  var gm=b.getAttribute('data-gm');if(gm!==null){var g=lsGet('kokGames',[])[+gm];sheet('<div class="pnH"><h3>'+g.a+' : '+g.b+'</h3><button class="chip" data-x="1">닫기</button></div><div class="muted" style="text-align:left">'+esc(g.d)+' · '+g.min+'분 · '+esc(g.na.join('·'))+' vs '+esc(g.nb.join('·'))+'</div>'+(g.why&&g.why.length?whySum(g.why):'<div class="muted">이유 기록 없이 한 경기예요.</div>')+'<button class="chip" id="gmDel" data-gi="'+gm+'">이 경기 지우기</button>');}
+};
+
 syncQ();
 go('vToday');if(!H.who)gOpen('who');
 })();
