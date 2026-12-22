@@ -259,7 +259,7 @@ $('prBody').onclick=function(e){var b=hb(e);if(!b)return;var n=b.getAttribute('d
 /* ---------- 도구 2: 작전판 · 연습 카운터 · 슬로 영상 · 운동 메모 ---------- */
 function xBtn(id){return '<button class="x" id="'+id+'" aria-label="닫기"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';}
 /* 작전판: 세로 코트 200x440, 위쪽이 상대, 아래쪽이 우리 */
-var TBP={atk:{a1:[100,262],a2:[100,380],b1:[60,130],b2:[140,130],s:[100,215]},def:{a1:[55,330],a2:[145,330],b1:[100,170],b2:[100,70],s:[100,120]},srv:{a1:[118,250],a2:[100,370],b1:[70,186],b2:[100,70],s:[112,240]},rcv:{a1:[70,262],a2:[115,350],b1:[130,184],b2:[100,70],s:[128,180]}};
+var TBP={atk:{a1:[100,262],a2:[100,380],b1:[60,130],b2:[140,130],s:[100,215]},def:{a1:[55,330],a2:[145,330],b1:[100,170],b2:[100,70],s:[100,120]},srv:{a1:[118,302],a2:[100,385],b1:[76,138],b2:[100,75],s:[134,300]},rcv:{a1:[74,304],a2:[122,385],b1:[124,138],b2:[100,60],s:[108,140]}};
 var TB={p:JSON.parse(JSON.stringify(TBP.atk)),pen:false,lines:[]};
 function tbCourt(){var l='stroke="rgba(255,255,255,.6)" stroke-width="1.5" fill="none"';
   return '<rect x="10" y="10" width="180" height="420" rx="3" fill="#2d6a4a"/><rect x="10" y="10" width="180" height="420" '+l+'/><path d="M10 220H190" stroke="#fff" stroke-width="3"/><path d="M16 10V430M184 10V430M10 160H190M10 280H190M10 24H190M10 416H190M100 10V160M100 280V430" '+l+'/><text x="100" y="20" text-anchor="middle" font-size="8" fill="rgba(255,255,255,.5)">상대</text><text x="100" y="427" text-anchor="middle" font-size="8" fill="rgba(255,255,255,.5)">우리</text>';}
