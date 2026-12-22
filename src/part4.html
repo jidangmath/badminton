@@ -176,9 +176,15 @@ function sbDraw(){var L=SB.flip?'b':'a',Rr=SB.flip?'a':'b';
   h+='<div class="sbMsg">'+(SB.msg?esc(SB.msg):esc(sbServer())+' 서브')+'</div>';
   h+='<div class="sbRow">'+half(L)+half(Rr)+'</div>';
   if(SB.pend&&Date.now()<SB.pend.until){var t=SB.pend.t;h+='<div class="sbWhy"><small>'+(t==='a'?'우리 득점':'상대 득점')+' 이유</small>'+WHY[t].map(function(w,i){return '<button class="chip" data-sbw="'+i+'">'+w+'</button>';}).join('')+'</div>';}
-  h+='<button class="sbLU" id="sbU2">되돌리기</button>';
+  h+='<div class="sbLU"><button id="sbU2">되돌리기</button><button id="sbR0">세로로</button></div>';
+  h+='<button class="big sbRB" id="sbR">가로 점수판으로 보기</button>';
   h+='<div class="sbBot"><button class="chip" id="sbF">좌우 바꾸기</button><button class="chip'+(SBS.why?' on':'')+'" id="sbWy">이유 기록 '+(SBS.why?'켬':'끔')+'</button><button class="chip" id="sbN">새 경기</button></div>';
   $('sbBody').innerHTML=h;$('sbBody').classList.add('sbPlay');}
+function sbRot(on){var el=document.documentElement;
+  if(on){var lockOk=false,done=function(){if(!lockOk)$('sb').classList.add('rot');};
+    try{var fs=el.requestFullscreen?el.requestFullscreen():null;
+      if(fs&&fs.then)fs.then(function(){if(screen.orientation&&screen.orientation.lock)return screen.orientation.lock('landscape').then(function(){lockOk=true;$('sb').classList.add('lk');});}).catch(function(){}).then(done);else done();}catch(e){done();}}
+  else{$('sb').classList.remove('rot');$('sb').classList.remove('lk');try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();if(document.fullscreenElement)document.exitFullscreen();}catch(e){}}}
 function sbOpen(na,nb){if(na)SBS.na=na;if(nb)SBS.nb=nb;lsSet('kokSB',SBS);sbSetup();$('sb').classList.add('on');}
 function sbSetup(){var inp=function(id,v){return '<input class="sbIn" id="'+id+'" value="'+esc(v)+'" maxlength="6">';};
   var num=function(k,lab,opts){return '<div class="lab">'+lab+'</div><div class="chips">'+opts.map(function(o){return '<button class="chip'+(SBS[k]===o?' on':'')+'" data-sbs="'+k+':'+o+'">'+(o||'없음')+'</button>';}).join('')+'</div>';};
@@ -200,17 +206,19 @@ function whySum(W){var c={a:{},b:{}};W.forEach(function(x){c[x[0]][x[1]]=(c[x[0]
   var part=function(t,lab){var k=Object.keys(c[t]).sort(function(p,q){return c[t][q]-c[t][p];});if(!k.length)return '';return '<div class="lab">'+lab+'</div>'+k.map(function(x){return '<div class="wbar"><span>'+esc(x)+'</span><i style="width:'+Math.min(100,c[t][x]*12)+'%"></i><b>'+c[t][x]+'</b></div>';}).join('');};
   return '<div class="card">'+part('a','우리가 점수를 얻은 방법')+part('b','우리가 점수를 잃은 이유')+'</div>';}
 $('sbBody').onclick=function(e){var b=hb(e);if(!b)return;var p=b.getAttribute('data-sbp'),w=b.getAttribute('data-sbw'),s=b.getAttribute('data-sbs');
-  if(b.id==='sbX'){if(SB&&!SB.over&&SB.hist.length&&!b.getAttribute('data-c')){b.setAttribute('data-c','1');b.style.background='var(--warn)';setTimeout(function(){b.removeAttribute('data-c');b.style.background='';},2000);return;}$('sb').classList.remove('on');wake(false);SB=null;rTool();return;}
+  if(b.id==='sbX'){sbRot(false);if(SB&&!SB.over&&SB.hist.length&&!b.getAttribute('data-c')){b.setAttribute('data-c','1');b.style.background='var(--warn)';setTimeout(function(){b.removeAttribute('data-c');b.style.background='';},2000);return;}$('sb').classList.remove('on');wake(false);SB=null;rTool();return;}
   if(s){var q=s.split(':');sbReadNames();SBS[q[0]]=q[0]==='first'?q[1]:+q[1];lsSet('kokSB',SBS);sbSetup();return;}
   if(b.id==='sbGo'){sbReadNames();sbNew();wake(true);say('경기 시작. '+sbServer()+' 서브');sbDraw();return;}
   if(!SB)return;
   if(p){sbPoint(p);return;}
   if(w!==null&&SB.pend){SB.why.push([SB.pend.t,WHY[SB.pend.t][+w]]);SB.pend=null;sbDraw();return;}
   if(b.id==='sbU'||b.id==='sbU2'){sbUndo();return;}
+  if(b.id==='sbR'){sbRot(true);return;}
+  if(b.id==='sbR0'){sbRot(false);return;}
   if(b.id==='sbBack'){var G=lsGet('kokGames',[]);G.shift();lsSet('kokGames',G);sbUndo();return;}
   if(b.id==='sbF'){SB.flip=!SB.flip;sbDraw();return;}
   if(b.id==='sbWy'){SBS.why=!SBS.why;lsSet('kokSB',SBS);SB.pend=null;sbDraw();return;}
-  if(b.id==='sbN'){sbSetup();return;}
+  if(b.id==='sbN'){sbRot(false);sbSetup();return;}
 };
 setInterval(function(){if(SB&&SB.pend&&Date.now()>SB.pend.until&&$('sb').classList.contains('on')){SB.pend=null;sbDraw();}},1000);
 
