@@ -22,6 +22,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
 .ico{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .hid{display:none!important}
+html,body{overscroll-behavior:none}
+#main{touch-action:pan-y}
 #app{height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto}
 .scr>*{width:100%;max-width:520px;margin-left:auto;margin-right:auto}
 .sheet .pn{max-width:520px;margin:0 auto}
@@ -230,6 +232,8 @@ nav button{font-size:11.5px}
 .mR .spd button{padding:8px}.mSet .gS{margin:0}
 .mTg{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid var(--line);padding-top:2px}.mTg .sw{padding:6px 0}.mTg .sw+.sw{border-top:0}
 .mMenu{padding:2px 14px}.mMenu .sw{width:100%;padding:11px 0}.mMenu .sw .ico{width:18px;height:18px}
+@keyframes swL{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}@keyframes swR{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}
+.view.swL{animation:swL .22s ease-out}.view.swR{animation:swR .22s ease-out}
 /* gate */
 #gate{align-items:center;justify-content:center;gap:14px;text-align:center}
 #gBox{width:100%;max-width:330px;display:flex;flex-direction:column;gap:14px;align-items:stretch}
@@ -1309,6 +1313,16 @@ function bwfHtml(){return '<a class="vid" target="_blank" rel="noopener" href="'
 function go(v){view=v;[].forEach.call(document.querySelectorAll('.view'),function(s){s.classList.toggle('on',s.id===v);});[].forEach.call(document.querySelectorAll('nav button'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===v);});
   if(v==='vToday')rToday();else if(v==='vLog')rLog();else if(v==='vLearn')rLearn();else if(v==='vTool')rTool();else rMe();$('main').scrollTop=0;}
 document.querySelector('nav').onclick=function(e){var b=hb(e);if(b)go(b.getAttribute('data-v'));};
+/* 메뉴 좌우 스와이프 */
+(function(){var VS=['vToday','vLearn','vLog','vTool','vMe'],x0=null,y0=0,t0=0;var m=$('main');
+  m.addEventListener('touchstart',function(e){x0=null;if(e.touches.length!==1)return;var t=e.target;
+    if(t.closest&&t.closest('input,textarea,select,svg[id],.lvf,[data-noswipe]'))return;
+    x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();},{passive:true});
+  m.addEventListener('touchend',function(e){if(x0===null)return;var c=e.changedTouches[0],dx=c.clientX-x0,dy=c.clientY-y0;x0=null;
+    if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6||Date.now()-t0>700)return;
+    if(document.querySelector('.scr.on,.pn.on,#sheet.on'))return;
+    var i=VS.indexOf(view),j=i+(dx<0?1:-1);if(i<0||j<0||j>=VS.length)return;
+    go(VS[j]);var el=$(VS[j]);el.classList.remove('swL','swR');void el.offsetWidth;el.classList.add(dx<0?'swL':'swR');},{passive:true});})();
 
 /* ---------- 훈련 진행 ---------- */
 var NM=['앞 왼쪽','앞','앞 오른쪽','왼쪽','','오른쪽','뒤 왼쪽','뒤','뒤 오른쪽'];

@@ -13,6 +13,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
 .ico{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .hid{display:none!important}
+html,body{overscroll-behavior:none}
+#main{touch-action:pan-y}
 #app{height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto}
 .scr>*{width:100%;max-width:520px;margin-left:auto;margin-right:auto}
 .sheet .pn{max-width:520px;margin:0 auto}
@@ -221,6 +223,8 @@ nav button{font-size:11.5px}
 .mR .spd button{padding:8px}.mSet .gS{margin:0}
 .mTg{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid var(--line);padding-top:2px}.mTg .sw{padding:6px 0}.mTg .sw+.sw{border-top:0}
 .mMenu{padding:2px 14px}.mMenu .sw{width:100%;padding:11px 0}.mMenu .sw .ico{width:18px;height:18px}
+@keyframes swL{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}@keyframes swR{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}
+.view.swL{animation:swL .22s ease-out}.view.swR{animation:swR .22s ease-out}
 /* gate */
 #gate{align-items:center;justify-content:center;gap:14px;text-align:center}
 #gBox{width:100%;max-width:330px;display:flex;flex-direction:column;gap:14px;align-items:stretch}
