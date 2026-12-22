@@ -68,7 +68,8 @@ function itemSheet(x){if(!x)return;var h='<div class="pnH"><span class="pill" st
   if(x.v&&VD[x.v])h+=vidHtml(x.v,true);
   sheet(h);$('pn').scrollTop=0;}
 $('vLearn').onclick=function(e){var b=hb(e);if(!b)return;var c=b.getAttribute('data-cat'),k=b.getAttribute('data-card');
-  if(c){libCat=c;rLearn();$('main').scrollTop=0;return;}
+  if(c){libCat=c;libLv='';rLearn();$('main').scrollTop=0;return;}
+  var lf=b.getAttribute('data-lvf');if(lf!==null){libLv=lf;rLearn();return;}
   if(b.id==='lbBack'){libCat=null;rLearn();return;}
   if(k!==null)cardSheet(libCat,+k);};
 $('pn').onclick=function(e){var b=hb(e);if(!b||b.disabled)return;
