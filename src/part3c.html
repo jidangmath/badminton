@@ -1,11 +1,11 @@
 
 /* ---------- 빈 곳 찾기: 상대가 친 뒤 자리를 보고 보낼 곳 고르기 + 글로 보기 ----------
    상황은 SC 표, 글은 TX 표. 상황을 더하면 ORD에도 이름을 넣는다. 자세 그림은 part2b의 FIG */
-$('gp').innerHTML='<div><div class="gpTop">'+xBtn('gpX')+'<div class="seg" id="gpGrp" role="group" aria-label="공격, 수비, 급할 때, 이어서"></div></div><div class="gpTabs" id="gpTabs" role="group" aria-label="상대가 친 샷"></div></div>'+
+$('gp').innerHTML='<div><div class="gpTop">'+xBtn('gpX')+'<div class="seg" id="gpGrp" role="group" aria-label="공격, 수비, 급할 때, 이어서"></div></div><div class="seg" id="gpSub" role="group" aria-label="이어서 시작"></div><div class="gpTabs" id="gpTabs" role="group" aria-label="상대가 친 샷"></div></div>'+
  '<div id="gpMsg" aria-live="polite"></div>'+
  '<div class="gpRow"><div id="gpBox"><svg id="gpCt" role="img" aria-label="위에서 본 복식 코트. 위쪽이 상대, 아래쪽이 우리"></svg></div>'+
- '<div id="gpPan"><b id="gpPt"></b><canvas id="gpFig" role="img" aria-label="자세 그림"></canvas><dl id="gpCue"></dl></div></div>'+
- '<div class="gpCtl"><button id="gpAgain">다시 보기</button><button id="gpNext" class="pri">다음</button></div>'+
+ '<div id="gpPan"><b id="gpPt"></b><canvas id="gpFig" role="img" aria-label="자세 그림"></canvas><dl id="gpCue"></dl><ol id="gpFlow"></ol></div></div>'+
+ '<div class="gpCtl"><button id="gpOE"></button><button id="gpAuto">정석 보기</button><button id="gpAgain">다시 보기</button><button id="gpNext" class="pri">다음</button></div>'+
  '<small class="gpNote">일반 원칙이에요. 코치님 설명이 먼저예요.</small>';
 var GAP=(function(){
 /* 코트 좌표(m): 가로 0~6.1, 세로 0(상대 뒤 라인)~6.7(네트)~13.4(우리 뒤 라인).
@@ -181,8 +181,9 @@ const SC=[
      ['ok',0,0,1.8,1.8,'반대쪽 뒤','비었지만 멀어서 짧아지기 쉬워요.',3.4]],
   bad:(x,y)=>y>4?'앞사람이 바로 또 눌러요.':'뒷사람이 서 있는 곳이에요.'}
 ];
-/* ---------- 이어서: 내가 치고, 상대가 받고, 다시 내가 치기(세 번) ----------
-   첫 상황은 SC에서 가져오고 nx로 다음 상황을 정한다: 고른 곳 이름 → ST 이름.
+/* ---------- 이어서: 정석 흐름을 끝까지 번갈아 치기 ----------
+   첫 상황은 RL에서 정하고 nx로 다음 상황을 정한다: 고른 곳 이름 → ST 이름. nx가 없는 곳을 고르면 끝난다.
+   'us'는 보낸 쪽이 오른쪽이면 up, 왼쪽이면 st. 'sd', 'dd'는 내가 보낸 곳과 같은 쪽에 서 있는지에 따라 sm/sx, dpn/dp로 갈린다. by가 있으면 짝이 친다.
    ST의 자리는 [칠 때, 친 다음], h는 친 다음만(칠 때는 콕이 간 곳). sym이면 오른쪽으로 보낸 경우를 적고 왼쪽은 뒤집는다 */
 const SMC=['옆으로 돌리기','팔꿈치 높이','콕 뒤로 가기'],PUC=['네트 쪽','높게, 짧게','라켓 발 앞으로'],LFC=['네트 쪽','먼저 뻗기','라켓 발 길게'];
 const LFA=['liftsw','언더클리어',['친 사람 쪽','아래에서 위로','라켓 발 앞으로']];
@@ -196,7 +197,7 @@ const endS=fr=>({n:'뜬 콕',ms:1100,sym:1,...(fr?FR:MD),h:0,p:[[3,3.4],[3.2,3.5
   z:[['best',0,2.4,2.1,6.4,'반대쪽 옆','끌려 나간 사람의 반대쪽이에요.',.9],['ok',0,0,2.1,2.2,'반대쪽 뒤','비었지만 길면 아웃돼요.',1.3]],bad:NOB});
 const ST={ec:endC(0),ecf:endC(1),es:endS(0),esf:endS(1),
  /* 스매시를 드라이브로 되받음 */
- dr:{n:'드라이브',ms:850,sym:1,fig:'drivesw',ft:'드라이브',face:'h',cue:['친 사람 쪽','몸 앞 짧게','넓게, 낮게'],alt:{'네트 앞':['blocksw','블록']},nx:{'가운데':'ec','네트 앞':'ec'},
+ dr:{n:'드라이브',ms:850,sym:1,own:1,fig:'drivesw',ft:'드라이브',face:'h',cue:['친 사람 쪽','몸 앞 짧게','넓게, 낮게'],alt:{'네트 앞':['blocksw','블록']},nx:{'가운데':'ec','네트 앞':'lf'},
   inn:[1,1.3,1.1],to:[4.5,9.6],h:[4.5,3.5],p:[[1.6,3.4],[1.6,3.4]],me:[[4,10.6],[4.3,10]],pt:[[2.2,8.8],[2,9]],where:'다시 좌우로 섰어요',
   z:[['best',2.35,2,3.75,5,'가운데','두 사람 사이로 낮고 빠르게.',1],['ok',0,5.2,6.1,6.6,'네트 앞','힘 빼고 짧게. 상대가 올려 줘요.',1]],bad:NOB},
  /* 드롭을 뒤로 올림 */
@@ -208,12 +209,12 @@ const ST={ec:endC(0),ecf:endC(1),es:endS(0),esf:endS(1),
   inn:[.6,2.5,1.8],to:[3.4,7.5],h:[4.7,3.6],p:[[2,4.4],[1.8,4]],me:[[3.3,8.5],[3.3,8.2]],pt:[[2.8,11.3],[3,11.2]],where:'뻗어서 받아 콕이 떴어요',
   z:[['best',2.55,1.9,3.95,6.6,'가운데','두 사람 사이로 짧고 빠르게 눌러요.',1],['ok',0,0,1.9,2,'뒤 구석','비었어요. 길면 아웃돼요.',1.3]],bad:NOB},
  /* 헤어핀을 헤어핀으로 */
- hp:{n:'헤어핀',ms:1000,sym:1,fig:'liftsw',ft:'언더클리어',face:'net',cue:LFC,alt:{'반대쪽 앞':['netlunge','헤어핀']},nx:{'뒤 구석':'sm','반대쪽 앞':'esf'},
+ hp:{n:'헤어핀',ms:1000,sym:1,fig:'liftsw',ft:'언더클리어',face:'net',cue:LFC,alt:{'반대쪽 앞':['netlunge','헤어핀']},nx:{'뒤 구석':'sd','반대쪽 앞':'lfp'},
   inn:[.8,1.2,.7],to:[4.8,7.4],h:[4.8,5.4],p:[[3.05,2.4],[3.05,2.4]],me:[[3.9,8.4],[4.6,8]],pt:[[2.6,10.8],[2.8,10.7]],where:'친 사람이 네트 앞을 지켜요',
   z:[['best',4.2,0,6.1,1.7,'뒤 구석','뒤 구석이 비었어요. 높고 깊게.',3.2],['best',0,0,1.9,1.7,'뒤 구석','뒤 구석이 비었어요. 높고 깊게.',3.2],['ok',0,5,2.1,6.6,'반대쪽 앞','비었지만 높이 뜨면 위험해요.',1]],
   bad:(x,y)=>y>4.4?'앞사람이 바로 막아요.':'뒷사람이 서 있는 곳이에요.'},
  /* 뒤로 올려 준 콕을 스매시 */
- sm:{n:'스매시',ms:900,sym:1,fig:'bhdrive',ft:'백핸드 드라이브',face:'h',cue:['친 사람 쪽','배 앞, 짧게','넓게, 낮게'],alt:{'뒤 구석':LFA},nx:{'반대쪽 옆':'es','뒤 구석':'es','직선':'es'},
+ sm:{n:'스매시',ms:900,sym:1,fig:'bhdrive',ft:'백핸드 드라이브',face:'h',cue:['친 사람 쪽','배 앞, 짧게','넓게, 낮게'],alt:{'뒤 구석':LFA},nx:{'반대쪽 옆':'es','뒤 구석':'dd','직선':'es'},
   inn:[2.4,1.4,.6],to:[4.6,9.6],h:[4.5,2.4],p:[[2.4,3.9],[3.3,4.9]],me:[[4.4,9.8],[4.5,10]],pt:[[1.8,9.8],[2,10]],where:'상대가 앞뒤로 섰어요',
   z:[['best',0,2.4,1.9,6.5,'반대쪽 옆','옆이 비었어요. 낮고 빠르게.',.8],['best',0,0,2.2,2.2,'뒤 구석','친 사람에게서 먼 구석. 높고 깊게.',3],['ok',5.15,3.1,6.1,6.5,'직선','좁지만, 급할 때는 직선이 안전해요.',.8]],bad:SMB},
  /* 스매시를 옆으로 받아 냈더니 짧게 뜸 */
@@ -221,19 +222,89 @@ const ST={ec:endC(0),ecf:endC(1),es:endS(0),esf:endS(1),
   inn:[.6,2.5,1.8],to:[2.2,7.7],h:[4.8,4],p:[[1.8,2.8],[1.7,3.2]],me:[[1.8,9.2],[2.1,8.4]],pt:[[3.8,10.6],[3.6,10.9]],where:'뻗어서 받아 콕이 떴어요',
   z:[['best',2.5,1.9,3.95,6.6,'가운데','앞으로 들어가며 짧게 눌러요.',1],['ok',4.2,0,6.1,2,'뒤 구석','비었어요. 길면 아웃돼요.',1.3]],bad:NOB},
  /* 뒤 구석에서 드롭 */
- dp:{n:'드롭',ms:1200,fig:'liftsw',ft:'언더클리어',face:'net',cue:LFC,alt:{'옆':['pushsw','푸시']},nx:{'뒤 구석':'es','옆':'es'},
+ dp:{n:'드롭',ms:1200,sym:1,fig:'liftsw',ft:'언더클리어',face:'net',cue:LFC,alt:{'옆':['pushsw','푸시']},nx:{'뒤 구석':'es','옆':'es'},
   inn:[2.4,2.2,.6],to:[1.5,7.4],h:[4.5,2.4],p:[[2.9,4.4],[3,5.1]],me:[[1.6,9.8],[1.5,7.9]],pt:[[4.3,10],[4,10]],where:'친 사람은 반대쪽 뒤에 있어요',
   z:[['best',0,0,2.2,2.1,'뒤 구석','또 반대쪽으로. 계속 뛰게 만들어요.',3.2],['ok',0,2.3,1.5,4.8,'옆','콕이 네트보다 높을 때 낮게 밀어요.',.9]],bad:SMB},
  /* 직선으로 받아 낸 콕을 드라이브로 */
  st:{n:'드라이브',ms:800,fig:'drivesw',ft:'드라이브',face:'h',cue:['친 사람 쪽','몸 앞 짧게','넓게, 낮게'],nx:{'반대쪽':'es','반대쪽 뒤':'es'},
   inn:[1,1.3,1],to:[1.4,9.4],h:[1.4,4.2],p:[[2.9,2.8],[3,3]],me:[[1.6,10],[1.5,9.8]],pt:[[4.3,10],[4.2,10]],where:'친 사람이 옆줄로 끌려 나갔어요',
-  z:[['best',4.4,2.3,6.1,6.2,'반대쪽','반대쪽이 비었어요. 낮고 빠르게.',.9],['ok',4.4,0,6.1,2.1,'반대쪽 뒤','비었지만 길면 아웃돼요.',1.4]],bad:NOB}
+  z:[['best',4.4,2.3,6.1,6.2,'반대쪽','반대쪽이 비었어요. 낮고 빠르게.',.9],['ok',4.4,0,6.1,2.1,'반대쪽 뒤','비었지만 길면 아웃돼요.',1.4]],bad:NOB},
+ /* 뒤 구석에서 같은 쪽으로 드롭 */
+ dpn:{n:'드롭',ms:1200,sym:1,fig:'liftsw',ft:'언더클리어',face:'net',cue:LFC,nx:{'뒤 구석':'es'},
+  inn:[2.4,2,.6],to:[4.7,7.4],h:[4.6,2.4],p:[[2.8,4.2],[3.3,4.9]],me:[[4.5,9.6],[4.5,8]],pt:[[1.9,10],[2,10.1]],where:'친 사람이 같은 쪽 뒤에 있어요',
+  z:[['best',0,0,2.2,2.1,'뒤 구석','친 사람에게서 먼 구석. 높고 깊게.',3.2]],bad:SMB},
+ /* 반대쪽에서 가로질러 오는 스매시 */
+ sx:{n:'대각 스매시',ms:950,sym:1,fig:'bhdrive',ft:'백핸드 드라이브',face:'h',cue:['친 사람 쪽','배 앞, 짧게','넓게, 낮게'],alt:{'뒤 구석':LFA},nx:{'직선':'es','뒤 구석':'dd'},
+  inn:[2.4,1.4,.6],to:[1.6,9.7],h:[4.3,2.4],p:[[2.7,3.9],[3.3,4.9]],me:[[1.6,9.8],[1.6,10.1]],pt:[[4.3,9.8],[4.1,10]],where:'친 사람이 반대쪽에 있어요',
+  z:[['best',0,2.4,1.7,6.5,'직선','친 사람에게서 먼 쪽이에요. 낮고 빠르게.',.8],['best',0,0,2.2,2.2,'뒤 구석','친 사람이 멀리 뛰어야 해요. 높고 깊게.',3]],bad:SMB},
+ /* 내 숏서브를 헤어핀으로 받음 */
+ rh:{n:'헤어핀',ms:1000,fig:'liftsw',ft:'언더클리어',face:'net',cue:LFC,alt:{'바로 앞':['netlunge','헤어핀']},nx:{'뒤 구석':'sd','바로 앞':'lfp'},
+  inn:[.9,1.2,.6],to:[2.2,7.5],h:[2.3,5.2],p:[[3.2,1.9],[3.1,2.2]],me:[[3.4,8.9],[2.5,8.1]],pt:[[3.05,11.2],[3.1,11]],where:'서브한 내가 네트 앞을 맡아요',
+  z:[['best',4.2,0,6.1,1.7,'뒤 구석','급하면 높고 깊게. 다음은 수비 준비.',3.2],['best',0,0,1.9,1.7,'뒤 구석','급하면 높고 깊게. 다음은 수비 준비.',3.2],['ok',3.3,5.3,6.1,6.6,'바로 앞','먼저 닿았을 때만. 상대가 올려 줘요.',.9]],
+  bad:(x,y)=>y>4.4?'앞사람이 바로 막아요.':'뒷사람이 서 있는 곳이에요.'},
+ /* 짝이 치는 차례: at으로 보내고, 나는 다음 자리를 준비 */
+ rp:{n:'푸시',ms:800,by:1,shot:'드라이브',why:'뒤로 온 콕은 짝이. 나는 네트 앞에 있어요.',at:[.7,3.5],ah:.9,go:'fl',
+  inn:[1,1.5,1],to:[1.3,11],h:[2.3,4.6],p:[[3.2,1.9],[3.1,2.4]],me:[[3.4,8.9],[3.1,8.5]],pt:[[3,11.2],[1.6,11.3]],where:'짝이 받아요'},
+ lfp:{n:'언더클리어',ms:1700,sym:1,by:1,shot:'스매시',why:'올라온 콕은 짝이. 나는 네트 앞에서 기다려요.',at:[3.05,3.4],ah:1.2,go:'bk',
+  inn:[.5,3.4,2.1],to:[4.3,11.7],h:[4.5,4],p:[[1.7,2.8],[1.7,3.3]],me:[[3.2,8.4],[3.1,8.3]],pt:[[3.3,11.2],[4.2,12]],where:'짝이 받아요'},
+ lfq:{n:'언더클리어',ms:1700,sym:1,by:1,shot:'스매시',why:'짝이 또 가운데로. 나는 네트 앞을 지켜요.',at:[3.05,3.4],ah:1.2,go:'ecf',
+  inn:[.5,3.4,2.1],to:[4.3,11.7],h:[4.5,4],p:[[1.7,2.8],[1.7,3.3]],me:[[3.2,8.4],[3.1,8.3]],pt:[[3.3,11.2],[4.2,12]],where:'짝이 받아요'},
+ pb:{n:'블록',ms:1100,sym:1,by:1,shot:'헤어핀',why:'앞에 온 콕은 앞사람이. 나는 뒤를 지켜요.',at:[2,5.8],ah:.9,go:'lf',
+  inn:[.8,1.2,.8],to:[3.7,7.5],h:[4.4,3.5],p:[[1.6,3.2],[1.6,3.3]],me:[[3.8,11.4],[3.2,10.9]],pt:[[2.8,8.6],[3.5,8.1]],where:'짝이 받아요'},
+ /* 내 숏서브를 몸쪽으로 푸시 */
+ rb:{n:'몸쪽 푸시',ms:700,fig:'blocksw',ft:'블록',face:'net',cue:['네트 쪽','면만 대기','제자리 낮게'],alt:{'옆':['drivesw','드라이브']},nx:{'반대쪽 앞':'lfp','옆':'fl'},
+  inn:[1.1,1.2,1],to:[3.4,8.1],h:[2.3,4.9],p:[[3.2,1.9],[3.05,2.3]],me:[[3.5,9],[3.5,8.9]],pt:[[3.05,11.2],[3,11.2]],where:'서브한 내 몸쪽으로 빨리 왔어요',
+  z:[['best',3.8,5.1,6.1,6.6,'반대쪽 앞','면만 대서 비어 있는 앞으로 짧게.',.9],['ok',4.7,2,6.1,4.8,'옆','라켓을 미리 들고 있었을 때만.',.9]],bad:(x,y)=>y>4?'친 사람이 앞을 지켜요.':'뒷사람이 서 있는 곳이에요.'},
+ /* 서버의 짝일 때: 뒤로 온 콕은 내가 */
+ gp:{n:'푸시',ms:850,fig:'drivesw',ft:'드라이브',face:'h',cue:['친 사람 쪽','몸 앞 짧게','넓게, 낮게'],nx:{'직선':'lf','반대쪽 옆':'lf'},
+  inn:[1,1.5,1],to:[1.5,10.7],h:[2.3,4.6],p:[[3.2,1.9],[3.1,2.4]],me:[[3,11.2],[1.7,11.1]],pt:[[3.5,8.9],[3.1,8.5]],where:'앞은 서브한 짝, 뒤로 온 콕은 나',
+  z:[['best',0,2.2,1.5,5,'직선','앞사람을 지나 옆줄 따라. 낮게.',.9],['ok',4.6,2.2,6.1,5,'반대쪽 옆','비었지만 짝이 앞에 있어요. 낮게.',.9]],bad:(x,y)=>y>4?'앞사람이 기다리는 곳이에요.':'뒷사람이 서 있는 곳이에요.'},
+ gq:{n:'뒤 구석 푸시',ms:1000,fig:'clearsw',ft:'하이클리어',face:'side',cue:['옆으로 돌리기','먼저 위로','라켓 발 뒤로'],alt:{'직선 앞':['dropsw','드롭']},nx:{'직선 뒤':'sd','직선 앞':'lf'},
+  inn:[1,1.9,1.5],to:[1,12],h:[2.3,4.6],p:[[3.2,1.9],[3.4,2.4]],me:[[3,11.2],[1.4,12.2]],pt:[[3.5,8.9],[3.2,8.6]],where:'뒤 구석으로 밀렸어요',
+  z:[['best',0,0,2.2,1.9,'직선 뒤','높고 깊게. 다음은 좌우로 서서 수비.',3.6],['ok',0,5.2,1.7,6.6,'직선 앞','콕이 몸 앞에 있을 때만 짧게.',1.6]],bad:()=>'밀린 채 세게 치면 반격당하기 쉬워요.'},
+ gu:{n:'언더클리어',ms:1700,fig:'smashsw',ft:'스매시',face:'side',cue:SMC,alt:{'네트 앞':['dropsw','드롭']},nx:{'가운데':'pb','네트 앞':'lf'},
+  inn:[.5,3.4,2.1],to:[2,11.6],h:[1.6,3.9],p:[[3.6,2],[4.5,3.2]],me:[[3,11.2],[2.3,11.9]],pt:[[3.4,8.8],[3.2,8.5]],where:'짝이 앞에 있으니 나는 뒤에서 공격',
+  z:[['best',2.3,1.9,3.75,5,'가운데','두 사람 사이로. 블록은 앞의 짝이 받아요.',1.2],['ok',0,5.2,6.1,6.6,'네트 앞','둘 다 중간에 있어요. 짧게 떨어뜨려요.',1.5]],bad:NOB},
+ gh:{n:'헤어핀',ms:1000,by:1,shot:'헤어핀',why:'앞은 서브한 짝이. 나는 뒤에서 올라올 콕을 준비해요.',at:[4.6,5.8],ah:.9,go:'lf',
+  inn:[.9,1.2,.7],to:[2.3,7.5],h:[2.3,5.2],p:[[3.2,1.9],[3.1,2.2]],me:[[3.05,11.2],[3.1,10.9]],pt:[[3.4,8.9],[2.6,8]],where:'짝이 받아요'},
+ /* 짝의 스매시를 네트 앞에 블록 */
+ bk:{n:'블록',ms:1100,sym:1,fig:'netlunge',ft:'헤어핀',face:'net',cue:LFC,alt:{'가운데':['pushsw','푸시']},nx:{'바로 앞':'lfq','가운데':'ecf'},
+  inn:[.8,1.3,.8],to:[4,7.4],h:[4.4,3.6],p:[[1.6,3.2],[1.6,3.4]],me:[[3.1,8.4],[3.9,8]],pt:[[3.9,11.7],[3.2,11.2]],where:'앞에 온 콕은 앞에 있는 내가 받아요',
+  z:[['best',3.4,5.2,6.1,6.6,'바로 앞','네트에 붙이면 상대가 또 올려 줘요.',.9],['ok',2.3,1.9,3.7,5,'가운데','콕이 네트보다 높을 때만 눌러요.',.9]],bad:NOB}
 };
-[['공격 이어가기','a','언더클리어',{'가운데':'dr','네트 앞':'lf'}],
- ['서브 받고','d','숏서브',{'옆':'fl','뒤 구석':'sm','앞 구석':'hp'}],
- ['수비 뒤집기','d','스매시',{'옆':'up','뒤 구석':'dp','직선':'st'}],
- ['네트 앞','d','헤어핀',{'뒤 구석':'sm','옆':'fl','반대쪽 앞':'hp'}]].forEach(r=>SC.push({...SC.find(s=>s.g===r[1]&&s.n===r[2]),g:'r',n:r[0],n1:r[2],nx:r[3]}));
-const ORD={u:['몸쪽','옆구리','드라이브','푸시','헤어핀','뒤로 밀림'],a:['언더클리어','하이클리어','롱서브','블록','뜬 블록','뜬 서브'],d:['스매시','대각 스매시','가운데 스매시','드롭','헤어핀','대각 헤어핀','드라이브','숏서브'],r:['공격 이어가기','서브 받고','수비 뒤집기','네트 앞']};
+/* 내가 서브: 대각선 칸 안에만 넣을 수 있다 */
+const SVB=(x,y)=>x>3.05?'서브는 대각선 칸에 넣어야 해요.':y>4.72?'앞 서비스 라인을 넘겨야 해요.':y<.76?'복식 롱서브는 뒤 안쪽 줄까지예요.':'상대가 바로 공격하기 좋은 곳이에요.';
+const SV=(z,w,f)=>({mine:1,ms:1,face:'net',...f,h:[[2.1,2.9],[2.1,2.9],[2.1,2.9]],p:[[3.5,1.5],[3.5,1.5],[3.5,1.5]],me:[[3.6,9.1],[3.6,9.1],[3.6,9.1]],pt:[[3.05,11.3],[3.05,11.3],[3.05,11.3]],
+  pre:[3.5,8.8],hit:[3.5,8.8],to:[3.5,8.8],ph:.8,inn:[.8,.8,.8],where:w,z,bad:SVB});
+const SVS={fig:'ssv',ft:'숏서브',cue:['네트 쪽','엄지로 짧게 밀기','움직이지 않기']},SVL={fig:'lserve',ft:'롱서브',cue:['네트 쪽','숏서브와 똑같이','움직이지 않기']};
+const svs=k=>SV([['best',1.7,3.75,3.05,4.72,'가운데','가운데 앞은 상대가 각을 만들기 어려워요.',1.1],['ok',0,3.75,1.2,4.72,'바깥','가끔 섞어요. 옆으로 빠르게 올 수 있어요.',1.1]],'짧고 낮게, 네트에 붙여서',{...SVS,nx:{'가운데':k,'바깥':k}});
+const svl=()=>SV([['best',1.6,.76,3.05,1.9,'가운데','가운데 뒤는 상대가 각을 만들기 어려워요.',3.4],['ok',0,.76,1.3,1.9,'바깥','멀지만 옆줄을 넘기 쉬워요.',3.4]],'상대가 앞으로 붙었어요. 가끔 길게',{...SVL,nx:{'가운데':'sx','바깥':'sx'}});
+/* 짝이 서브 */
+const SVP=k=>({...SV([],'',{}),by:1,shot:'숏서브',why:'짝이 서브했어요. 나는 뒤를 맡아요.',at:[2.4,4.35],ah:1.1,go:k,me:[[3.05,11.3],[3.05,11.3],[3.05,11.3]],pt:[[3.6,9.1],[3.6,9.1],[3.6,9.1]]});
+/* 짝이 리시브: 짝이 보낸 곳에 따라 내가 뒤에서 준비 */
+const RVP=(shot,why,at,ah,go)=>({z:[],n1:'숏서브',ms:1000,serve:1,by:1,shot,why,at,ah,go,where:'짝이 받아요',
+  h:[[2.7,4.4],[2.7,4.4],[2.8,5]],p:[[3.05,2.3],[3.05,2.3],[3.05,2.4]],pt:[[3.9,9.5],[3.9,9.5],[3.5,8.9]],me:[[2.6,11.4],[2.6,11.4],[2.6,11.2]],
+  pre:[2.7,4.8],ph:.9,hit:[2.7,4.8],inn:[.8,1.1,.7],to:[3.4,8.4]});
+const FROM=(g,n,nx,o)=>({...SC.find(s=>s.g===g&&s.n===n),n1:n,nx,...o});
+/* 바깥쪽으로 온 숏서브 */
+const WIDE={n1:'숏서브',ms:1000,serve:1,fig:'drivesw',face:'net',ft:'드라이브',cue:['네트 쪽','몸 앞 짧게','라켓 발 앞으로'],alt:{'직선 뒤':['liftsw','언더클리어',LFC]},nx:{'직선':'fl','직선 뒤':'sd'},
+  h:[[2.7,4.4],[2.7,4.4],[3.1,5]],p:[[3.05,2.3],[3.05,2.3],[3.2,2.4]],me:[[3.9,9.5],[3.9,9.5],[5,8.9]],pt:[[2.6,11.4],[2.6,11.4],[2.6,11.2]],
+  pre:[2.7,4.8],ph:.9,hit:[2.7,4.8],inn:[.8,1.1,.7],to:[5.3,8.3],where:'바깥쪽 옆줄로 왔어요',
+  z:[['best',4.7,2.2,6.1,5,'직선','앞사람을 지나 옆줄 따라. 낮게.',.9],['ok',4.3,0,6.1,1.8,'직선 뒤','급할 때 높고 깊게. 다음은 수비 준비.',3.2]],
+  bad:(x,y)=>y>4&&x<4.4?'서브한 사람이 앞을 지켜요.':'멀어서 늦거나 상대에게 걸려요.'};
+const BK={'가운데':'ecf','바로 앞':'lfp','반대쪽 앞':'lfp'};
+/* [자리, 이름, 첫 상황]. 서브로 시작하는 네 자리는 오른쪽이 짝수 칸, 뒤집으면 홀수 칸 */
+const RL=[['서버','헤어핀',svs('rh')],['서버','몸쪽',svs('rb')],['서버','푸시',svs('rp')],['서버','언더',svs('lfp')],['서버','롱서브',svl()],
+ ['리시버','숏서브',FROM('d','숏서브',{'옆':'fl','뒤 구석':'sd','앞 구석':'hp'})],['리시버','바깥 서브',WIDE],['리시버','롱서브',FROM('a','롱서브',{'가운데':'pb','네트 앞':'lf'})],['리시버','뜬 서브',FROM('a','뜬 서브',{'옆':'fl','뒤 구석':'fl'})],
+ ['서버 짝','헤어핀',SVP('gh')],['서버 짝','푸시',SVP('gp')],['서버 짝','뒤 구석',SVP('gq')],['서버 짝','언더',SVP('gu')],
+ ['리시버 짝','푸시',RVP('푸시','옆으로 밀면 상대가 올려요. 나는 뒤에서 공격 준비.',[5.3,3.6],.9,'lf')],['리시버 짝','헤어핀',RVP('헤어핀','네트에 붙이면 상대가 올려요. 나는 뒤에서 공격 준비.',[5.3,5.8],.9,'lf')],
+ ['리시버 짝','드라이브',RVP('드라이브','빨리 되돌아와요. 라켓을 들고 준비.',[5.2,4],.9,'dr')],['리시버 짝','언더',RVP('언더클리어','올렸으니 수비. 좌우로 서요.',[5.2,.9],3.2,'sd')],
+ ['공격','언더클리어',FROM('a','언더클리어',{'가운데':'dr','네트 앞':'lf'})],['공격','하이클리어',FROM('a','하이클리어',{'네트 앞':'lf','가운데':'pb'})],['공격','블록',FROM('a','블록',BK)],['공격','드라이브',FROM('d','드라이브',{'가운데':'dr','네트 앞':'lf'})],
+ ['수비','스매시',FROM('d','스매시',{'옆':'up','뒤 구석':'dp','직선':'st'})],['수비','대각',FROM('d','대각 스매시',{'직선':'st','뒤 구석':'dd'})],['수비','가운데',FROM('d','가운데 스매시',{'옆':'us','뒤 구석':'dp'})],['수비','드롭',FROM('d','드롭',{'뒤 구석':'sx','옆':'up'})],['수비','헤어핀',FROM('d','헤어핀',{'뒤 구석':'sd','옆':'fl','반대쪽 앞':'hp'})]];
+/* 서브로 시작하는 자리의 안내 */
+const ROLE={'서버':'내가 서브','리시버':'내가 받기','서버 짝':'짝이 서브','리시버 짝':'짝이 받기'};
+RL.forEach(x=>SC.push({...x[2],g:'r',c:x[0],n:x[1]}));
+const ORD={u:['몸쪽','옆구리','드라이브','푸시','헤어핀','뒤로 밀림'],a:['언더클리어','하이클리어','롱서브','블록','뜬 블록','뜬 서브'],d:['스매시','대각 스매시','가운데 스매시','드롭','헤어핀','대각 헤어핀','드라이브','숏서브'],r:[]};
 SC.sort((a,b)=>a.g===b.g?ORD[a.g].indexOf(a.n)-ORD[b.g].indexOf(b.n):'adur'.indexOf(a.g)-'adur'.indexOf(b.g));
 const svg=$('gpCt');
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -244,7 +315,7 @@ const RDA=['친 사람 쪽','가슴 앞에 들기','넓게, 낮게'];
 let fg=null,fs=null,fr=0,fl=0;
 /* 오른쪽 칸에 자세 그림과 몸·라켓·발 */
 function panel(name,fig,cue){
-  $('gpPt').textContent=name;$('gpCue').innerHTML=['몸','라켓','발'].map((k,i)=>`<div><dt>${k}</dt><dd>${cue[i]}</dd></div>`).join('');
+  $('gpPan').classList.remove('flow');$('gpPt').textContent=name;$('gpCue').innerHTML=['몸','라켓','발'].map((k,i)=>`<div><dt>${k}</dt><dd>${cue[i]}</dd></div>`).join('');
   fg=FIG[fig];fs={t:still&&fg.sh?fg.sh[0].hit:0,hold:0,nx:0};cancelAnimationFrame(fr);fl=0;fr=requestAnimationFrame(figure);
 }
 function figure(now){
@@ -256,8 +327,8 @@ function figure(now){
 /* 몸이 보는 방향 */
 function facing(q,to,side){const a=Math.atan2(Y(to[1])-Y(q[1]),X(to[0])-X(q[0])),R=side?46:cl(sy*2.6,56,84),p=k=>`${X(q[0])+Math.cos(a+k)*R} ${Y(q[1])+Math.sin(a+k)*R}`;
   return `<path d="M${X(q[0])} ${Y(q[1])}L${p(-.42)}A${R} ${R} 0 0 1 ${p(.42)}Z" fill="#ffd23f" fill-opacity=".28"/>`;}
-/* cur=지금 상황, sq=이어서에서 친 샷들, zs=앞에서 고른 화면의 빈 곳 */
-let si=0,cur=SC[0],sq=[],zs='',mir=false,ph='pre',t0=0,raf=0,ans=null,sx=1,sy=1,ox=0,oy=0,cw=0,ch=0;
+/* cur=지금 상황, sq=이어서에서 오간 샷 [누가, 샷], auto=정석 보기, zs=앞에서 고른 화면의 빈 곳 */
+let si=0,cur=SC[0],sq=[],zs='',auto=false,at0=0,mir=false,ph='pre',t0=0,raf=0,ans=null,sx=1,sy=1,ox=0,oy=0,cw=0,ch=0;
 const mx=x=>mir?W-x:x,X=x=>ox+mx(x)*sx,Y=y=>oy+y*sy;
 /* 두 번 꺾인 높이: 출발, 가운데, 도착 */
 const hgt=(h,t)=>(1-t)*(1-t)*h[0]+2*t*(1-t)*(2*h[1]-(h[0]+h[2])/2)+t*t*h[2];
@@ -291,9 +362,9 @@ function zones(){
 function say(k,b,s){const m=$('gpMsg');m.className=k;m.innerHTML='<b>'+b+'</b>'+(s?'<span>'+s+'</span>':'');}
 
 function frame(now){
-  const S=cur,D={link:2300,pre:S.serve?700:900,in:S.ms,fly:ans?ans.ms:1}[ph];
+  const S=cur,D={link:S.fast?1500:2300,pre:S.mine?500:S.serve?700:900,in:S.ms,fly:ans?ans.ms:1}[ph];
   let t=D?cl((now-t0)/D,0,1):1;if(still&&ph!=='link')t=1;
-  let H,P,M,T,q,h,sh=0,sm=0,under='',over='';
+  let H,P,M,T,q,h,sh=0,sm=0,st=0,under='',over='';
   if(ph==='pre'){const e=ease(t);H=lerp(S.h[0],S.h[1],e);P=lerp(S.p[0],S.p[1],e);M=lerp(S.me[0],S.me[1],e);T=lerp(S.pt[0],S.pt[1],e);q=lerp(S.pre,S.hit,t);h=S.serve?S.inn[0]:hgt([.9,S.ph,S.inn[0]],t);sh=t>.75?-70*(t-.75)*4:0;}
   else if(ph==='link'){ /* 설명을 읽는 동안 멈췄다가 다음 자리로 */
     const e=still?+(t>.9):ease(cl((t-.5)/.5,0,1));H=lerp(S.h[0],S.h[1],e);P=lerp(S.p[0],S.p[1],e);M=lerp(S.me[0],S.me[1],e);T=lerp(S.pt[0],S.pt[1],e);q=S.hit;h=S.inn[0];if(t<.5)under=zs;}
@@ -302,10 +373,11 @@ function frame(now){
     under=trail(S.h[1],H)+trail(S.p[1],P);
     q=lerp(S.hit,S.to,ph==='in'?t:1);h=hgt(S.inn,ph==='in'?t:1);
     if(ph==='in'){sh=t<.25?60*(1-t*4):0;sm=t>.7?70*(t-.7)/.3:0;}
-    if(ph==='wait')sm=70;
+    if(ph==='wait')sm=S.mine?0:70;
+    if(S.by){st=sm;sm=0;}
     if(ph==='fly'||ph==='done'){
       const f=ph==='fly'?t:1;under=zones();
-      q=lerp(S.to,ans.at,f);h=hgt([S.inn[2],ans.h,ans.k==='bad'?.8:ans.to?ST[ans.to].inn[0]:0],f);sm=f<.3?70-130*f/.3:-60*(1-f);
+      q=lerp(S.to,ans.at,f);h=hgt([S.inn[2],ans.h,ans.k==='bad'?.8:ans.to?ST[STP(ans.to,true)].inn[0]:0],f);{const w=f<.3?70-130*f/.3:-60*(1-f);if(S.by)st=w;else sm=w;}
       /* 가까운 상대가 따라간다: 빈 곳이면 늦고, 아니면 닿는다 */
       const a=ans.who==='h'?H:P,d=Math.hypot(a[0]-ans.at[0],a[1]-ans.at[1])||1,go=ans.k==='bad'?Math.max(0,d-.75):Math.min(1.1,Math.max(0,d-1.3)),n=lerp(a,ans.at,go/d*ease(f));
       if(ans.who==='h')H=n;else P=n;
@@ -315,47 +387,71 @@ function frame(now){
     }
   }
   {const k=ph==='pre'||ph==='link'?0:ph==='in'?ease(t):1,f=S.face==='side'?[M[0]+((hand==='R')!==mir?3:-3),M[1]+.6]:S.face==='net'?[M[0]+.3,M[1]-3]:H;under+=facing(M,lerp(H,f,k),S.face==='side'&&k>.3);}
-  svg.innerHTML=court()+under+man(T,'#5aa2ff','#fff','짝',-1)+man(M,'#ffd23f','#2b2200','나',-1,sm,hand==='L')+man(P,'#a9b4bb','#1a2420','상',1)+man(H,'#fff','#1a2420','친',1,sh)+over+shuttle(q,h,ph==='wait');
+  svg.innerHTML=court()+under+man(T,'#5aa2ff','#fff','짝',-1,st)+man(M,'#ffd23f','#2b2200','나',-1,sm,hand==='L')+man(P,'#a9b4bb','#1a2420','상',1)+man(H,'#fff','#1a2420','친',1,sh)+over+shuttle(q,h,ph==='wait');
   if(t>=1){
-    if(ph==='pre'||ph==='link'){if(ph==='link')panel('준비','ready',RDC);ph='in';t0=now;say('',S.n1||S.n);}
-    else if(ph==='in'){ph='wait';say('',S.g==='u'?'어디로?':S.g==='r'?'빈 곳을 눌러 보세요 '+(sq.length+1)+'/3':'빈 곳을 눌러 보세요',S.where);}
-    else if(ph==='fly'){ph='done';const v=ans.alt||[],shot=v[1]||S.ft;say(ans.k,ans.k==='best'?'좋아요! '+shot:ans.k==='ok'?'괜찮아요, '+shot:'상대가 받아요',ans.why);panel(shot,v[0]||S.fig,v[2]||S.cue);
+    if(ph==='pre'||ph==='link'){if(ph==='link')panel('준비','ready',RDC);if(S.mine){if(S.by)mate();else toWait();}else{ph='in';t0=now;say('',(S.g==='r'?'상대 ':'')+(S.n1||S.n),S.by?S.where:'');if(S.g==='r')sq.push(['상대',S.n1||S.n]);}}
+    else if(ph==='in'){if(S.by)mate();else toWait();}
+    else if(ph==='fly'){ph='done';
+      if(S.by){sq.push(['짝',S.shot]);link();t0=now;}
+      else{const v=ans.alt||[],shot=v[1]||S.ft;say(ans.k,ans.k==='best'?'좋아요! '+shot:ans.k==='ok'?'괜찮아요, '+shot:'상대가 받아요',ans.why);panel(shot,v[0]||S.fig,v[2]||S.cue);
       if(S.g==='r'){if(ans.k==='bad')say('bad','상대가 받아요',ans.why+' 코트를 누르면 다시 골라요.');
-        else{sq.push(shot);if(ans.to){link();t0=now;}else say('best','세 번 이었어요!',sq.join(' → '));}}}
+        else{sq.push(['나',shot]);if(ans.to){link();t0=now;}else flow();}}}}
   }
   if(ph==='pre'||ph==='link'||ph==='in'||ph==='fly')raf=requestAnimationFrame(frame);else raf=0;
 }
 function run(){cancelAnimationFrame(raf);t0=performance.now();raf=requestAnimationFrame(frame);}
 /* 이어서: 고른 곳에서 상대가 받아 치는 다음 상황 만들기 */
 function link(){
-  const S=cur,N=ST[ans.to],c=ans.at,w=ans.who==='h',A=w?ans.H:ans.P,B=w?ans.P:ans.H,fl=N.sym&&(Math.abs(c[0]-W/2)<.8?A[0]:c[0])<W/2,f=q=>fl?[W-q[0],q[1]]:q;
-  zs=zones();
-  cur={...N,g:'r',hit:c,to:f(N.to),z:N.z.map(z=>fl?[z[0],W-z[3],z[2],W-z[1],...z.slice(4)]:z),
-    h:[A,[c[0],Math.max(.4,c[1]-.35)],N.h?f(N.h):[cl(c[0],1.2,W-1.2),cl(c[1],2.6,4.4)]],p:[B,...N.p.map(f)],me:[S.me[2],...N.me.map(f)],pt:[S.pt[2],...N.pt.map(f)]};
+  const S=cur,c=ans.at,same=(c[0]-W/2)*(S.me[2][0]-W/2)>0,N=ST[STP(ans.to,same,c[0]>W/2)],w=ans.who==='h',A=w?ans.H:ans.P,B=w?ans.P:ans.H,g=N.own?S.me[2][0]<W/2:null,fl=N.sym&&(Math.abs(c[0]-W/2)<.8?A[0]:c[0])<W/2,f=q=>fl?[W-q[0],q[1]]:q,fm=q=>(g===null?fl:g)?[W-q[0],q[1]]:q;
+  zs=S.by?'':zones();
+  cur={...N,g:'r',fast:S.by,hit:c,to:fm(N.to),at:N.at&&f(N.at),z:(N.z||[]).map(z=>fl?[z[0],W-z[3],z[2],W-z[1],...z.slice(4)]:z),
+    h:[A,[c[0],Math.max(.4,c[1]-.35)],N.h?f(N.h):[cl(c[0],1.2,W-1.2),cl(c[1],2.6,4.4)]],p:[B,...N.p.map(f)],me:[S.me[2],...N.me.map(fm)],pt:[S.pt[2],...N.pt.map(fm)]};
   ph='link';
 }
-function play(i,m){const u=SC[i].g==='u';si=i;cur=SC[i];sq=[];mir=u?hand==='L':m;panel('준비','ready',SC[i].g==='a'?RDA:RDC);size();ans=null;ph='pre';
+const STP=(k,same,right)=>k==='us'?(right?'up':'st'):k==='sd'?(same?'sm':'sx'):k==='dd'?(same?'dpn':'dp'):k;
+const near=(x,y)=>{const d=k=>Math.hypot(cur[k][2][0]-x,cur[k][2][1]-y);return d('h')<d('p')?'h':'p';};
+/* 내 차례를 기다리기. 정석 보기면 잠깐 뒤 정석 자리로 친다 */
+function toWait(){
+  const S=cur;ph='wait';say('',S.g==='u'?'어디로?':S.g==='r'?(auto?'내 차례':S.mine?'어디로 서브할까요?':'어디로 칠까요?'):'빈 곳을 눌러 보세요',S.where);
+  if(auto)at0=setTimeout(()=>{const z=S.z[0];shoot((z[1]+z[3])/2,(z[2]+z[4])/2);},still?1500:1100);
+}
+/* 짝 차례: 정해진 곳으로 친다 */
+function mate(){const S=cur;ans={at:S.at,k:'best',to:S.go,h:S.ah,ms:850,who:near(...S.at)};say('best','짝 '+S.shot,S.why);ph='fly';t0=performance.now();}
+/* 다 치고 나면 오간 샷을 차례대로 */
+function flow(){
+  say('best','득점! 끝까지 이었어요',ans.why);
+  fg=null;cancelAnimationFrame(fr);$('gpPan').classList.add('flow');
+  $('gpFlow').innerHTML=sq.map(x=>`<li class="${x[0]==='상대'?'op':x[0]==='짝'?'pt':'me'}"><small>${x[0]}</small>${x[1].replace('백핸드 ','')}</li>`).join('');
+}
+function play(i,m,au){const u=SC[i].g==='u';si=i;cur=SC[i];sq=[];clearTimeout(at0);auto=!!au;mir=u?hand==='L':m;panel('준비','ready',SC[i].g==='a'?RDA:RDC);size();ans=null;ph='pre';
   const g=SC[i].g;
   $('gpGrp').innerHTML=[['a','공격'],['d','수비'],['u','급할 때'],['r','이어서']].map(x=>`<button data-g="${x[0]}" class="${x[0]===g?'on':''}" aria-pressed="${x[0]===g}">${x[1]}</button>`).join('');
-  $('gpTabs').innerHTML=SC.map((s,k)=>s.g!==g?'':`<button data-i="${k}" class="${k===i?'on':''}" aria-pressed="${k===i}">${s.n}</button>`).join('');
+  const c=SC[i].c,L4=['서버','리시버','서버 짝','리시버 짝','공격','수비'],oe=mir?'홀수':'짝수';$('gpOE').hidden=!ROLE[c];$('gpOE').innerHTML=oe+' 칸 <span aria-hidden="true">⇄</span>';$('gpOE').setAttribute('aria-label','지금 '+oe+' 칸. 누르면 바꾸기');$('gpSub').hidden=$('gpAuto').hidden=g!=='r';$('gpAgain').textContent=g==='r'?'다시':'다시 보기';
+  $('gpSub').innerHTML=c?L4.map(x=>`<button data-c="${x}" class="${x===c?'on':''}" aria-pressed="${x===c}">${x}</button>`).join(''):'';
+  $('gpTabs').innerHTML=SC.map((s,k)=>s.g!==g||s.c!==c?'':`<button data-i="${k}" class="${k===i?'on':''}" aria-pressed="${k===i}">${s.n}</button>`).join('');
   $('gpTabs').classList.toggle('dbl',ORD[g].length>6);$('gpTabs').classList.toggle('six',ORD[g].length===6);
-  say('','상대를 보세요',{a:'내가 공격할 차례예요',d:'내가 받아 낼 차례예요',u:'빠르게 와요',r:'세 번 이어서 쳐요'}[g]);run();}
+  say('',ROLE[c]?oe+' 칸, '+ROLE[c]:g==='r'?'이어서':'상대를 보세요',{a:'내가 공격할 차례예요',d:'내가 받아 낼 차례예요',u:'빠르게 와요',r:au?'정석대로 칠게요. 자리를 보세요':'정석대로 이어서 쳐요'}[g]);run();}
 svg.addEventListener('click',e=>{
-  if(ph==='done'&&cur.g==='r'&&ans.k==='bad'){ph='wait';panel('준비','ready',RDC);say('','빈 곳을 눌러 보세요 '+(sq.length+1)+'/3',cur.where);run();return;}
+  if(ph==='done'&&cur.g==='r'&&ans.k==='bad'){panel('준비','ready',RDC);toWait();run();return;}
   if(ph!=='wait')return;
-  const r=svg.getBoundingClientRect(),S=cur;let x=(e.clientX-r.left-ox)/sx,y=(e.clientY-r.top-oy)/sy;
+  const r=svg.getBoundingClientRect();let x=(e.clientX-r.left-ox)/sx,y=(e.clientY-r.top-oy)/sy;
   if(y>NET+.2){say('','위쪽 상대 코트를 눌러요');return;}
   if(x<-.6||x>W+.6)return;
-  x=mx(cl(x,.15,W-.15));y=cl(y,.2,NET-.25);
-  const z=S.z.find(z=>x>=z[1]&&x<=z[3]&&y>=z[2]&&y<=z[4]),d=k=>Math.hypot(S[k][2][0]-x,S[k][2][1]-y);
-  const hh=z?z[7]:(y<2?3:1);
-  ans={at:[x,y],k:z?z[0]:'bad',alt:z&&S.alt&&S.alt[z[5]],to:z&&S.g==='r'&&sq.length<2?S.nx[z[5]]:'',why:(z?z[6]:S.bad(x,y)),h:hh,ms:hh>2?1500:850,who:d('h')<d('p')?'h':'p'};
-  ph='fly';run();
+  shoot(mx(cl(x,.15,W-.15)),cl(y,.2,NET-.25));
 });
+function shoot(x,y){
+  clearTimeout(at0);
+  const S=cur,z=S.z.find(z=>x>=z[1]&&x<=z[3]&&y>=z[2]&&y<=z[4]),hh=z?z[7]:(y<2?3:1);
+  ans={at:[x,y],k:z?z[0]:'bad',alt:z&&S.alt&&S.alt[z[5]],to:z&&S.nx?S.nx[z[5]]:'',why:(z?z[6]:S.bad(x,y)),h:hh,ms:hh>2?1500:850,who:near(x,y)};
+  ph='fly';run();
+}
+$('gpOE').onclick=()=>play(si,!mir);
+$('gpSub').onclick=e=>{const b=e.target.closest('button');if(b)play(SC.findIndex(s=>s.c===b.dataset.c),false);};
+$('gpAuto').onclick=()=>play(si,mir,true);
 $('gpTabs').onclick=e=>{const b=e.target.closest('button');if(b)play(+b.dataset.i,mir);};
-$('gpGrp').onclick=e=>{const b=e.target.closest('button');if(b)play(SC.findIndex(s=>s.g===b.dataset.g),mir);};
+$('gpGrp').onclick=e=>{const b=e.target.closest('button');if(b)play(SC.findIndex(s=>s.g===b.dataset.g),b.dataset.g!=='r'&&mir);};
 $('gpAgain').onclick=()=>play(si,mir);
-$('gpNext').onclick=()=>{if(SC[si].g==='u'){const o=SC.map((s,k)=>k).filter(k=>SC[k].g==='u'&&k!==si);play(o[Math.floor(Math.random()*o.length)],mir);}else play(SC[si+1]&&SC[si+1].g===SC[si].g?si+1:SC.findIndex(s=>s.g===SC[si].g),Math.random()<.5);};
+$('gpNext').onclick=()=>{if(ROLE[SC[si].c]&&!mir){play(si,true);return;}if(SC[si].g==='r'){const k=SC[si+1]?si+1:SC.findIndex(s=>s.g==='r');play(k,ROLE[SC[k].c]?false:Math.random()<.5);return;}if(SC[si].g==='u'){const o=SC.map((s,k)=>k).filter(k=>SC[k].g==='u'&&k!==si);play(o[Math.floor(Math.random()*o.length)],mir);}else play(SC[si+1]&&SC[si+1].g===SC[si].g?si+1:SC.findIndex(s=>s.g===SC[si].g),Math.random()<.5);};
 new ResizeObserver(()=>{if(!$('gp').classList.contains('on'))return;size();if(!raf)run();}).observe($('gpBox'));
 
 /* ---------- 글로 보기: [상황, 샷 → 방향, 덧붙임] ---------- */
@@ -391,18 +487,21 @@ const TX={
   ['네트 앞 푸시','백핸드 드라이브 → 직선','면만 대기, 또는 언더클리어 → 직선 뒤'],
   ['늦은 헤어핀','언더클리어 → 직선 뒤','낮은 콕을 억지로 푸시하지 않기'],
   ['뒤로 밀림','하이클리어 → 직선 뒤','밀린 채 세게 스매시하지 않기']]],
- r:['이어서','치고 나면 바로 다음 자리로 가요.',[
-  ['공격 이어가기','스매시 → 드라이브 → 스매시','가운데로 모이면 옆을 노리기'],
-  ['서브 받고','드라이브 → 푸시 → 푸시','옆으로 빼고 가운데를 누르기'],
-  ['수비 뒤집기','드라이브 → 푸시 → 푸시','받아 낸 뒤 앞으로 들어가기'],
-  ['네트 앞','언더클리어 → 드라이브 → 스매시','올려 준 뒤 수비, 뜨면 공격']]]};
+ r:['이어서','정석: 올리면 수비, 낮게 보내면 공격이에요.',[
+  ['서버','숏서브 → 내가 네트 앞','앞에 온 콕은 나, 뒤로 온 콕은 짝'],
+  ['서버 짝','뒤에서 → 드라이브, 스매시','올라오면 두 사람 사이로 스매시'],
+  ['리시버','드라이브 → 빈 옆','다음: 뜬 콕을 가운데로 푸시'],
+  ['리시버 짝','뒤에서 공격 준비','짝이 올렸으면 좌우로 서서 수비'],
+  ['공격','가운데 → 가운데 → 옆','가운데로 모이면 옆이 열려요'],
+  ['수비','빈 옆 → 앞으로 → 푸시','콕이 뜨면 바로 들어가기'],
+  ['홀수 · 짝수','짝수 오른쪽, 홀수 왼쪽 칸','서브하는 편 점수로 정해요']]]};
 function text(k){
   const side={'포핸드 옆':hand==='L'?'왼쪽':'오른쪽','백핸드 옆':hand==='L'?'오른쪽':'왼쪽'};
   $('gtBody').innerHTML=`<div class="gpTop">${xBtn('gtX')}<div class="seg">${Object.keys(TX).map(x=>`<button data-gt="${x}" class="${x===k?'on':''}" aria-pressed="${x===k}">${TX[x][0]}</button>`).join('')}</div></div>
    <div class="gtR">${TX[k][1]}</div><div class="gtL${TX[k][2].length>7?' many':''}">${TX[k][2].map(x=>`<div><b>${x[0]}${side[x[0]]?`<small>${side[x[0]]}</small>`:''}</b><span>${x[1]}<small>${x[2]}</small></span></div>`).join('')}</div>
    <small class="gpNote">일반 원칙이에요. 코치님 설명이 먼저예요.</small>`;}
 $('gtBody').onclick=e=>{const b=hb(e);if(!b)return;if(b.id==='gtX')$('gt').classList.remove('on');else if(b.dataset.gt)text(b.dataset.gt);};
-$('gpX').onclick=()=>{$('gp').classList.remove('on');cancelAnimationFrame(raf);cancelAnimationFrame(fr);raf=0;fg=null;};
+$('gpX').onclick=()=>{$('gp').classList.remove('on');clearTimeout(at0);cancelAnimationFrame(raf);cancelAnimationFrame(fr);raf=0;fg=null;};
 return {
   open(){hand=me().hand==='L'?'L':'R';$('gp').classList.add('on');play(0,false);},
   text(){hand=me().hand==='L'?'L':'R';text('w');$('gt').classList.add('on');}
