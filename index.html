@@ -1248,18 +1248,26 @@ var F={
 return F;})();
 
 /* ---------- 화면에 넣기 ---------- */
-/* 그립: 라켓을 세워 엄지 쪽에서 본 손. 왼쪽 포핸드, 오른쪽 백핸드 */
-function gripHand(bh){var sk='#f1c39b',ed='#0c2118',S='stroke="'+ed+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
-  var f=function(x1,y1,x2,y2,w){return '<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="'+ed+'" stroke-width="'+(w+4)+'" stroke-linecap="round"/><path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="'+sk+'" stroke-width="'+w+'" stroke-linecap="round"/>';};
-  var nail=function(x,y,a){return '<rect x="'+(x-3.6)+'" y="'+(y-4.6)+'" width="7.2" height="9.2" rx="3.4" fill="#fbdcc2" transform="rotate('+a+' '+x+' '+y+')"/>';};
-  return '<path d="M96 122C116 140 128 156 134 184H172C166 150 150 122 128 104Z" fill="'+sk+'" '+S+'/>'+
-   '<path d="M52 74C44 96 48 138 66 146C92 152 122 142 130 122C134 104 126 84 108 72Z" fill="#dfae86" '+S+'/>'+
-   '<g><path d="M66 -4V26M84 -4V26" stroke="none"/><ellipse cx="75" cy="-22" rx="36" ry="40" fill="rgba(255,255,255,.1)" stroke="#ff6b57" stroke-width="5"/><path d="M51 -10H99M46 0V-20M57 12V-20M66 17V-20M75 18V-20M84 17V-20M93 12V-20M54 4H96" stroke="rgba(255,255,255,.4)" stroke-width="1"/><path d="M75 20V46" stroke="#dfe9ff" stroke-width="5"/><path d="M69 44H81L86 58H64Z" fill="#dfe9ff" '+S+'/><rect x="61" y="57" width="28" height="112" rx="5" fill="#fff" '+S+'/><path d="M68 58V168M82 58V168" stroke="#b9c9c0" stroke-width="1.6"/></g>'+
-   f(56,bh?86:80,84,bh?80:70,14)+f(55,102,86,99,15)+f(55,119,86,117,15)+f(57,135,84,134,13)+
-   (bh?'<path d="M118 142C100 146 86 130 83 112L83 74C83 62 67 62 67 74L66 112C68 134 92 152 118 142Z" fill="'+sk+'" '+S+'/>'+nail(75,75,0):
-       '<path d="M124 140C108 146 96 132 90 118L66 91C58 81 69 71 78 80L108 106C118 114 128 126 124 140Z" fill="'+sk+'" '+S+'/>'+nail(72,84,-46));}
+/* 그립: 라켓을 세워 엄지 쪽에서 본 손. 왼쪽 포핸드, 오른쪽 백핸드.
+   뒤 손바닥 → 라켓 → 감싼 손가락 → 엄지·손목(한 덩어리) 순서로 겹쳐 그린다 */
+function gripHand(bh){var ed='#6b4028',S='stroke="'+ed+'" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"',cr='fill="none" stroke="#b97f58" stroke-width="1.3" stroke-linecap="round"';
+  /* 손가락: 왼쪽에서 감아 와 끝이 오른쪽. x,y 시작, a 기울기, l 길이, w 굵기 */
+  var fg=function(x,y,a,l,w){var h=w/2,t=h*.84;return '<g transform="translate('+x+' '+y+') rotate('+a+')"><path d="M3 '+-h+'C-6 '+-h+' -9 '+-h*.4+' -9 '+h*.15+'C-9 '+h*.8+' -5 '+h+' 3 '+h+'C'+l*.45+' '+h*.9+' '+l*.6+' '+h*1.02+' '+(l-t)+' '+t+'C'+(l+t*.45)+' '+t*.95+' '+(l+t*.45)+' '+-t*.95+' '+(l-t)+' '+-t+'C'+l*.6+' '+-h*1.02+' '+l*.45+' '+-h*.9+' 3 '+-h+'Z" fill="url(#gsk)" '+S+'/><path d="M'+l*.42+' '+-h*.5+'q1.6 '+h*.5+' 0 '+h+'" '+cr+'/><path d="M'+(l-1)+' '+-t*.55+'C'+(l-8)+' '+-t*.75+' '+(l-9)+' '+t*.75+' '+(l-1)+' '+t*.55+'C'+(l+1.6)+' '+t*.3+' '+(l+1.6)+' '+-t*.3+' '+(l-1)+' '+-t*.55+'Z" fill="#fde6d3" stroke="#d9a27c" stroke-width=".8"/></g>';};
+  var o='<path d="'+(bh?'M126 112C120 98 108 86 92 82L66 84C60 96 60 116 66 126L104 134Z':'M128 106C120 90 108 80 92 73L66 78C60 92 60 112 66 124L104 130Z')+'" fill="#e2a87e" '+S+'/>';
+  o+='<ellipse cx="75" cy="-24" rx="37" ry="41" fill="rgba(255,255,255,.1)" stroke="#ff6b57" stroke-width="5"/><path d="M50 -10H100M55 2H95M57 11V-20M66 16V-20M75 17V-20M84 16V-20M93 11V-20" stroke="rgba(255,255,255,.4)" stroke-width="1"/><path d="M75 18V36" stroke="#dfe9ff" stroke-width="4.6"/><path d="M70 33H80L87 45H63Z" fill="#c9d6ee" stroke="#0c2118" stroke-width="1.7" stroke-linejoin="round"/>'+
+   '<path d="M61 47Q61 44 64 44H86Q89 44 89 47V157Q91 159 91 163V168H59V163Q59 159 61 157Z" fill="#f6f8f7" stroke="#0c2118" stroke-width="1.7" stroke-linejoin="round"/><path d="M61.9 45H67V157H61.9ZM83 45H88.1V157H83Z" fill="#cbd8d1"/><path d="M61.5 157H88.5" stroke="#9fb3a8" stroke-width="1.4"/>';
+  if(bh){
+    o+=fg(56,82,-5,29,15)+fg(54,98,-3,30,15.5)+fg(55,114,-1,30,15)+fg(59,128.5,2,26,13);
+    o+='<path d="M190 182L190 160C164 140 148 124 134 113C120 103 100 104 90 92C86 84 86 72 85.4 62C85 48.5 66.6 48.5 66.4 62C66 72 67.4 78 66.4 88C65.4 102 68 116 77 128C86 140 100 144 112 152C124 160 132 170 136 182Z" fill="url(#gsk)" '+S+'/>';
+    o+='<path d="M71 68.5C69.6 60 71.6 55.6 76 55.6S82.4 60 81 68.5Q76 71 71 68.5Z" fill="#fde6d3" stroke="#d9a27c" stroke-width=".8"/><path d="M71 80Q76 82.6 81 80M72 83.6Q76 85.4 80 83.6" '+cr+'/><path d="M88 108C98 112 106 120 109 131" '+cr+'/>';
+  }else{
+    o+=fg(57,79,-24,31,14.5)+fg(54,97,-7,33,15.5)+fg(55,113,-3,32,15)+fg(59,127.5,0,27,13);
+    o+='<path d="M190 182L190 160C164 140 150 122 136 107C122 92 106 88 94 80C88 76 83 71 77 67.6C66 61.6 56.6 74 65.4 82.6C70.6 87.6 76 90 80.6 95.4C86 102 87.4 112 88.6 120C90.4 134 100 143 112 152C124 160 132 170 136 182Z" fill="url(#gsk)" '+S+'/>';
+    o+='<path d="M76 79.4C69.6 77.4 66 74.6 67.6 71.4S74.6 68.8 80 72.8Q80 77.4 76 79.4Z" fill="#fde6d3" stroke="#d9a27c" stroke-width=".8"/><path d="M87 90Q91.4 88 92.4 83.4M84.4 87.6Q88 86 89.2 81.6" '+cr+'/><path d="M99 104C108 110 113 119 114 130" '+cr+'/>';
+  }
+  return o+'<path d="M133 163Q143 157 150 146" '+cr+'/>';}
 function gripSvg(sz){var L=me().hand==='L',w=Math.min(320,sz*1.85),two=[[0,'포핸드','엄지는 비스듬히'],[1,'백핸드','엄지는 넓은 면에 곧게']];
-  return '<svg class="grp" viewBox="0 0 340 208" width="'+w+'" height="'+w*208/340+'" style="display:block;max-width:100%" role="img" aria-label="포핸드는 엄지를 비스듬히, 백핸드는 엄지를 넓은 면에 곧게"><defs><clipPath id="gcp"><rect width="170" height="170"/></clipPath></defs>'+two.map(function(g){
+  return '<svg class="grp" viewBox="0 0 340 208" width="'+w+'" height="'+w*208/340+'" style="display:block;max-width:100%" role="img" aria-label="포핸드는 엄지를 비스듬히, 백핸드는 엄지를 넓은 면에 곧게"><defs><linearGradient id="gsk" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#fbd6b3"/><stop offset="1" stop-color="#eab48a"/></linearGradient><clipPath id="gcp"><rect width="170" height="170"/></clipPath></defs>'+two.map(function(g){
     return '<g transform="translate('+g[0]*170+' 0)"><g clip-path="url(#gcp)"><g transform="'+(L?'translate(170 0) scale(-1 1)':'')+'"><g transform="translate(4 6) scale(.98)">'+gripHand(g[0])+'</g></g></g><text x="85" y="187" text-anchor="middle" font-size="16" font-weight="900" fill="'+(g[0]?'#8ec5ff':'var(--ac)')+'">'+g[1]+'</text><text x="85" y="204" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--sub)">'+g[2]+'</text></g>';}).join('')+'<path d="M170 14V176" stroke="var(--line)" stroke-width="1.5"/></svg>';}
 
 /* 코트: 위에서 본 자리 + 옆에서 본 높이.
