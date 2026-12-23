@@ -161,9 +161,12 @@ h2{margin:0;font-size:22px;letter-spacing:-.4px}
 .fvI small{text-align:center;color:var(--sub);font-size:12.5px}
 @media (orientation:landscape) and (max-height:480px){.fvC{min-height:0}.fvC b,.fvC span{display:inline;font-size:15px;margin-right:8px}.fvG button{min-height:36px}.fvI small{display:none}}
 .fig{background:var(--card);border-radius:18px;display:flex;justify-content:center;padding:8px 0}
-.hm{display:flex;align-items:center;justify-content:center;transition:transform .12s,background .12s}
-.hm span{opacity:0;font-weight:900;color:#1a1a1a;font-size:15px;transition:opacity .1s}
-.hm.on{background:var(--ac);transform:translate(-50%,-50%) scale(1.35)}
+.hm{display:flex;align-items:center;justify-content:center;transition:background .12s}
+.hm span{font-weight:900;color:#1a1a1a;font-size:15px;transition:opacity .1s}
+.hm.on{background:var(--ac)}
+.ct .hm span{color:#fff;font-size:20px}.ct .hm.on span{color:#1a1a1a}
+.ct .rg{position:absolute;left:50%;top:50%;width:18%;aspect-ratio:1/1;border-radius:50%;border:2.5px solid var(--ac);opacity:0;pointer-events:none}
+.ct .c.nx{border:3px solid var(--ac);background:rgba(255,210,63,.28)}
 .lgd{display:flex;gap:6px;align-items:center;justify-content:center;font-size:12.5px;color:var(--sub)}.lgd i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-left:6px}
 .see{display:inline-flex;align-items:center;gap:3px;margin-left:8px;font-size:12px;color:var(--ac);font-weight:700;vertical-align:middle}.see .ico{width:14px;height:14px}
 button.row{width:100%;text-align:left}
@@ -325,6 +328,7 @@ nav button{font-size:11.5px}
 .gpTop .seg{flex:1}.gpTop .seg button{min-height:40px;padding:0 2px;font-size:14.5px;white-space:nowrap}
 .gpTabs{display:flex;margin-top:4px}
 .gpTabs button{flex:1 1 auto;min-height:40px;padding:0 2px;font-size:14px;font-weight:700;color:var(--sub);white-space:nowrap;border-bottom:3px solid transparent}
+.gpTabs.six button{font-size:13px;letter-spacing:-.6px}.gpTabs.dbl{display:grid;grid-template-columns:repeat(4,auto)}.gpTabs.dbl button{min-height:36px;font-size:13.5px;letter-spacing:-.5px}
 .gpTabs button.on{color:var(--ac);border-color:var(--ac)}
 #gpMsg{min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #gpMsg b{font-size:20px;font-weight:900;letter-spacing:-.4px;line-height:1.25}#gpMsg span{font-size:14.5px;color:var(--sub);line-height:1.35}
@@ -346,6 +350,7 @@ nav button{font-size:11.5px}
 .gtL{background:var(--card);border-radius:18px;padding:2px 14px}
 .gtL>div{display:flex;gap:10px;align-items:center;padding:9px 0}.gtL>div+div{border-top:1px solid var(--line)}
 .gtL b{width:88px;flex:none;font-size:14.5px;color:var(--ac);word-break:keep-all}.gtL span{flex:1;min-width:0;font-size:15px;font-weight:700;line-height:1.35;word-break:keep-all}
+.gtL.many>div{padding:6px 0}.gtL.many span{line-height:1.3}
 .gtL small{display:block;font-size:12.5px;font-weight:500;color:var(--sub)}
 .lbGap button{color:var(--ac)}
 </style>
@@ -1713,7 +1718,7 @@ function coachPick(b){var v=b.getAttribute('data-cg');if(!v||!LG)return false;va
 
 /* ---------- 빈 곳 찾기: 상대가 친 뒤 자리를 보고 보낼 곳 고르기 + 글로 보기 ----------
    상황은 SC 표, 글은 TX 표. 상황을 더하면 ORD에도 이름을 넣는다. 자세 그림은 part2b의 FIG */
-$('gp').innerHTML='<div><div class="gpTop">'+xBtn('gpX')+'<div class="seg" id="gpGrp" role="group" aria-label="공격, 수비, 급할 때"></div></div><div class="gpTabs" id="gpTabs" role="group" aria-label="상대가 친 샷"></div></div>'+
+$('gp').innerHTML='<div><div class="gpTop">'+xBtn('gpX')+'<div class="seg" id="gpGrp" role="group" aria-label="공격, 수비, 급할 때, 이어서"></div></div><div class="gpTabs" id="gpTabs" role="group" aria-label="상대가 친 샷"></div></div>'+
  '<div id="gpMsg" aria-live="polite"></div>'+
  '<div class="gpRow"><div id="gpBox"><svg id="gpCt" role="img" aria-label="위에서 본 복식 코트. 위쪽이 상대, 아래쪽이 우리"></svg></div>'+
  '<div id="gpPan"><b id="gpPt"></b><canvas id="gpFig" role="img" aria-label="자세 그림"></canvas><dl id="gpCue"></dl></div></div>'+
@@ -1839,10 +1844,114 @@ const SC=[
   z:[['best',3.7,0,6.1,1.9,'직선 뒤','가까운 길로 높고 깊게. 시간을 벌어요.',3.6],
      ['ok',3.6,5.1,6.1,6.6,'직선 앞','콕이 몸 앞에 있을 때만 짧게.',1.6],
      ['ok',0,0,2.2,1.9,'반대쪽 뒤','멀어서 짧아지기 쉬워요.',3.6]],
-  bad:(x,y)=>'밀린 채 세게 치면 반격당하기 쉬워요.'}
+  bad:(x,y)=>'밀린 채 세게 치면 반격당하기 쉬워요.'},
+ {g:'a',n:'롱서브',fig:'smashsw',face:'side',ft:'스매시',cue:['옆으로 돌리기','팔꿈치 높이','콕 뒤로 가기'],alt:{'네트 앞':['dropsw','드롭']},
+  ms:1600,serve:1,
+  h:[[2.7,4.4],[2.7,4.4],[1.6,3.7]],p:[[3.05,2.3],[3.05,2.3],[4.5,3.4]],me:[[3.9,9.5],[3.9,9.5],[4.2,11.8]],pt:[[2.6,11.4],[2.6,11.4],[2.6,8.9]],
+  pre:[2.7,4.8],ph:.9,hit:[2.7,4.8],inn:[.8,4.2,2.2],to:[4.2,11.4],
+  where:'상대가 좌우로 서는 중이에요',
+  z:[['best',2.35,1.9,3.75,5,'가운데','두 사람 사이는 서로 미루기 쉬워요.',1.2],
+     ['ok',0,5.15,6.1,6.6,'네트 앞','둘 다 뒤로 가요. 짧게 떨어뜨려요.',1.5]],
+  bad:(x,y)=>y<2?'뒤로 올리면 상대가 공격해요.':(x<.8||x>5.3)?'옆줄은 좁고 아웃되기 쉬워요.':'상대가 서 있는 곳이에요.'},
+ {g:'a',n:'블록',fig:'netlunge',face:'net',ft:'헤어핀',cue:['네트 쪽','먼저 뻗기','라켓 발 길게'],alt:{'가운데':['pushsw','푸시']},
+  ms:1100,
+  h:[[1.6,3],[1.6,3.2],[1.7,3.6]],p:[[4.5,3.2],[4.5,3.2],[4.4,3.2]],me:[[2.6,8.7],[2.5,8.6],[1.9,7.9]],pt:[[3.8,11.6],[3.8,11.4],[3.2,11]],
+  pre:[3.8,11.2],ph:1.8,hit:[1.6,3.5],inn:[.7,1.3,.8],to:[1.9,7.4],
+  where:'우리 스매시를 네트 앞에 짧게 받았어요',
+  z:[['best',0,5.2,2.6,6.6,'바로 앞','네트에 붙이면 상대가 올려 줘요.',.9],
+     ['ok',2.4,1.9,3.8,5,'가운데','콕이 네트보다 높을 때만 눌러요.',.9],
+     ['ok',3.9,5.2,6.1,6.6,'반대쪽 앞','비었지만 높이 뜨면 위험해요.',1]],
+  bad:(x,y)=>y<1.9?'뒤로 올리면 공격을 내줘요.':'상대가 서 있는 곳이에요.'},
+ {g:'d',n:'대각 스매시',fig:'bhdrive',face:'h',ft:'백핸드 드라이브',cue:['친 사람 쪽','배 앞, 짧게','넓게, 낮게'],alt:{'뒤 구석':['liftsw','언더클리어',['친 사람 쪽','아래에서 위로','라켓 발 앞으로']]},
+  ms:950,
+  h:[[4.4,3.2],[4.8,1.3],[4.2,2.4]],p:[[1.6,3.3],[2.4,3.7],[3.3,4.9]],me:[[1.7,8.8],[1.7,10],[1.5,10.1]],pt:[[4.4,9.4],[4.3,9.6],[3.9,9.8]],
+  pre:[4.3,8.6],ph:3,hit:[4.8,1.6],inn:[2.4,1.4,.5],to:[1.4,9.7],
+  where:'친 사람이 반대쪽에 있어요',
+  z:[['best',0,2.4,1.6,6.5,'직선','친 사람에게서 먼 쪽이에요. 낮고 빠르게.',.8],
+     ['best',0,0,2.2,2.2,'뒤 구석','친 사람이 멀리 뛰어야 해요. 높고 깊게.',3]],
+  bad:SMB},
+ {g:'d',n:'가운데 스매시',fig:'bhdrive',face:'h',ft:'백핸드 드라이브',cue:['친 사람 쪽','배 앞, 짧게','넓게, 낮게'],alt:{'뒤 구석':['liftsw','언더클리어',['친 사람 쪽','아래에서 위로','라켓 발 앞으로']]},
+  ms:850,
+  h:[[2.2,3.2],[2.1,1.3],[2.2,2.4]],p:[[4.5,3.3],[3.7,3.7],[3,4.9]],me:[[1.7,8.8],[1.7,10],[2.4,10.1]],pt:[[4.4,10],[4.4,10],[4.5,10]],
+  pre:[2,8.5],ph:3,hit:[2.1,1.6],inn:[2.4,1.4,.5],to:[3,9.7],
+  where:'둘 사이로 와요. 누가 받을지 미리 정해요',
+  z:[['best',4.5,2.4,6.1,6.5,'옆','옆이 비었어요. 낮고 빠르게.',.8],
+     ['best',4,0,6.1,2.3,'뒤 구석','친 사람에게서 먼 구석. 높고 깊게.',3],
+     ['ok',0,3.2,1.2,6.5,'옆','비었지만 친 사람과 가까워요.',.8]],
+  bad:SMB},
+ {g:'d',n:'대각 헤어핀',fig:'liftsw',face:'net',ft:'언더클리어',cue:['네트 쪽','먼저 뻗기','라켓 발 길게'],alt:{'옆':['pushsw','푸시'],'바로 앞':['netlunge','헤어핀']},
+  ms:1200,
+  h:[[2.2,4.4],[1.4,5.8],[1.9,5.4]],p:[[3.4,2.6],[3.2,2.6],[3.05,2.5]],me:[[2.6,8.7],[2.6,8.7],[4.6,8]],pt:[[3.2,11],[3.2,11],[2.8,10.7]],
+  pre:[2,8.3],ph:.9,hit:[1.4,6.1],inn:[.9,1.4,.7],to:[4.9,7.4],
+  where:'친 사람이 반대쪽 앞에 있어요',
+  z:[['best',4.2,0,6.1,1.7,'뒤 구석','뒤 구석이 비었어요. 높고 깊게.',3.2],
+     ['best',0,0,1.9,1.7,'뒤 구석','뒤 구석이 비었어요. 높고 깊게.',3.2],
+     ['ok',4.1,5,6.1,6.6,'바로 앞','비었어요. 네트에 붙일 수 있을 때만.',.9],
+     ['ok',4.6,2,6.1,4.7,'옆','콕이 네트보다 높을 때 낮게 밀어요.',.9]],
+  bad:(x,y)=>y>4.4?'앞사람이 바로 막아요.':'뒷사람이 서 있는 곳이에요.'},
+ {g:'u',n:'푸시',alt:{'직선 뒤':['liftsw','언더클리어',['친 사람 쪽','아래에서 위로','라켓 발 앞으로']],'반대쪽 뒤':['liftsw','언더클리어',['친 사람 쪽','아래에서 위로','라켓 발 앞으로']]},
+  ms:480,fig:'bhdrive',face:'h',ft:'백핸드 드라이브',cue:['친 사람 쪽','배 앞, 면만','제자리 낮게'],
+  h:[[4,4.5],[4.2,5.6],[4,5.2]],p:[[2.8,2.6],[2.8,2.6],[2.9,2.5]],me:[[4.4,9.4],[4.4,9.9],[4.4,10]],pt:[[1.8,9.9],[1.8,10],[1.9,10]],
+  pre:[4.4,8.8],ph:1.4,hit:[4.2,6],inn:[1.9,1.2,.7],to:[4.6,9.4],where:'네트 앞에서 빠르게 눌렀어요',
+  z:[['best',5,2.2,6.1,4.9,'직선','앞사람을 지나 옆줄 따라. 짧은 스윙으로.',.9],
+     ['ok',4.2,0,6.1,1.8,'직선 뒤','높게 넘기면 시간을 벌어요.',3.4],
+     ['ok',0,0,1.8,1.8,'반대쪽 뒤','비었지만 멀어서 짧아지기 쉬워요.',3.4]],
+  bad:(x,y)=>y>4?'앞사람이 바로 또 눌러요.':'뒷사람이 서 있는 곳이에요.'}
 ];
-const ORD={u:['몸쪽','옆구리','드라이브','헤어핀','뒤로 밀림'],a:['언더클리어','하이클리어','뜬 블록','뜬 서브'],d:['스매시','드롭','헤어핀','드라이브','숏서브']};
-SC.sort((a,b)=>a.g===b.g?ORD[a.g].indexOf(a.n)-ORD[b.g].indexOf(b.n):'adu'.indexOf(a.g)-'adu'.indexOf(b.g));
+/* ---------- 이어서: 내가 치고, 상대가 받고, 다시 내가 치기(세 번) ----------
+   첫 상황은 SC에서 가져오고 nx로 다음 상황을 정한다: 고른 곳 이름 → ST 이름.
+   ST의 자리는 [칠 때, 친 다음], h는 친 다음만(칠 때는 콕이 간 곳). sym이면 오른쪽으로 보낸 경우를 적고 왼쪽은 뒤집는다 */
+const SMC=['옆으로 돌리기','팔꿈치 높이','콕 뒤로 가기'],PUC=['네트 쪽','높게, 짧게','라켓 발 앞으로'],LFC=['네트 쪽','먼저 뻗기','라켓 발 길게'];
+const LFA=['liftsw','언더클리어',['친 사람 쪽','아래에서 위로','라켓 발 앞으로']];
+const NOB=(x,y)=>y<1.9?'길면 아웃되거나 공격을 줘요.':'상대가 서 있는 곳이에요.';
+const FR={fig:'pushsw',ft:'푸시',face:'net',cue:PUC,inn:[.7,2.5,1.8],to:[3.1,7.5],me:[[3.1,8.6],[3.1,8.2]],pt:[[3,11.2],[3,11]]},
+ MD={fig:'smashsw',ft:'스매시',face:'side',cue:SMC,inn:[.8,3.2,2.1],to:[3.1,9.5],me:[[3.2,9.8],[3.2,10]],pt:[[1.6,8.8],[1.5,8.6]]};
+/* 마지막 상황: 가운데로 모이면 양옆, 한 명이 끌려 나가면 반대쪽이 빈다. fr=네트 앞에서 끝내기 */
+const endC=fr=>({n:'뜬 콕',ms:1100,sym:1,...(fr?FR:MD),h:[3.8,3.6],p:[[1.9,2.9],[2.4,3.6]],where:'둘 다 가운데로 모였어요',
+  z:[['best',0,2.2,1.5,6.3,'옆','가운데를 노리면 옆이 열려요.',.9],['best',4.7,2.2,6.1,6.3,'옆','가운데를 노리면 옆이 열려요.',.9]],bad:NOB});
+const endS=fr=>({n:'뜬 콕',ms:1100,sym:1,...(fr?FR:MD),h:0,p:[[3,3.4],[3.2,3.5]],where:'한 사람이 옆으로 끌려 나갔어요',
+  z:[['best',0,2.4,2.1,6.4,'반대쪽 옆','끌려 나간 사람의 반대쪽이에요.',.9],['ok',0,0,2.1,2.2,'반대쪽 뒤','비었지만 길면 아웃돼요.',1.3]],bad:NOB});
+const ST={ec:endC(0),ecf:endC(1),es:endS(0),esf:endS(1),
+ /* 스매시를 드라이브로 되받음 */
+ dr:{n:'드라이브',ms:850,sym:1,fig:'drivesw',ft:'드라이브',face:'h',cue:['친 사람 쪽','몸 앞 짧게','넓게, 낮게'],alt:{'네트 앞':['blocksw','블록']},nx:{'가운데':'ec','네트 앞':'ec'},
+  inn:[1,1.3,1.1],to:[4.5,9.6],h:[4.5,3.5],p:[[1.6,3.4],[1.6,3.4]],me:[[4,10.6],[4.3,10]],pt:[[2.2,8.8],[2,9]],where:'다시 좌우로 섰어요',
+  z:[['best',2.35,2,3.75,5,'가운데','두 사람 사이로 낮고 빠르게.',1],['ok',0,5.2,6.1,6.6,'네트 앞','힘 빼고 짧게. 상대가 올려 줘요.',1]],bad:NOB},
+ /* 드롭을 뒤로 올림 */
+ lf:{n:'언더클리어',ms:1700,sym:1,fig:'smashsw',ft:'스매시',face:'side',cue:SMC,alt:{'반대쪽 앞':['dropsw','드롭']},nx:{'가운데':'ec','반대쪽 앞':'es'},
+  inn:[.4,3.4,2],to:[2.6,11.4],h:[4.6,4],p:[[1.7,3],[1.6,3.3]],me:[[3.4,10.8],[2.8,11.8]],pt:[[3.6,8.8],[3.6,8.7]],where:'올려 주고 좌우로 섰어요',
+  z:[['best',2.4,1.9,3.8,5,'가운데','두 사람 사이는 서로 미루기 쉬워요.',1.2],['ok',0,5.1,2.4,6.6,'반대쪽 앞','방금 앞으로 온 사람의 반대쪽이에요.',1.5]],bad:NOB},
+ /* 옆으로 뻗어 받아 네트 앞에 뜸 */
+ fl:{n:'뜬 콕',ms:1100,sym:1,fig:'pushsw',ft:'푸시',face:'net',cue:PUC,nx:{'가운데':'ecf','뒤 구석':'esf'},
+  inn:[.6,2.5,1.8],to:[3.4,7.5],h:[4.7,3.6],p:[[2,4.4],[1.8,4]],me:[[3.3,8.5],[3.3,8.2]],pt:[[2.8,11.3],[3,11.2]],where:'뻗어서 받아 콕이 떴어요',
+  z:[['best',2.55,1.9,3.95,6.6,'가운데','두 사람 사이로 짧고 빠르게 눌러요.',1],['ok',0,0,1.9,2,'뒤 구석','비었어요. 길면 아웃돼요.',1.3]],bad:NOB},
+ /* 헤어핀을 헤어핀으로 */
+ hp:{n:'헤어핀',ms:1000,sym:1,fig:'liftsw',ft:'언더클리어',face:'net',cue:LFC,alt:{'반대쪽 앞':['netlunge','헤어핀']},nx:{'뒤 구석':'sm','반대쪽 앞':'esf'},
+  inn:[.8,1.2,.7],to:[4.8,7.4],h:[4.8,5.4],p:[[3.05,2.4],[3.05,2.4]],me:[[3.9,8.4],[4.6,8]],pt:[[2.6,10.8],[2.8,10.7]],where:'친 사람이 네트 앞을 지켜요',
+  z:[['best',4.2,0,6.1,1.7,'뒤 구석','뒤 구석이 비었어요. 높고 깊게.',3.2],['best',0,0,1.9,1.7,'뒤 구석','뒤 구석이 비었어요. 높고 깊게.',3.2],['ok',0,5,2.1,6.6,'반대쪽 앞','비었지만 높이 뜨면 위험해요.',1]],
+  bad:(x,y)=>y>4.4?'앞사람이 바로 막아요.':'뒷사람이 서 있는 곳이에요.'},
+ /* 뒤로 올려 준 콕을 스매시 */
+ sm:{n:'스매시',ms:900,sym:1,fig:'bhdrive',ft:'백핸드 드라이브',face:'h',cue:['친 사람 쪽','배 앞, 짧게','넓게, 낮게'],alt:{'뒤 구석':LFA},nx:{'반대쪽 옆':'es','뒤 구석':'es','직선':'es'},
+  inn:[2.4,1.4,.6],to:[4.6,9.6],h:[4.5,2.4],p:[[2.4,3.9],[3.3,4.9]],me:[[4.4,9.8],[4.5,10]],pt:[[1.8,9.8],[2,10]],where:'상대가 앞뒤로 섰어요',
+  z:[['best',0,2.4,1.9,6.5,'반대쪽 옆','옆이 비었어요. 낮고 빠르게.',.8],['best',0,0,2.2,2.2,'뒤 구석','친 사람에게서 먼 구석. 높고 깊게.',3],['ok',5.15,3.1,6.1,6.5,'직선','좁지만, 급할 때는 직선이 안전해요.',.8]],bad:SMB},
+ /* 스매시를 옆으로 받아 냈더니 짧게 뜸 */
+ up:{n:'뜬 콕',ms:1100,fig:'pushsw',ft:'푸시',face:'net',cue:PUC,nx:{'가운데':'ecf','뒤 구석':'esf'},
+  inn:[.6,2.5,1.8],to:[2.2,7.7],h:[4.8,4],p:[[1.8,2.8],[1.7,3.2]],me:[[1.8,9.2],[2.1,8.4]],pt:[[3.8,10.6],[3.6,10.9]],where:'뻗어서 받아 콕이 떴어요',
+  z:[['best',2.5,1.9,3.95,6.6,'가운데','앞으로 들어가며 짧게 눌러요.',1],['ok',4.2,0,6.1,2,'뒤 구석','비었어요. 길면 아웃돼요.',1.3]],bad:NOB},
+ /* 뒤 구석에서 드롭 */
+ dp:{n:'드롭',ms:1200,fig:'liftsw',ft:'언더클리어',face:'net',cue:LFC,alt:{'옆':['pushsw','푸시']},nx:{'뒤 구석':'es','옆':'es'},
+  inn:[2.4,2.2,.6],to:[1.5,7.4],h:[4.5,2.4],p:[[2.9,4.4],[3,5.1]],me:[[1.6,9.8],[1.5,7.9]],pt:[[4.3,10],[4,10]],where:'친 사람은 반대쪽 뒤에 있어요',
+  z:[['best',0,0,2.2,2.1,'뒤 구석','또 반대쪽으로. 계속 뛰게 만들어요.',3.2],['ok',0,2.3,1.5,4.8,'옆','콕이 네트보다 높을 때 낮게 밀어요.',.9]],bad:SMB},
+ /* 직선으로 받아 낸 콕을 드라이브로 */
+ st:{n:'드라이브',ms:800,fig:'drivesw',ft:'드라이브',face:'h',cue:['친 사람 쪽','몸 앞 짧게','넓게, 낮게'],nx:{'반대쪽':'es','반대쪽 뒤':'es'},
+  inn:[1,1.3,1],to:[1.4,9.4],h:[1.4,4.2],p:[[2.9,2.8],[3,3]],me:[[1.6,10],[1.5,9.8]],pt:[[4.3,10],[4.2,10]],where:'친 사람이 옆줄로 끌려 나갔어요',
+  z:[['best',4.4,2.3,6.1,6.2,'반대쪽','반대쪽이 비었어요. 낮고 빠르게.',.9],['ok',4.4,0,6.1,2.1,'반대쪽 뒤','비었지만 길면 아웃돼요.',1.4]],bad:NOB}
+};
+[['공격 이어가기','a','언더클리어',{'가운데':'dr','네트 앞':'lf'}],
+ ['서브 받고','d','숏서브',{'옆':'fl','뒤 구석':'sm','앞 구석':'hp'}],
+ ['수비 뒤집기','d','스매시',{'옆':'up','뒤 구석':'dp','직선':'st'}],
+ ['네트 앞','d','헤어핀',{'뒤 구석':'sm','옆':'fl','반대쪽 앞':'hp'}]].forEach(r=>SC.push({...SC.find(s=>s.g===r[1]&&s.n===r[2]),g:'r',n:r[0],n1:r[2],nx:r[3]}));
+const ORD={u:['몸쪽','옆구리','드라이브','푸시','헤어핀','뒤로 밀림'],a:['언더클리어','하이클리어','롱서브','블록','뜬 블록','뜬 서브'],d:['스매시','대각 스매시','가운데 스매시','드롭','헤어핀','대각 헤어핀','드라이브','숏서브'],r:['공격 이어가기','서브 받고','수비 뒤집기','네트 앞']};
+SC.sort((a,b)=>a.g===b.g?ORD[a.g].indexOf(a.n)-ORD[b.g].indexOf(b.n):'adur'.indexOf(a.g)-'adur'.indexOf(b.g));
 const svg=$('gpCt');
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],ease=t=>t<.5?2*t*t:1-2*(1-t)*(1-t),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1864,7 +1973,8 @@ function figure(now){
 /* 몸이 보는 방향 */
 function facing(q,to,side){const a=Math.atan2(Y(to[1])-Y(q[1]),X(to[0])-X(q[0])),R=side?46:cl(sy*2.6,56,84),p=k=>`${X(q[0])+Math.cos(a+k)*R} ${Y(q[1])+Math.sin(a+k)*R}`;
   return `<path d="M${X(q[0])} ${Y(q[1])}L${p(-.42)}A${R} ${R} 0 0 1 ${p(.42)}Z" fill="#ffd23f" fill-opacity=".28"/>`;}
-let si=0,mir=false,ph='pre',t0=0,raf=0,ans=null,sx=1,sy=1,ox=0,oy=0,cw=0,ch=0;
+/* cur=지금 상황, sq=이어서에서 친 샷들, zs=앞에서 고른 화면의 빈 곳 */
+let si=0,cur=SC[0],sq=[],zs='',mir=false,ph='pre',t0=0,raf=0,ans=null,sx=1,sy=1,ox=0,oy=0,cw=0,ch=0;
 const mx=x=>mir?W-x:x,X=x=>ox+mx(x)*sx,Y=y=>oy+y*sy;
 /* 두 번 꺾인 높이: 출발, 가운데, 도착 */
 const hgt=(h,t)=>(1-t)*(1-t)*h[0]+2*t*(1-t)*(2*h[1]-(h[0]+h[2])/2)+t*t*h[2];
@@ -1892,16 +2002,18 @@ function shuttle(q,h,pulse){
   return `<ellipse cx="${x}" cy="${y+3}" rx="4.5" ry="3" fill="rgba(0,0,0,.45)"/><g${pulse?' class="pulse"':''}><circle cx="${x}" cy="${y-h*7}" r="${r}" fill="#fff" stroke="#10271c" stroke-width="1.5"/><circle cx="${x}" cy="${y-h*7}" r="${r*.42}" fill="#ffd23f"/></g>`;
 }
 function zones(){
-  return SC[si].z.map(z=>{const b=z[0]==='best',x=Math.min(X(z[1]),X(z[3])),w=(z[3]-z[1])*sx,y=Y(z[2]),h=(z[4]-z[2])*sy,fs=Math.min(14,(w-4)/z[5].length*1.05);
+  return cur.z.map(z=>{const b=z[0]==='best',x=Math.min(X(z[1]),X(z[3])),w=(z[3]-z[1])*sx,y=Y(z[2]),h=(z[4]-z[2])*sy,fs=Math.min(14,(w-4)/z[5].length*1.05);
     return `<rect x="${x+2}" y="${y+2}" width="${w-4}" height="${h-4}" rx="8" fill="#ffd23f" fill-opacity="${b?.62:.2}" stroke="#ffd23f" stroke-width="${b?2:1.5}" ${b?'':'stroke-dasharray="4 3"'}/><text x="${x+w/2}" y="${h>60?y+20:y+h/2+5}" font-size="${fs}" fill="${b?'#2b2200':'#ffe58a'}">${z[5]}</text>`;}).join('');
 }
 function say(k,b,s){const m=$('gpMsg');m.className=k;m.innerHTML='<b>'+b+'</b>'+(s?'<span>'+s+'</span>':'');}
 
 function frame(now){
-  const S=SC[si],D={pre:S.serve?700:900,in:S.ms,fly:ans?ans.ms:1}[ph];
-  let t=D?cl((now-t0)/D,0,1):1;if(still)t=1;
+  const S=cur,D={link:2300,pre:S.serve?700:900,in:S.ms,fly:ans?ans.ms:1}[ph];
+  let t=D?cl((now-t0)/D,0,1):1;if(still&&ph!=='link')t=1;
   let H,P,M,T,q,h,sh=0,sm=0,under='',over='';
   if(ph==='pre'){const e=ease(t);H=lerp(S.h[0],S.h[1],e);P=lerp(S.p[0],S.p[1],e);M=lerp(S.me[0],S.me[1],e);T=lerp(S.pt[0],S.pt[1],e);q=lerp(S.pre,S.hit,t);h=S.serve?S.inn[0]:hgt([.9,S.ph,S.inn[0]],t);sh=t>.75?-70*(t-.75)*4:0;}
+  else if(ph==='link'){ /* 설명을 읽는 동안 멈췄다가 다음 자리로 */
+    const e=still?+(t>.9):ease(cl((t-.5)/.5,0,1));H=lerp(S.h[0],S.h[1],e);P=lerp(S.p[0],S.p[1],e);M=lerp(S.me[0],S.me[1],e);T=lerp(S.pt[0],S.pt[1],e);q=S.hit;h=S.inn[0];if(t<.5)under=zs;}
   else{
     const e=ph==='in'?ease(t):1;H=lerp(S.h[1],S.h[2],e);P=lerp(S.p[1],S.p[2],e);M=lerp(S.me[1],S.me[2],e);T=lerp(S.pt[1],S.pt[2],e);
     under=trail(S.h[1],H)+trail(S.p[1],P);
@@ -1910,38 +2022,51 @@ function frame(now){
     if(ph==='wait')sm=70;
     if(ph==='fly'||ph==='done'){
       const f=ph==='fly'?t:1;under=zones();
-      q=lerp(S.to,ans.at,f);h=hgt([S.inn[2],ans.h,ans.k==='bad'?.8:0],f);sm=f<.3?70-130*f/.3:-60*(1-f);
+      q=lerp(S.to,ans.at,f);h=hgt([S.inn[2],ans.h,ans.k==='bad'?.8:ans.to?ST[ans.to].inn[0]:0],f);sm=f<.3?70-130*f/.3:-60*(1-f);
       /* 가까운 상대가 따라간다: 빈 곳이면 늦고, 아니면 닿는다 */
       const a=ans.who==='h'?H:P,d=Math.hypot(a[0]-ans.at[0],a[1]-ans.at[1])||1,go=ans.k==='bad'?Math.max(0,d-.75):Math.min(1.1,Math.max(0,d-1.3)),n=lerp(a,ans.at,go/d*ease(f));
       if(ans.who==='h')H=n;else P=n;
       over=`<path d="M${X(S.to[0])} ${Y(S.to[1])}L${X(q[0])} ${Y(q[1])}" stroke="${ans.k==='bad'?'#ff8a6b':'#fff'}" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+      ans.H=H;ans.P=P;
       if(f===1)over+=`<circle cx="${X(q[0])}" cy="${Y(q[1])-(ans.k==='bad'?5:0)}" r="15" fill="none" stroke="${ans.k==='bad'?'#ff8a6b':'#fff'}" stroke-width="3"/>`;
     }
   }
-  {const k=ph==='pre'?0:ph==='in'?ease(t):1,f=S.face==='side'?[M[0]+((hand==='R')!==mir?3:-3),M[1]+.6]:S.face==='net'?[M[0]+.3,M[1]-3]:H;under+=facing(M,lerp(H,f,k),S.face==='side'&&k>.3);}
+  {const k=ph==='pre'||ph==='link'?0:ph==='in'?ease(t):1,f=S.face==='side'?[M[0]+((hand==='R')!==mir?3:-3),M[1]+.6]:S.face==='net'?[M[0]+.3,M[1]-3]:H;under+=facing(M,lerp(H,f,k),S.face==='side'&&k>.3);}
   svg.innerHTML=court()+under+man(T,'#5aa2ff','#fff','짝',-1)+man(M,'#ffd23f','#2b2200','나',-1,sm,hand==='L')+man(P,'#a9b4bb','#1a2420','상',1)+man(H,'#fff','#1a2420','친',1,sh)+over+shuttle(q,h,ph==='wait');
   if(t>=1){
-    if(ph==='pre'){ph='in';t0=now;say('',S.n);}
-    else if(ph==='in'){ph='wait';say('',S.g==='u'?'어디로?':'빈 곳을 눌러 보세요',S.where);}
-    else if(ph==='fly'){ph='done';const v=ans.alt||[],shot=v[1]||S.ft;say(ans.k,ans.k==='best'?'좋아요! '+shot:ans.k==='ok'?'괜찮아요, '+shot:'상대가 받아요',ans.why);panel(shot,v[0]||S.fig,v[2]||S.cue);}
+    if(ph==='pre'||ph==='link'){if(ph==='link')panel('준비','ready',RDC);ph='in';t0=now;say('',S.n1||S.n);}
+    else if(ph==='in'){ph='wait';say('',S.g==='u'?'어디로?':S.g==='r'?'빈 곳을 눌러 보세요 '+(sq.length+1)+'/3':'빈 곳을 눌러 보세요',S.where);}
+    else if(ph==='fly'){ph='done';const v=ans.alt||[],shot=v[1]||S.ft;say(ans.k,ans.k==='best'?'좋아요! '+shot:ans.k==='ok'?'괜찮아요, '+shot:'상대가 받아요',ans.why);panel(shot,v[0]||S.fig,v[2]||S.cue);
+      if(S.g==='r'){if(ans.k==='bad')say('bad','상대가 받아요',ans.why+' 코트를 누르면 다시 골라요.');
+        else{sq.push(shot);if(ans.to){link();t0=now;}else say('best','세 번 이었어요!',sq.join(' → '));}}}
   }
-  if(ph==='pre'||ph==='in'||ph==='fly')raf=requestAnimationFrame(frame);else raf=0;
+  if(ph==='pre'||ph==='link'||ph==='in'||ph==='fly')raf=requestAnimationFrame(frame);else raf=0;
 }
 function run(){cancelAnimationFrame(raf);t0=performance.now();raf=requestAnimationFrame(frame);}
-function play(i,m){const u=SC[i].g==='u';si=i;mir=u?hand==='L':m;panel('준비','ready',SC[i].g==='a'?RDA:RDC);size();ans=null;ph='pre';
+/* 이어서: 고른 곳에서 상대가 받아 치는 다음 상황 만들기 */
+function link(){
+  const S=cur,N=ST[ans.to],c=ans.at,w=ans.who==='h',A=w?ans.H:ans.P,B=w?ans.P:ans.H,fl=N.sym&&(Math.abs(c[0]-W/2)<.8?A[0]:c[0])<W/2,f=q=>fl?[W-q[0],q[1]]:q;
+  zs=zones();
+  cur={...N,g:'r',hit:c,to:f(N.to),z:N.z.map(z=>fl?[z[0],W-z[3],z[2],W-z[1],...z.slice(4)]:z),
+    h:[A,[c[0],Math.max(.4,c[1]-.35)],N.h?f(N.h):[cl(c[0],1.2,W-1.2),cl(c[1],2.6,4.4)]],p:[B,...N.p.map(f)],me:[S.me[2],...N.me.map(f)],pt:[S.pt[2],...N.pt.map(f)]};
+  ph='link';
+}
+function play(i,m){const u=SC[i].g==='u';si=i;cur=SC[i];sq=[];mir=u?hand==='L':m;panel('준비','ready',SC[i].g==='a'?RDA:RDC);size();ans=null;ph='pre';
   const g=SC[i].g;
-  $('gpGrp').innerHTML=[['a','공격'],['d','수비'],['u','급할 때']].map(x=>`<button data-g="${x[0]}" class="${x[0]===g?'on':''}" aria-pressed="${x[0]===g}">${x[1]}</button>`).join('');
+  $('gpGrp').innerHTML=[['a','공격'],['d','수비'],['u','급할 때'],['r','이어서']].map(x=>`<button data-g="${x[0]}" class="${x[0]===g?'on':''}" aria-pressed="${x[0]===g}">${x[1]}</button>`).join('');
   $('gpTabs').innerHTML=SC.map((s,k)=>s.g!==g?'':`<button data-i="${k}" class="${k===i?'on':''}" aria-pressed="${k===i}">${s.n}</button>`).join('');
-  say('','상대를 보세요',{a:'내가 공격할 차례예요',d:'내가 받아 낼 차례예요',u:'빠르게 와요'}[g]);run();}
+  $('gpTabs').classList.toggle('dbl',ORD[g].length>6);$('gpTabs').classList.toggle('six',ORD[g].length===6);
+  say('','상대를 보세요',{a:'내가 공격할 차례예요',d:'내가 받아 낼 차례예요',u:'빠르게 와요',r:'세 번 이어서 쳐요'}[g]);run();}
 svg.addEventListener('click',e=>{
+  if(ph==='done'&&cur.g==='r'&&ans.k==='bad'){ph='wait';panel('준비','ready',RDC);say('','빈 곳을 눌러 보세요 '+(sq.length+1)+'/3',cur.where);run();return;}
   if(ph!=='wait')return;
-  const r=svg.getBoundingClientRect(),S=SC[si];let x=(e.clientX-r.left-ox)/sx,y=(e.clientY-r.top-oy)/sy;
+  const r=svg.getBoundingClientRect(),S=cur;let x=(e.clientX-r.left-ox)/sx,y=(e.clientY-r.top-oy)/sy;
   if(y>NET+.2){say('','위쪽 상대 코트를 눌러요');return;}
   if(x<-.6||x>W+.6)return;
   x=mx(cl(x,.15,W-.15));y=cl(y,.2,NET-.25);
   const z=S.z.find(z=>x>=z[1]&&x<=z[3]&&y>=z[2]&&y<=z[4]),d=k=>Math.hypot(S[k][2][0]-x,S[k][2][1]-y);
   const hh=z?z[7]:(y<2?3:1);
-  ans={at:[x,y],k:z?z[0]:'bad',alt:z&&S.alt&&S.alt[z[5]],why:(z?z[6]:S.bad(x,y)),h:hh,ms:hh>2?1500:850,who:d('h')<d('p')?'h':'p'};
+  ans={at:[x,y],k:z?z[0]:'bad',alt:z&&S.alt&&S.alt[z[5]],to:z&&S.g==='r'&&sq.length<2?S.nx[z[5]]:'',why:(z?z[6]:S.bad(x,y)),h:hh,ms:hh>2?1500:850,who:d('h')<d('p')?'h':'p'};
   ph='fly';run();
 });
 $('gpTabs').onclick=e=>{const b=e.target.closest('button');if(b)play(+b.dataset.i,mir);};
@@ -1963,24 +2088,35 @@ const TX={
  a:['공격','상대가 좌우로 서면 가운데를 노려요.',[
   ['언더클리어','스매시 → 두 사람 사이','다음: 드롭 → 네트 앞'],
   ['하이클리어','드롭 → 친 사람 쪽 네트 앞','또는 스매시 → 두 사람 사이'],
+  ['롱서브','스매시 → 두 사람 사이','다음: 드롭 → 네트 앞'],
+  ['블록','헤어핀 → 바로 앞','콕이 높으면 푸시 → 두 사람 사이'],
   ['뜬 블록','푸시 → 두 사람 사이','다음: 푸시 → 반대쪽 앞'],
   ['뜬 서브','푸시 → 양쪽 옆','다음: 푸시 → 뒤 구석']]],
  d:['수비','상대가 앞뒤로 서면 옆이나 뒤 구석이에요.',[
   ['스매시','드라이브 → 반대쪽 옆','또는 언더클리어 → 반대쪽 뒤 구석'],
+  ['대각 스매시','드라이브 → 직선','또는 언더클리어 → 직선 뒤 구석'],
+  ['가운데 스매시','드라이브 → 먼 쪽 옆','누가 받을지 미리 정하기'],
   ['드롭','언더클리어 → 반대쪽 뒤 구석','콕이 높으면 푸시 → 옆'],
   ['헤어핀','언더클리어 → 양쪽 뒤 구석','콕이 높으면 푸시 → 옆'],
+  ['대각 헤어핀','언더클리어 → 양쪽 뒤 구석','붙일 수 있으면 헤어핀 → 바로 앞'],
   ['드라이브','드라이브 → 두 사람 사이','다음: 블록 → 네트 앞'],
   ['숏서브','드라이브 → 양쪽 옆','다음: 언더클리어 → 뒤 구석']]],
  u:['급할 때','짧은 스윙으로, 가까운 길로 보내요.',[
   ['몸쪽 스매시','백핸드 드라이브 → 직선','크게 휘두르지 않기'],
   ['옆구리 스매시','블록 → 직선','어려운 대각선 노리지 않기'],
   ['빠른 드라이브','드라이브 → 두 사람 사이','뒤로 물러나지 않기'],
+  ['네트 앞 푸시','백핸드 드라이브 → 직선','면만 대기, 또는 언더클리어 → 직선 뒤'],
   ['늦은 헤어핀','언더클리어 → 직선 뒤','낮은 콕을 억지로 푸시하지 않기'],
-  ['뒤로 밀림','하이클리어 → 직선 뒤','밀린 채 세게 스매시하지 않기']]]};
+  ['뒤로 밀림','하이클리어 → 직선 뒤','밀린 채 세게 스매시하지 않기']]],
+ r:['이어서','치고 나면 바로 다음 자리로 가요.',[
+  ['공격 이어가기','스매시 → 드라이브 → 스매시','가운데로 모이면 옆을 노리기'],
+  ['서브 받고','드라이브 → 푸시 → 푸시','옆으로 빼고 가운데를 누르기'],
+  ['수비 뒤집기','드라이브 → 푸시 → 푸시','받아 낸 뒤 앞으로 들어가기'],
+  ['네트 앞','언더클리어 → 드라이브 → 스매시','올려 준 뒤 수비, 뜨면 공격']]]};
 function text(k){
   const side={'포핸드 옆':hand==='L'?'왼쪽':'오른쪽','백핸드 옆':hand==='L'?'오른쪽':'왼쪽'};
   $('gtBody').innerHTML=`<div class="gpTop">${xBtn('gtX')}<div class="seg">${Object.keys(TX).map(x=>`<button data-gt="${x}" class="${x===k?'on':''}" aria-pressed="${x===k}">${TX[x][0]}</button>`).join('')}</div></div>
-   <div class="gtR">${TX[k][1]}</div><div class="gtL">${TX[k][2].map(x=>`<div><b>${x[0]}${side[x[0]]?`<small>${side[x[0]]}</small>`:''}</b><span>${x[1]}<small>${x[2]}</small></span></div>`).join('')}</div>
+   <div class="gtR">${TX[k][1]}</div><div class="gtL${TX[k][2].length>7?' many':''}">${TX[k][2].map(x=>`<div><b>${x[0]}${side[x[0]]?`<small>${side[x[0]]}</small>`:''}</b><span>${x[1]}<small>${x[2]}</small></span></div>`).join('')}</div>
    <small class="gpNote">일반 원칙이에요. 코치님 설명이 먼저예요.</small>`;}
 $('gtBody').onclick=e=>{const b=hb(e);if(!b)return;if(b.id==='gtX')$('gt').classList.remove('on');else if(b.dataset.gt)text(b.dataset.gt);};
 $('gpX').onclick=()=>{$('gp').classList.remove('on');cancelAnimationFrame(raf);cancelAnimationFrame(fr);raf=0;fg=null;};
@@ -2140,12 +2276,12 @@ function build(custom){
     else sg.push({t:'do',it:i,x:x,sec:x.min*60});
     if(i<its.length-1&&!x.nr)sg.push({t:'rest',it:i,sec:60,nx:its[i+1]});
   });
-  return {custom:!!custom,stretch:!custom&&H.place==='stretch',its:its,sg:sg,i:-1,end:0,left:0,pause:false,el:0,last:-1,cueT:0,lit:-1,q:null,qa:-1,iv:stepIv(),tip:null};
+  return {custom:!!custom,stretch:!custom&&H.place==='stretch',its:its,sg:sg,i:-1,end:0,left:0,pause:false,el:0,last:-1,cueT:0,tk:0,bt:null,nt:0,lit:-1,q:null,qa:-1,iv:stepIv(),tip:null};
 }
 function runStart(custom){
   try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.resume)ac.resume();}catch(e){}
   syncQ();R=build(custom);$('run').classList.add('on');wake(true);
-  R.timer=setInterval(tick,100);segNext();
+  R.timer=setInterval(tick,100);segNext();beatDraw();
 }
 function runStop(){if(!R)return;clearInterval(R.timer);R=null;$('run').classList.remove('on');wake(false);try{speechSynthesis.cancel();}catch(e){}}
 function seg(){return R.sg[R.i];}
@@ -2153,7 +2289,7 @@ function segNext(){
   R.i++;R.lit=-1;R.mxW='';R.oi=0;
   if(R.i>=R.sg.length&&R.stretch){runStop();H.place=H.prevPlace||'home';hSave();go('vToday');say('몸이 풀렸어요. 이제 훈련을 시작해 볼까요?');return;}
   if(R.i>=R.sg.length){var mins=Math.max(5,Math.round(R.el/60/5)*5),its=R.its;runStop();afterShow(mins,its);return;}
-  var s=seg();R.left=s.sec;R.end=Date.now()+s.sec*1000;R.cueT=Date.now()+600;
+  var s=seg();R.left=s.sec;R.end=Date.now()+s.sec*1000;R.cueT=Date.now()+(H.split===false?600:1600);R.tk++;R.bt=null;R.nt=0;
   if(s.x&&s.x.mx)R.mxT=Date.now()+7000;
   if(s.t==='ready'){if(R.custom){R.end=Date.now()+3000;R.left=3;say('따라 하기. '+R.its[0].n);}else if(R.stretch)say('스트레칭부터 해요. 천천히, 아프지 않게.');else {var co=coachLast();say('콕이랑 시작해요. 이번 주 목표는, '+block().goal+'.'+(co?' 코치님 말씀, '+co.t:''));}}
   else if(s.t==='step'){beep(1200);vib(120);say(s.ord?'순서 스텝 1분. 천천히, 정해진 순서로':s.set===1?'랜덤 스텝 '+s.of+'세트. 시작':s.set+'세트 시작');}
@@ -2175,9 +2311,10 @@ function tick(){
   }
   R.left=left;
   var iv=s.ord?R.iv+.5:R.iv;
-  if(s.t==='step'&&now>=R.cueT){stepCue();R.cueT=now+iv*1000;}
+  /* 다음 땅을 제때 울리도록 조금 먼저 예약한다. 따닥까지 갈 시간이 없으면 시작하지 않는다 */
+  if(s.t==='step'&&now>=R.cueT-120){var at=Math.max(now,R.cueT),tk=R.tk;R.cueT=at+iv*1000;if(R.end-at>beats(iv).b2){R.nt=at;setTimeout(function(){if(R&&R.tk===tk&&!R.pause)stepCue(iv,at);},at-now);}}
   if(s.x&&s.x.mx&&now>=R.mxT&&left>2)mixCall();
-  if(s.t==='step'&&R.lit>=0&&now>=R.cueT-iv*300){R.lit=-1;litDraw();}
+  if(s.t==='step'&&H.split===false&&R.lit>=0&&now>=R.cueT-iv*300&&now<R.cueT-120){R.lit=-1;litDraw();}
   if(left<=0){segNext();return;}
   var t=$('rT');if(t)t.textContent=fmt(left);
   var p=document.querySelector('.prog i.c');if(p)p.style.setProperty('--p',Math.round((1-left/s.sec)*100)+'%');
@@ -2189,20 +2326,41 @@ function ordNext(){var t=targets(),o=ORD.filter(function(x){return t.indexOf(x)>
 /* 섞어서: 할 동작을 불러 준다. 같은 말은 두 번까지만 이어진다 */
 function mixCall(){var m=seg().x.mx,h=R.mxH||[],w;do{w=pick(m);}while(h[0]===w&&h[1]===w);R.mxH=[w,h[0]];R.mxW=w;R.mxT=Date.now()+(me().lv==='초심'?6000:5000);
   beep(784,0,.08);say(w);var e=$('rMx');if(e){e.textContent=w;e.classList.remove('go');void e.offsetWidth;e.classList.add('go');}}
-function stepCue(){var t=targets().filter(function(x){return x!==R.last;}),c=seg().ord?ordNext():pick(t);R.last=c;
-  var go=function(){if(!R||R.pause||seg().t!=='step')return;R.lit=c;hmOn(false);litDraw();var f=[988,784,587][Math.floor(c/3)],pn=[-.8,0,.8][c%3];
-    beep(f,pn,.07);if(H.split!==false)setTimeout(function(){beep(f,pn,.07);},110);if(H.voice&&R.iv>=2)say(NM[c]);};
-  if(H.split===false){go();return;}
-  /* 땅: 스플릿 스텝 → 따닥: 그 방향으로 */
-  R.lit=-1;litDraw();hmOn(true);beep(196,0,.16);vib(60);
-  setTimeout(go,Math.round(Math.min(600,Math.max(380,R.iv*170))));}
-function hmOn(v){var e=document.querySelector('#rCt .hm');if(e)e.classList.toggle('on',v);var t=$('spT');if(t)t.style.opacity=v?1:0;}
-function litDraw(){var cs=document.querySelectorAll('#rCt .c');[].forEach.call(cs,function(el,i){el.classList.toggle('on',i===R.lit);});}
+/* 땅(가운데 착지) → 방향 칸 → 따(첫발) → 닥(도착). 땅에서부터의 시간(ms) */
+function beats(iv){var k=Math.min(iv,3)*1000;return {dir:k*.16,b1:k*.34,b2:k*.46,back:k*.6};}
+function stepCue(iv,at){var t=targets().filter(function(x){return x!==R.last;}),c=seg().ord?ordNext():pick(t),tk=R.tk;R.last=c;
+  var f=[988,784,587][Math.floor(c/3)],pn=[-.8,0,.8][c%3],name=function(){if(H.voice&&R.iv>=2)say(NM[c]);};
+  if(H.split===false){R.lit=c;litDraw();beep(f,pn,.07);name();return;}
+  var B=beats(iv),on=function(ms,fn){setTimeout(function(){if(R&&R.tk===tk&&!R.pause)fn();},Math.max(0,at+ms-Date.now()));};
+  R.bt={at:at,B:B,c:c};R.lit=-1;litDraw();beep(440,0,.18);vib(60);
+  on(B.dir,function(){litDraw(c);name();});
+  on(B.b1,function(){beep(f,pn,.07);});
+  on(B.b2,function(){R.lit=c;litDraw();beep(f,pn,.14);vib(30);});
+  on(B.back+iv*100,function(){R.lit=-1;litDraw();});}
+/* 파란 동그라미(나)와 줄어드는 고리: 고리가 닿는 순간이 땅, 동그라미가 칸에 닿는 순간이 닥 */
+function beatDraw(){
+  if(!R)return;requestAnimationFrame(beatDraw);
+  var ct=$('rCt');if(!ct||R.pause)return;
+  var hm=ct.querySelector('.hm'),rg=ct.querySelector('.rg'),tx=$('spT'),off=H.split===false,now=Date.now(),b=R.bt,x=0,y=0,z=1,w='';
+  if(!off&&b){var e=now-b.at,B=b.B,m=0;
+    if(e>=0&&e<B.back+B.b2){
+      m=e<B.dir?0:e<B.b1?.5*ease((e-B.dir)/(B.b1-B.dir)):e<B.b2?.5+.5*ease((e-B.b1)/(B.b2-B.b1)):e<B.back?1:1-ease((e-B.back)/(B.b2*.8));
+      w=e<B.b1?(e<B.dir*1.4?'땅':''):e<B.b2?'따':e<B.back?'닥':'';
+      var el=ct.querySelectorAll('.c')[b.c];
+      x=(el.offsetLeft+el.offsetWidth/2-ct.clientWidth/2)*m;y=(el.offsetTop+el.offsetHeight/2-ct.clientHeight/2)*m;}}
+  var left=R.cueT-now,due=R.nt>now?R.nt-now:left,lead=Math.min(900,R.iv*400),show=!off&&due>0&&due<lead&&R.end-now-due>beats(R.iv).b2;
+  if(show&&due<220)z=1+.3*Math.sin(Math.PI*(1-due/220));
+  hm.style.transform='translate(-50%,-50%) translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+z.toFixed(3)+')';
+  hm.classList.toggle('on',w==='땅');tx.textContent=w;
+  rg.style.opacity=show?1:0;if(show)rg.style.transform='translate(-50%,-50%) scale('+(1+2.4*due/lead).toFixed(3)+')';
+}
+function ease(p){p=Math.max(0,Math.min(1,p));return p*p*(3-2*p);}
+function litDraw(nx){var cs=document.querySelectorAll('#rCt .c');[].forEach.call(cs,function(el,i){el.classList.toggle('on',i===R.lit);el.classList.toggle('nx',i===nx);});}
 function progHtml(){var h='',n=0;R.sg.forEach(function(s,i){if(s.t==='breath'||s.t==='ready')return;h+='<i class="'+(i<R.i?'d':i===R.i?'c':'')+'"></i>';});return h;}
 function draw(){
   var s=seg(),h='';$('rProg').innerHTML=progHtml();
   if(s.t==='ready'){h=R.custom?kok(110)+'<div class="rKind">따라 하기</div><div class="rName">'+esc(R.its[0].n)+'</div><div class="rTime" id="rT">0:03</div>':kok(110)+'<div class="rKind">오늘의 훈련 · '+(H.place==='home'?'집':'코트')+'</div><div class="rName">'+esc(block().goal)+'</div><div class="rTime" id="rT">'+fmt(s.sec)+'</div><div class="rCue">'+(H.place!=='stretch'&&coachLast()?'<span class="coT">코치님 말씀</span>'+esc(coachLast().t):'이번 주에는 이것 하나만 생각해요')+'</div>';}
-  else if(s.t==='step'){h='<div class="rKind">'+(s.ord?'순서 스텝 · 천천히':'랜덤 스텝 · '+s.set+' / '+s.of+'세트')+'</div><div class="rTime" id="rT" style="font-size:52px">'+fmt(s.sec)+'</div><div class="ct'+(me().shape===6?' six':'')+'" id="rCt">'+'<div class="c"></div>'.repeat(4)+'<div class="c" style="border:0"></div>'+'<div class="c"></div>'.repeat(4)+'<div class="hm"><span id="spT">땅</span></div></div><div class="spd"><button data-sp="1">'+ic('minus')+'느리게</button><b id="spV">'+R.iv.toFixed(2).replace(/0$/,'')+'초</b><button data-sp="-1">'+ic('plus')+'빠르게</button></div><button class="chip" id="spS" style="margin:8px auto 0;display:block">땅 · 따닥 '+(H.split===false?'끔':'켬')+'</button>';}
+  else if(s.t==='step'){h='<div class="rKind">'+(s.ord?'순서 스텝 · 천천히':'랜덤 스텝 · '+s.set+' / '+s.of+'세트')+'</div><div class="rTime" id="rT" style="font-size:52px">'+fmt(s.sec)+'</div><div class="ct'+(me().shape===6?' six':'')+'" id="rCt">'+'<div class="c"></div>'.repeat(4)+'<div class="c" style="border:0"></div>'+'<div class="c"></div>'.repeat(4)+'<div class="rg"></div><div class="hm"><span id="spT"></span></div></div><div class="spd"><button data-sp="1">'+ic('minus')+'느리게</button><b id="spV">'+R.iv.toFixed(2).replace(/0$/,'')+'초</b><button data-sp="-1">'+ic('plus')+'빠르게</button></div><button class="chip" id="spS" style="margin:8px auto 0;display:block">땅 · 따닥 '+(H.split===false?'끔':'켬')+'</button>';}
   else if(s.t==='breath'){var tp=R.tip||TIPS[0];h='<div class="rKind">숨 고르기 · 다음 '+s.set+' / '+s.of+'세트</div><div class="rTime" id="rT" style="font-size:56px">'+fmt(s.sec)+'</div><div class="tipc">'+kok(46)+'<div><small>복식 '+esc(tp[0])+'</small><b>'+esc(tp[1])+'</b><p>'+esc(tp[2])+'</p></div></div><div class="muted">눈을 감고 그 장면을 떠올려 봐요</div>';}
   else if(s.t==='do'){var n=R.its.indexOf(s.x)+1;h='<div class="rKind">'+n+' / '+R.its.length+'</div>'+(DV[s.x.n]?'<div class="rVis">'+(DV[s.x.n][1]?ctSvg(DV[s.x.n][1],300):figSvg(DV[s.x.n][0],170))+'</div>':s.x.fig&&FIG[s.x.fig]?'<div class="row" style="justify-content:center">'+figSvg(s.x.fig,200)+'</div>':'<div class="row" style="justify-content:center"><span class="ic" style="width:64px;height:64px;border-radius:20px">'+ic(s.x.ic).replace('class="ico"','class="ico" style="width:36px;height:36px"')+'</span></div>')+'<div class="rName">'+esc(s.x.n)+'</div><div class="rTime" id="rT"'+(s.x.mx?' style="font-size:46px"':'')+'>'+fmt(s.sec)+'</div>'+(s.x.mx?'<div class="rMx" id="rMx">'+esc(R.mxW||'준비')+'</div>':'')+'<div class="rCue">'+esc(s.x.cue)+'</div><div class="rGoal">'+kok(26)+'목표: '+esc(block().goal)+'</div>';}
   else if(s.t==='rest'){h=qHtml(s);}
@@ -2217,10 +2375,10 @@ function qHtml(s){var q=R.q,h='<div class="rGoal" style="width:100%;justify-cont
     h+='<div class="qf"><b>'+({best:'좋은 선택이에요',ok:'괜찮지만 더 좋은 게 있어요',bad:'위험한 선택이에요'})[v]+'</b><br>'+esc(v==='best'?o.why:'추천: '+best.t)+'<br><span style="color:var(--sub)">'+esc(q.key)+'</span></div><div class="muted">일반 원칙이에요. 코치님 말씀이 먼저예요.</div>';}
   return h+'</div>';}
 $('rBody').onclick=function(e){var b=hb(e);if(!b||!R)return;var q=b.getAttribute('data-q'),sp=b.getAttribute('data-sp');
-  if(b.id==='spS'){H.split=H.split===false;hSave();b.textContent='땅 · 따닥 '+(H.split===false?'끔':'켬');return;}
+  if(b.id==='spS'){H.split=H.split===false;hSave();R.tk++;R.bt=null;R.nt=0;R.lit=-1;litDraw();R.cueT=Date.now()+1200;b.textContent='땅 · 따닥 '+(H.split===false?'끔':'켬');return;}
   if(sp){R.iv=Math.min(4.5,Math.max(1,Math.round((R.iv+0.25*sp)*100)/100));me().iv=R.iv;hSave();var v=$('spV');if(v)v.textContent=R.iv.toFixed(2).replace(/0$/,'')+'초';beep(sp>0?520:900,0,.08);return;}
   if(q!==null&&R.qa<0){R.qa=+q;iPick=R.qa;var o=R.q.opts[R.qa],v=iQ(o);var sc=$('rBody').scrollTop;draw();$('rBody').scrollTop=sc;say(({best:'좋은 선택이에요. ',ok:'괜찮지만 더 좋은 선택이 있어요. ',bad:'위험한 선택이에요. '})[v]+R.q.key);}};
-$('rPause').onclick=function(){if(!R)return;if(R.pause){R.pause=false;R.end=Date.now()+R.left*1000;R.cueT=Date.now()+500;R.mxT=Date.now()+1500;}else{R.pause=true;try{speechSynthesis.cancel();}catch(e){}}draw();};
+$('rPause').onclick=function(){if(!R)return;R.tk++;R.bt=null;R.nt=0;R.lit=-1;if(R.pause){R.pause=false;R.end=Date.now()+R.left*1000;R.cueT=Date.now()+1200;R.mxT=Date.now()+1500;}else{R.pause=true;try{speechSynthesis.cancel();}catch(e){}}draw();};
 $('rNext').onclick=function(){if(R)segNext();};
 $('rX').onclick=function(){if(!R)return;var b=$('rX');if(b.getAttribute('data-c')!=='1'){b.setAttribute('data-c','1');b.style.background='var(--warn)';setTimeout(function(){b.removeAttribute('data-c');b.style.background='';},2500);return;}
   b.removeAttribute('data-c');b.style.background='';if(R.el>=300&&!R.stretch){var mins=Math.max(5,Math.round(R.el/60/5)*5),its=R.its;runStop();afterShow(mins,its);}else runStop();};
