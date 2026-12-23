@@ -294,9 +294,9 @@ $('tbBody').onclick=function(e){var b=hb(e);if(!b)return;var p=b.getAttribute('d
   if(p){TB.p=JSON.parse(JSON.stringify(TBP[p]));tbDraw();}};
 
 /* 연습 카운터 */
-var CNTD=['숏서브','롱서브','헤어핀','푸시','드롭','스매시','클리어','리시브','벽치기'];
+var CNTD=['숏서브','롱서브','헤어핀','푸시','드롭','스매시','하이클리어','리시브','벽치기'];
 var CT={n:'숏서브',goal:20,ok:0,ng:0,hist:[]};
-function ctLog(){return lsGet('kokCnt',[]);}
+function ctLog(){return lsGet('kokCnt',[]).map(function(x){if(x&&x.n==='클리어')x.n='하이클리어';return x;});} /* 예전 이름 기록도 함께 */
 function ctDraw(){var tot=CT.ok+CT.ng,pc=tot?Math.round(CT.ok*100/tot):0;
   var h='<div class="sbTop">'+xBtn('ctX')+'<b>'+(CT.test?'실력 재기 · '+CT.n:'연습 카운터')+'</b><button class="chip" id="ctU">되돌리기</button></div>';
   if(!CT.test)h+='<div class="chips" style="justify-content:center">'+CNTD.map(function(n){return '<button class="chip'+(CT.n===n?' on':'')+'" data-ctn="'+n+'">'+n+'</button>';}).join('')+'</div>';
