@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>콕이랑</title>
-<meta name="claude:search" content="콕이랑: 셔틀콕 캐릭터 콕이가 코치처럼 오늘의 배드민턴 훈련을 안내하는 앱이에요. 급수별(초심·D) 8주 계획에서 집 15분 또는 코트 60분 훈련이 나오고, 음성과 큰 타이머로 진행해요. 스텝 연습은 코트 칸이 켜지는 랜덤 풋워크, 쉬는 시간에는 복식 상황 그림 문제를 풀어요. 끝나면 목표 점검·코치님 한마디를 기록하고 동작별 추천 영상을 보여 줘요. 처음에 남편·아내만 고르면 되고, 기록 보내기·받기가 있어요. 배우기 탭에 복식 약속·상황·팁·스트레칭 카드가 많아요. 진한 초록과 노랑의 깔끔한 화면이에요.">
+<meta name="claude:search" content="콕이랑: 셔틀콕 캐릭터 콕이가 코치처럼 오늘의 배드민턴 훈련을 안내하는 앱이에요. 급수별(초심·D) 8주 계획에서 집 15분 안팎 또는 코트 1시간 훈련이 나오고, 음성과 큰 타이머로 진행해요. 스텝 연습은 코트 칸이 켜지는 랜덤 풋워크, 쉬는 시간에는 복식 상황 그림 문제를 풀어요. 끝나면 목표 점검·코치님 한마디를 기록하고, 한마디는 다음 훈련 첫 화면에 다시 나와요. 2주마다 실력을 재서 첫날과 비교하고 동작별 추천 영상을 보여 줘요. 처음에 남편·아내만 고르면 되고, 기록 보내기·받기가 있어요. 배우기 탭에 복식 약속·상황·팁·스트레칭 카드가 많아요. 진한 초록과 노랑의 깔끔한 화면이에요.">
 <style>
 :root{--bg:#0e261b;--card:#163a29;--card2:#1d4733;--line:#2a5a42;--tx:#f3f7f4;--sub:#9cc4ad;--ac:#ffd23f;--acTx:#2b2200;--warn:#ff8a6b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -234,6 +234,32 @@ nav button{font-size:11.5px}
 .mMenu{padding:2px 14px}.mMenu .sw{width:100%;padding:11px 0}.mMenu .sw .ico{width:18px;height:18px}
 @keyframes swL{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}@keyframes swR{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}
 .view.swL{animation:swL .22s ease-out}.view.swR{animation:swR .22s ease-out}
+/* 실력 재기 · 코치님 말씀 · 섞어서 */
+.coT{display:block;font-size:12px;font-weight:800;color:var(--ac)}
+.coQ{display:flex;flex-direction:column;gap:10px}.coQ b{font-size:16px}
+.tsC{background:var(--card2)}
+.tsH{display:flex;align-items:center;gap:10px}.tsH .n{flex:1;min-width:0}.tsH b{display:block;font-size:16px}.tsH small{display:block;font-size:12.5px;color:var(--sub)}.tsH .ic{width:34px;height:34px;border-radius:10px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--ac);flex:none}
+.tsH em{font-style:normal;font-weight:900;font-size:16px;color:var(--sub)}.tsH em.up{color:var(--ac)}
+.tsR{padding:9px 14px;display:flex;flex-direction:column;gap:8px}.tsR .spd button{background:var(--card2);min-height:44px}.tsR .spd b{text-align:center;font-size:22px}
+.tsB{display:grid;grid-template-columns:34px 1fr 26px;align-items:center;gap:8px;margin-top:8px}.tsB small{font-size:12.5px;color:var(--sub)}.tsB b{text-align:right;font-size:15px}
+.tsB span{position:relative;height:12px;border-radius:6px;background:var(--card2)}.tsB i{display:block;height:100%;border-radius:6px;background:var(--ac)}.tsB i.f{background:var(--sub)}.tsB u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#fff}
+.rMx{font-size:clamp(38px,12vw,54px);font-weight:900;line-height:1.1;letter-spacing:-1px}.rMx.go{animation:mxg .25s ease-out}@keyframes mxg{from{transform:scale(1.25)}to{transform:none}}
+.top .pill,.mR .chip{min-height:36px}
+/* 작은 휴대폰: 한 화면에 */
+@media (max-height:700px) and (orientation:portrait){
+ #main{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:6px}
+ nav{padding-top:2px;padding-bottom:max(4px,env(safe-area-inset-bottom))}
+ #vToday,#vMe{gap:7px}#vLearn,#vLog{gap:9px}
+ #vToday .hero .kok{width:44px!important;height:57px!important}
+ #vToday .bub{padding:7px 11px;font-size:14px;line-height:1.35}
+ #vToday .goal{padding:7px 14px}#vToday .goal div{font-size:19px;margin-top:0}
+ #vToday .seg{padding:2px}#vToday .seg button{padding:7px 4px;min-height:38px}
+ #vToday .list .row{padding:5px 0;min-height:40px}#vToday .row .ic{width:28px;height:28px}
+ #vToday .big{padding:11px}
+ #vToday .tcard{padding:7px 12px}#vToday .tcard .ic{width:32px;height:32px}#vToday .tcard .t,#vToday .tcL{display:none}
+ .tiles,.lbTools{gap:6px}.tile{padding:6px 11px;gap:2px;border-radius:14px}.tile .ic{width:24px;height:24px}.lbTools{margin-top:6px}.tile span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ .mSet{padding:8px 13px;gap:5px}.mMenu .sw{padding:8px 0}#vMe .two button{padding:6px 8px}
+}
 /* gate */
 #gate{align-items:center;justify-content:center;gap:14px;text-align:center}
 #gBox{width:100%;max-width:330px;display:flex;flex-direction:column;gap:14px;align-items:stretch}
