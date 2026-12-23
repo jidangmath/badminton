@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>콕이랑</title>
-<meta name="claude:search" content="콕이랑: 셔틀콕 캐릭터 콕이가 코치처럼 오늘의 배드민턴 훈련을 안내하는 앱이에요. 급수별(초심·D) 8주 계획에서 집 15분 안팎 또는 코트 1시간 훈련이 나오고, 음성과 큰 타이머로 진행해요. 스텝 연습은 코트 칸이 켜지는 랜덤 풋워크, 쉬는 시간에는 복식 상황 그림 문제를 풀어요. 끝나면 목표 점검·코치님 한마디를 기록하고, 한마디는 다음 훈련 첫 화면에 다시 나와요. 2주마다 실력을 재서 첫날과 비교하고 동작별 추천 영상을 보여 줘요. 처음에 남편·아내만 고르면 되고, 기록 보내기·받기가 있어요. 배우기 탭에 복식 약속·상황·팁·스트레칭 카드가 많고, 상대 자리를 보고 보낼 곳을 누르는 빈 곳 찾기와 상황별 대응 표가 있어요. 진한 초록과 노랑의 깔끔한 화면이에요.">
+<meta name="claude:search" content="콕이랑: 셔틀콕 캐릭터 콕이가 코치처럼 오늘의 배드민턴 훈련을 안내하는 앱이에요. 급수별(초심·D) 8주 계획에서 집 15분 안팎 또는 코트 1시간 훈련이 나오고, 음성과 큰 타이머로 진행해요. 스텝 연습은 코트 칸이 켜지는 랜덤 풋워크, 쉬는 시간에는 복식 상황 그림 문제를 풀어요. 끝나면 목표 점검·코치님 한마디를 기록하고, 한마디는 다음 훈련 첫 화면에 다시 나와요. 2주마다 실력을 재서 첫날과 비교하고 동작별 추천 영상을 보여 줘요. 처음에 남편·아내만 고르면 되고, 기록 보내기·받기가 있어요. 배우기 탭에 복식 약속·상황·팁·스트레칭 카드가 많고, 상대 자리를 보고 보낼 곳을 누르는 빈 곳 찾기와 상황별 대응 표가 있어요. 도구 탭에는 하나 둘 셋 넷 박자에 맞춰 스윙 따라 하기, 내 영상과 동작 그림 나란히 보기, 10개마다 역할을 바꾸는 둘이 하는 미션이 있어요. 진한 초록과 노랑의 깔끔한 화면이에요.">
 <style>
 :root{--bg:#0e261b;--card:#163a29;--card2:#1d4733;--line:#2a5a42;--tx:#f3f7f4;--sub:#9cc4ad;--ac:#ffd23f;--acTx:#2b2200;--warn:#ff8a6b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -218,7 +218,7 @@ nav button{font-size:11.5px}
 .ctChart{display:flex;align-items:flex-end;gap:6px;height:130px;padding-top:16px}.ctChart div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;position:relative}.ctChart i{display:block;width:70%;background:var(--ac);border-radius:5px 5px 0 0}.ctChart b{font-size:11px}.ctChart small{font-size:10px;color:var(--sub)}
 .svWrap{background:#000;border-radius:16px;overflow:hidden;display:flex;justify-content:center;flex:1;min-height:200px;max-height:56dvh}.svWrap video{max-width:100%;max-height:56dvh}
 .mmD{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.mmD .chip{white-space:nowrap}.mmD input{padding:10px;font-size:15px;min-width:0}
-.svSeek{width:100%;accent-color:var(--ac)}
+.svSeek{width:100%;margin:0;accent-color:var(--ac)}
 .mmAl{background:#3a2a22;border-radius:14px;padding:10px 13px;display:flex;flex-direction:column;gap:3px;font-size:14px;font-weight:700;color:#ffd0c2;margin-bottom:10px}
 #vToday,#vMe{gap:10px}
 #vToday .hero svg,#vToday .hero img{max-height:78px;width:auto}
@@ -248,6 +248,25 @@ nav button{font-size:11.5px}
 .tsB span{position:relative;height:12px;border-radius:6px;background:var(--card2)}.tsB i{display:block;height:100%;border-radius:6px;background:var(--ac)}.tsB i.f{background:var(--sub)}.tsB u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#fff}
 .rMx{font-size:clamp(38px,12vw,54px);font-weight:900;line-height:1.1;letter-spacing:-1px}.rMx.go{animation:mxg .25s ease-out}@keyframes mxg{from{transform:scale(1.25)}to{transform:none}}
 .top .pill,.mR .chip{min-height:36px}
+/* 박자 맞춰 스윙 · 나란히 보기 · 둘이 하는 미션 */
+#btBody,#duBody{gap:10px}
+.btF{margin:0;scrollbar-width:none}.btF::-webkit-scrollbar{display:none}.btF button{min-height:40px}
+.btS{flex:1;min-height:150px;position:relative;background:var(--card);border-radius:20px;overflow:hidden}.btS canvas{position:absolute;inset:0;width:100%;height:100%}
+.btS span{position:absolute;left:12px;top:12px;background:rgba(14,38,27,.8);border-radius:99px;padding:7px 14px;font-size:15px;font-weight:800}.btS span.y{background:var(--ac);color:var(--acTx)}
+.btN{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.btN div{background:var(--card);border-radius:16px;padding:10px 2px;text-align:center}.btN b{display:block;font-size:22px;font-weight:900}.btN small{font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
+.btN .on{background:var(--ac);color:var(--acTx)}.btN .on small{color:var(--acTx)}
+.fvB{background:var(--ac);color:var(--acTx);border-radius:14px;min-height:46px;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;gap:6px}
+.cpW{flex:1;min-height:180px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.cpW>div{position:relative;border-radius:16px;overflow:hidden;background:var(--card);min-width:0}.cpW>div:first-child{background:#000}
+.cpW video,.cpW canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#svBody.cp{gap:8px}#svBody.cp .ctB{padding:12px 4px;font-size:17px;border-radius:14px}#svBody.cp .chips{flex-wrap:nowrap;gap:5px}#svBody.cp .chip{padding:8px 10px;white-space:nowrap}
+.cpM{text-align:center;min-height:42px}.cpM b{display:block;font-size:17px;font-weight:900}.cpM span{font-size:13.5px;color:var(--sub)}
+.cpR{display:flex;gap:8px;align-items:center}.cpR .fvG{flex:1}.cpR .fvG button{min-height:42px;padding:0}.cpR .fvG button.on{color:var(--acTx)}.cpR .chip{min-height:42px;flex:none}
+.duG{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.duG .chip{padding:10px 2px;font-size:14px;letter-spacing:-.4px;border-radius:12px;white-space:nowrap}.duG .chip:not(.on){background:var(--card)}
+.duT{text-align:center}.duT small{display:block;font-size:15px;font-weight:700;color:var(--sub)}.duT b{font-size:clamp(46px,14vw,64px);font-weight:900;color:var(--ac);line-height:1.1;font-variant-numeric:tabular-nums}
+.duP{flex:1;min-height:170px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.duP>div{background:var(--card);border:3px solid transparent;border-radius:18px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}.duP>div.on{border-color:var(--ac)}
+.duP small{font-size:13px;font-weight:700;color:var(--sub)}.duP .on small{color:var(--ac)}.duP b{font-size:20px;font-weight:900}.duP canvas{flex:1;min-height:0;width:100%}.duP span{font-size:15px;font-weight:800}
+#duBody .spd b{text-align:center}.duL{padding:9px 15px}.duL div{font-size:19px}
+.duO{display:flex;justify-content:space-between;gap:6px}.duO .chips{flex-wrap:nowrap}.duO .chip{padding:9px 9px;font-size:13.5px;white-space:nowrap;display:flex;align-items:center;gap:4px}.duO .ico{width:16px;height:16px}
 /* 작은 휴대폰: 한 화면에 */
 @media (max-height:700px) and (orientation:portrait){
  #main{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:6px}

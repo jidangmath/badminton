@@ -341,27 +341,29 @@ $('ctBody').onclick=function(e){var b=hb(e);if(!b||b.disabled)return;var n=b.get
 
 /* 슬로 영상 */
 var SV={url:'',rate:.25,mir:false};
-function svDraw(){var h='<div class="sbTop">'+xBtn('svX')+'<b>슬로 영상 보기</b><span></span></div>';
+function svDraw(){var h='<div class="sbTop">'+xBtn('svX')+'<b>슬로 영상 보기</b>'+(SV.url?'<button class="chip'+(CP.on?' on':'')+'" id="cpOn">그림과 나란히</button>':'<span style="width:40px"></span>')+'</div>',cp=!!SV.url&&CP.on;$('svBody').classList.toggle('cp',cp);
   if(!SV.url){h+='<div class="card" style="text-align:center"><div style="font-size:16px;line-height:1.6">스윙이나 스텝을 찍어서<br>느리게, 한 장면씩 확인해요.</div><div class="muted" style="margin-top:6px">영상은 이 화면에서만 보고, 저장하거나 보내지 않아요.</div></div>';
-    h+='<label class="big" style="cursor:pointer">'+ic('play')+'영상 찍기 / 고르기<input type="file" id="svIn" accept="video/*" capture="environment" style="display:none"></label>';
-    h+='<div class="card"><div class="lab" style="margin-top:0">찍을 때 팁</div><ol class="steps"><li>옆에서 몸 전체가 나오게</li><li>그립은 가까이, 스텝은 멀리</li><li>코치님 영상과 나란히 비교하면 좋아요</li></ol></div>';}
-  else{h+='<div class="svWrap"><video id="svV" src="'+SV.url+'" playsinline muted loop style="transform:scaleX('+(SV.mir?-1:1)+')"></video></div>';
+    h+='<label class="big" style="cursor:pointer">'+ic('play')+'영상 찍기 / 고르기<input type="file" id="svIn" accept="video/*" style="display:none"></label>';
+    h+='<div class="card"><div class="lab" style="margin-top:0">찍을 때 팁</div><ol class="steps"><li>라켓 든 쪽 옆에서, 몸 전체가 나오게</li><li>그립은 가까이, 스텝은 멀리</li><li>고른 뒤 [그림과 나란히]로 자세를 비교해요</li></ol></div>';}
+  else{var vd='<video id="svV" src="'+SV.url+'" playsinline muted loop preload="auto" style="transform:scaleX('+(SV.mir?-1:1)+')"></video>';
+    h+=cp?cpPick()+'<div class="cpW"><div>'+vd+'</div><div><canvas id="cpCv" role="img" aria-label="동작 그림"></canvas></div></div>'+cpHtml():'<div class="svWrap">'+vd+'</div>';
     h+='<div class="chips" style="justify-content:center">'+[.1,.25,.5,1].map(function(r){return '<button class="chip'+(SV.rate===r?' on':'')+'" data-svr="'+r+'">'+r+'배</button>';}).join('')+'<button class="chip'+(SV.mir?' on':'')+'" id="svM">좌우 반전</button></div>';
     h+='<input type="range" id="svSeek" min="0" max="1000" value="0" class="svSeek">';
     h+='<div class="ctRow" style="grid-template-columns:1fr 1.4fr 1fr"><button class="ctB" data-svs="-1">◀ 이전</button><button class="ctB ok" id="svP">재생</button><button class="ctB" data-svs="1">다음 ▶</button></div>';
     h+='<button class="chip" id="svNew" style="align-self:center">다른 영상</button>';}
-  $('svBody').innerHTML=h;
+  $('svBody').innerHTML=h;if(cp){CP.id='';var fo=$('svBody').querySelector('.cpF .on');if(fo)fo.scrollIntoView({inline:'center',block:'nearest'});cpStart();}
   var v=$('svV');if(v){v.playbackRate=SV.rate;v.addEventListener('timeupdate',function(){var s=$('svSeek');if(s&&v.duration)s.value=Math.round(v.currentTime/v.duration*1000);});
-    v.addEventListener('loadedmetadata',function(){v.currentTime=0;});
+    v.addEventListener('loadedmetadata',function(){v.playbackRate=SV.rate;v.currentTime=SV.at||.001;SV.at=0;});
     $('svSeek').addEventListener('input',function(e){if(v.duration){v.pause();v.currentTime=e.target.value/1000*v.duration;$('svP').textContent='재생';}});}}
-document.addEventListener('change',function(e){if(!e.target||e.target.id!=='svIn')return;var f=e.target.files[0];if(!f)return;if(SV.url)URL.revokeObjectURL(SV.url);SV.url=URL.createObjectURL(f);svDraw();});
+document.addEventListener('change',function(e){if(!e.target||e.target.id!=='svIn')return;var f=e.target.files[0];if(!f)return;if(SV.url)URL.revokeObjectURL(SV.url);SV.url=URL.createObjectURL(f);SV.at=0;cpReset();svDraw();});
 $('svBody').onclick=function(e){var b=hb(e);if(!b)return;var v=$('svV'),r=b.getAttribute('data-svr'),st=b.getAttribute('data-svs');
   if(b.id==='svX'){if(v)v.pause();$('sv').classList.remove('on');return;}
+  if((v||b.id==='cpOn')&&cpClick(b,v))return;
   if(b.id==='svNew'){if(SV.url)URL.revokeObjectURL(SV.url);SV.url='';svDraw();return;}
   if(!v)return;
   if(r){SV.rate=+r;v.playbackRate=SV.rate;[].forEach.call(document.querySelectorAll('[data-svr]'),function(x){x.classList.toggle('on',x===b);});return;}
   if(b.id==='svM'){SV.mir=!SV.mir;v.style.transform='scaleX('+(SV.mir?-1:1)+')';b.classList.toggle('on',SV.mir);return;}
-  if(b.id==='svP'){if(v.paused){v.playbackRate=SV.rate;v.play();b.textContent='멈춤';}else{v.pause();b.textContent='재생';}return;}
+  if(b.id==='svP'){if(v.paused){if(cpKeys().length)CP.sel=-1;v.playbackRate=SV.rate;v.play();b.textContent='멈춤';}else{v.pause();b.textContent='재생';}return;}
   if(st){v.pause();$('svP').textContent='재생';v.currentTime=Math.max(0,Math.min(v.duration||0,v.currentTime+(+st)/30));}};
 
 /* 운동 메모 */
@@ -382,7 +384,7 @@ document.addEventListener('change',function(e){var id=e.target&&e.target.id;if(i
 /* 도구 탭 */
 function rTool(){var G=lsGet('kokGames',[]);
   var h='<div class="top"><h2>도구</h2></div>';
-  h+='<div class="tiles"><button class="tile" id="tlSb"><span class="ic">'+ic('game')+'</span><b>점수판</b><span>'+SBS.to+'점 · '+SBS.ch+' 체인지 · '+SBS.du+' 듀스</span></button><button class="tile" id="tlPr"><span class="ic">'+ic('rot')+'</span><b>짝 · 대진 뽑기</b><span>'+(PR?PR.round+'번째 판 진행 중':'클럽에서 여럿이')+'</span></button><button class="tile" id="tlTb"><span class="ic">'+ic('court')+'</span><b>작전판</b><span>옮기고 그리며 작전</span></button><button class="tile" id="tlCt"><span class="ic">'+ic('check')+'</span><b>연습 카운터</b><span>성공률 그래프</span></button><button class="tile" id="tlSv"><span class="ic">'+ic('eye')+'</span><b>슬로 영상</b><span>느리게 · 한 장면씩</span></button><button class="tile" id="tlMm"><span class="ic">'+ic('pen')+'</span><b>운동 메모</b><span>셔틀 · 줄 · 아픈 곳</span></button></div>';
+  h+='<div class="tiles"><button class="tile" id="tlSb"><span class="ic">'+ic('game')+'</span><b>점수판</b><span>'+SBS.to+'점 · '+SBS.ch+' 체인지 · '+SBS.du+' 듀스</span></button><button class="tile" id="tlPr"><span class="ic">'+ic('rot')+'</span><b>짝 · 대진 뽑기</b><span>'+(PR?PR.round+'번째 판 진행 중':'클럽에서 여럿이')+'</span></button><button class="tile" id="tlTb"><span class="ic">'+ic('court')+'</span><b>작전판</b><span>옮기고 그리며 작전</span></button><button class="tile" id="tlCt"><span class="ic">'+ic('check')+'</span><b>연습 카운터</b><span>성공률 그래프</span></button><button class="tile" id="tlSv"><span class="ic">'+ic('eye')+'</span><b>슬로 영상</b><span>느리게 · 그림과 비교</span></button><button class="tile" id="tlMm"><span class="ic">'+ic('pen')+'</span><b>운동 메모</b><span>셔틀 · 줄 · 아픈 곳</span></button><button class="tile" id="tlBt"><span class="ic">'+ic('racket')+'</span><b>박자 맞춰 스윙</b><span>하나 둘 셋 넷 따라 하기</span></button><button class="tile" id="tlDu"><span class="ic">'+ic('shuttle')+'</span><b>둘이 하는 미션</b><span>10개마다 역할 바꾸기</span></button></div>';
   var al=mmAlerts();if(al.length)h=h.replace('<div class="tiles">','<div class="mmAl">'+al.map(function(x){return '<div>'+esc(x)+'</div>';}).join('')+'</div><div class="tiles">');
   if(G.length){var win=G.filter(function(g){return g.a>g.b;}).length;
     h+='<div class="lab">최근 경기 · '+G.length+'경기 '+win+'승</div><div class="list">'+G.slice(0,8).map(function(g,i){return '<button class="row" data-gm="'+i+'"><span class="lv '+(g.a>g.b?'lvD':'')+'">'+(g.a>g.b?'승':'패')+'</span><span class="n">'+g.a+' : '+g.b+'<small>'+esc(g.d.slice(5).replace('-','/'))+' · '+esc(g.na.join('·'))+' vs '+esc(g.nb.join('·'))+(g.why&&g.why.length?' · 이유 '+g.why.length:'')+'</small></span></button>';}).join('')+'</div>';
@@ -396,6 +398,8 @@ $('vTool').onclick=function(e){var b=hb(e);if(!b)return;
   if(b.id==='tlCt'){ctDraw();$('ct').classList.add('on');return;}
   if(b.id==='tlSv'){svDraw();$('sv').classList.add('on');return;}
   if(b.id==='tlMm'){mmSheet();return;}
+  if(b.id==='tlBt'){btOpen('clearsw');return;}
+  if(b.id==='tlDu'){duOpen();return;}
   var gm=b.getAttribute('data-gm');if(gm!==null){var g=lsGet('kokGames',[])[+gm];sheet('<div class="pnH"><h3>'+g.a+' : '+g.b+'</h3><button class="chip" data-x="1">닫기</button></div><div class="muted" style="text-align:left">'+esc(g.d)+' · '+g.min+'분 · '+esc(g.na.join('·'))+' vs '+esc(g.nb.join('·'))+'</div>'+(g.why&&g.why.length?whySum(g.why):'<div class="muted">이유 기록 없이 한 경기예요.</div>')+'<button class="chip" id="gmDel" data-gi="'+gm+'">이 경기 지우기</button>');}
 };
 
