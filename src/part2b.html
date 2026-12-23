@@ -87,7 +87,7 @@ function bird(p,d){var v=view(p),w=view(add(p,d)),a=Math.atan2(w[1]-v[1],w[0]-v[
 function fpos(s,t){var k=Math.max(0,Math.min(1,(t-s.a)/(s.b-s.a)));return add(mix(s.A,s.B,k),[0,4*s.h*k*(1-k),0]);}
 function stepAt(F,t){var i=0;(F.S||[]).forEach(function(s,k){if(t>=s[2]-.03)i=k;});return F.S&&t>F.d-.45?0:i;}
 function draw(cv,F,t,W,H,lefty,o){o=o||{};if(!F.ok)compile(F);c=cv.getContext('2d');var k=cv.width/W;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(lefty?-k:k,0,0,k,lefty?cv.width:0,0);
-  M=Math.min(H/(F.box[2]+13),W/F.box[1]);ox=W/2-F.box[0]*M;oy=(H+(F.box[2]-13)*M)/2-1*M;oy=Math.min(oy,H-12*M);
+  var bx=o.box||F.box;M=Math.min(H/(bx[2]+13),W/bx[1]);ox=W/2-F.box[0]*M;oy=(H+(bx[2]-13)*M)/2-1*M;oy=Math.min(oy,H-12*M);
   var q=pose(F,t),g=view([0,0,0]),pv=view([q.P[0],0,q.P[2]]),i;
   c.fillStyle='#1d4733';c.beginPath();c.ellipse(W/2,g[1]+M,Math.min(W/2-3,F.box[1]/2*M),11*M,0,0,7);c.fill();c.fillStyle='rgba(12,33,24,.4)';c.beginPath();c.ellipse(pv[0],pv[1]+M,38*M,6*M,0,0,7);c.fill();
   if(F.x==='wall'){line([[70,0,0],[70,165,0]],'#9cc4ad',3);}

@@ -263,8 +263,9 @@ nav button{font-size:11.5px}
 .cpR{display:flex;gap:8px;align-items:center}.cpR .fvG{flex:1}.cpR .fvG button{min-height:42px;padding:0}.cpR .fvG button.on{color:var(--acTx)}.cpR .chip{min-height:42px;flex:none}
 .duG{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.duG .chip{padding:10px 2px;font-size:14px;letter-spacing:-.4px;border-radius:12px;white-space:nowrap}.duG .chip:not(.on){background:var(--card)}
 .duT{text-align:center}.duT small{display:block;font-size:15px;font-weight:700;color:var(--sub)}.duT b{font-size:clamp(46px,14vw,64px);font-weight:900;color:var(--ac);line-height:1.1;font-variant-numeric:tabular-nums}
-.duP{flex:1;min-height:170px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.duP>div{background:var(--card);border:3px solid transparent;border-radius:18px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}.duP>div.on{border-color:var(--ac)}
-.duP small{font-size:13px;font-weight:700;color:var(--sub)}.duP .on small{color:var(--ac)}.duP b{font-size:20px;font-weight:900}.duP canvas{flex:1;min-height:0;width:100%}.duP span{font-size:15px;font-weight:800}
+.duP{flex:1;min-height:170px;display:grid;grid-template:minmax(0,1fr)/repeat(2,minmax(0,1fr));gap:8px}.duP>div{background:var(--card);border:3px solid transparent;border-radius:18px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}.duP>div.on{border-color:var(--ac)}
+.duP small{font-size:13px;font-weight:700;color:var(--sub)}.duP .on small{color:var(--ac)}.duP b{font-size:20px;font-weight:900}/* 그림이 칸 크기를 밀어내면 칸과 그림이 서로 계속 커지므로, 그림은 칸 위에 띄운다 */
+.duP i{flex:1;min-height:0;width:100%;position:relative;overflow:hidden}.duP canvas{position:absolute;inset:0;width:100%;height:100%}.duP span{font-size:15px;font-weight:800}
 #duBody .spd b{text-align:center}.duL{padding:9px 15px}.duL div{font-size:19px}
 .duO{display:flex;justify-content:space-between;gap:6px}.duO .chips{flex-wrap:nowrap}.duO .chip{padding:9px 9px;font-size:13.5px;white-space:nowrap;display:flex;align-items:center;gap:4px}.duO .ico{width:16px;height:16px}
 /* 작은 휴대폰: 한 화면에 */

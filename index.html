@@ -272,8 +272,9 @@ nav button{font-size:11.5px}
 .cpR{display:flex;gap:8px;align-items:center}.cpR .fvG{flex:1}.cpR .fvG button{min-height:42px;padding:0}.cpR .fvG button.on{color:var(--acTx)}.cpR .chip{min-height:42px;flex:none}
 .duG{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.duG .chip{padding:10px 2px;font-size:14px;letter-spacing:-.4px;border-radius:12px;white-space:nowrap}.duG .chip:not(.on){background:var(--card)}
 .duT{text-align:center}.duT small{display:block;font-size:15px;font-weight:700;color:var(--sub)}.duT b{font-size:clamp(46px,14vw,64px);font-weight:900;color:var(--ac);line-height:1.1;font-variant-numeric:tabular-nums}
-.duP{flex:1;min-height:170px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.duP>div{background:var(--card);border:3px solid transparent;border-radius:18px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}.duP>div.on{border-color:var(--ac)}
-.duP small{font-size:13px;font-weight:700;color:var(--sub)}.duP .on small{color:var(--ac)}.duP b{font-size:20px;font-weight:900}.duP canvas{flex:1;min-height:0;width:100%}.duP span{font-size:15px;font-weight:800}
+.duP{flex:1;min-height:170px;display:grid;grid-template:minmax(0,1fr)/repeat(2,minmax(0,1fr));gap:8px}.duP>div{background:var(--card);border:3px solid transparent;border-radius:18px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}.duP>div.on{border-color:var(--ac)}
+.duP small{font-size:13px;font-weight:700;color:var(--sub)}.duP .on small{color:var(--ac)}.duP b{font-size:20px;font-weight:900}/* 그림이 칸 크기를 밀어내면 칸과 그림이 서로 계속 커지므로, 그림은 칸 위에 띄운다 */
+.duP i{flex:1;min-height:0;width:100%;position:relative;overflow:hidden}.duP canvas{position:absolute;inset:0;width:100%;height:100%}.duP span{font-size:15px;font-weight:800}
 #duBody .spd b{text-align:center}.duL{padding:9px 15px}.duL div{font-size:19px}
 .duO{display:flex;justify-content:space-between;gap:6px}.duO .chips{flex-wrap:nowrap}.duO .chip{padding:9px 9px;font-size:13.5px;white-space:nowrap;display:flex;align-items:center;gap:4px}.duO .ico{width:16px;height:16px}
 /* 작은 휴대폰: 한 화면에 */
@@ -631,7 +632,10 @@ function loadV(){try{var v=speechSynthesis.getVoices();koV=v.filter(function(x){
 if(ttsOk){loadV();try{speechSynthesis.onvoiceschanged=loadV;}catch(e){}}
 function say(t){if(!H.voice||!ttsOk)return;try{var u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';if(koV)u.voice=koV;u.rate=1.1;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 function vib(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
-var wl=null;function wake(on){try{if(on&&navigator.wakeLock&&!wl)navigator.wakeLock.request('screen').then(function(l){wl=l;}).catch(function(){});if(!on&&wl){wl.release();wl=null;}}catch(e){}}
+var wl=null,wOn=false;
+/* 훈련 중 화면 켜 두기. 다른 앱에 다녀오면 풀리므로 돌아왔을 때 다시 켠다 */
+function wake(on){wOn=on;try{if(on&&navigator.wakeLock&&!wl)navigator.wakeLock.request('screen').then(function(l){if(!wOn){l.release();return;}wl=l;l.addEventListener('release',function(){if(wl===l)wl=null;});}).catch(function(){});if(!on&&wl){wl.release();wl=null;}}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;if(wOn)wake(true);try{if(ac&&ac.state!=='running')ac.resume();}catch(e){}});
 
 /* ---------- 상황 문제 (일반 원칙) ---------- */
 var IW=6.1,iPick=-1;
@@ -1249,7 +1253,7 @@ function bird(p,d){var v=view(p),w=view(add(p,d)),a=Math.atan2(w[1]-v[1],w[0]-v[
 function fpos(s,t){var k=Math.max(0,Math.min(1,(t-s.a)/(s.b-s.a)));return add(mix(s.A,s.B,k),[0,4*s.h*k*(1-k),0]);}
 function stepAt(F,t){var i=0;(F.S||[]).forEach(function(s,k){if(t>=s[2]-.03)i=k;});return F.S&&t>F.d-.45?0:i;}
 function draw(cv,F,t,W,H,lefty,o){o=o||{};if(!F.ok)compile(F);c=cv.getContext('2d');var k=cv.width/W;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(lefty?-k:k,0,0,k,lefty?cv.width:0,0);
-  M=Math.min(H/(F.box[2]+13),W/F.box[1]);ox=W/2-F.box[0]*M;oy=(H+(F.box[2]-13)*M)/2-1*M;oy=Math.min(oy,H-12*M);
+  var bx=o.box||F.box;M=Math.min(H/(bx[2]+13),W/bx[1]);ox=W/2-F.box[0]*M;oy=(H+(bx[2]-13)*M)/2-1*M;oy=Math.min(oy,H-12*M);
   var q=pose(F,t),g=view([0,0,0]),pv=view([q.P[0],0,q.P[2]]),i;
   c.fillStyle='#1d4733';c.beginPath();c.ellipse(W/2,g[1]+M,Math.min(W/2-3,F.box[1]/2*M),11*M,0,0,7);c.fill();c.fillStyle='rgba(12,33,24,.4)';c.beginPath();c.ellipse(pv[0],pv[1]+M,38*M,6*M,0,0,7);c.fill();
   if(F.x==='wall'){line([[70,0,0],[70,165,0]],'#9cc4ad',3);}
@@ -2225,13 +2229,13 @@ var DUW={me:['남편','남편이'],wife:['아내','아내가']},DUC=['하나','�
 var DU={m:0,set:2,first:'me',on:false,st:'idle'};
 function duHit(){return DU.r%2?(DU.first==='me'?'wife':'me'):DU.first;}
 function duIv(){return Math.max(2.5,Math.min(9,DUM[DU.m][6]+(H.prof[duHit()].lv==='초심'?1:0)+(DU.adj||0)));}
-function duOpen(){DU.on=true;DU.st='idle';DU.r=0;DU.c=0;DU.adj=0;duHtml();$('du').classList.add('on');DU.now=performance.now();requestAnimationFrame(duLoop);}
+function duOpen(){DU.on=true;DU.st='idle';DU.r=0;DU.c=0;DU.adj=0;duHtml();$('du').classList.add('on');DU.now=Date.now();clearInterval(DU.tm);DU.tm=setInterval(duTick,50);requestAnimationFrame(duLoop);}
 function duStop(st){DU.st=st;DU.r=0;DU.c=0;wake(false);if(st==='idle')try{speechSynthesis.cancel();}catch(e){}duHtml();}
 function duHtml(){var M=DUM[DU.m],id=DU.st==='idle',dn=DU.st==='done',hit=duHit(),h='<div class="sbTop">'+xBtn('duX')+'<b>둘이 하는 미션</b><span style="width:40px"></span></div>';
   if(id)h+='<div class="duG">'+DUM.map(function(m,i){return '<button class="chip'+(i===DU.m?' on':'')+'" data-dum="'+i+'">'+m[0]+'</button>';}).join('')+'</div>';
   else h+='<div class="duT"><small id="duS"></small><b id="duN"></b></div>';
   /* 서로 마주 보게: 왼손은 오른쪽 칸에 */
-  h+='<div class="duP">'+(H.prof.me.hand==='L'?['wife','me']:['me','wife']).map(function(w){var q=w===hit;return '<div class="'+(q?'on':'')+'"><small>'+(q?'치는 사람':'보내 주는 사람')+'</small><b>'+DUW[w][0]+'</b><canvas data-duw="'+w+'" role="img" aria-label="'+(q?M[4]:M[2])+' 동작 그림"></canvas><span>'+(q?M[4]:M[2])+'</span></div>';}).join('')+'</div>';
+  h+='<div class="duP">'+(H.prof.me.hand==='L'?['wife','me']:['me','wife']).map(function(w){var q=w===hit;return '<div class="'+(q?'on':'')+'"><small>'+(q?'치는 사람':'보내 주는 사람')+'</small><b>'+DUW[w][0]+'</b><i><canvas data-duw="'+w+'" role="img" aria-label="'+(q?M[4]:M[2])+' 동작 그림"></canvas></i><span>'+(q?M[4]:M[2])+'</span></div>';}).join('')+'</div>';
   h+='<div class="goal duL"><small>미션</small><div>'+M[5]+'</div></div>';
   if(id)h+='<div class="duO"><div class="chips">'+[1,2,3].map(function(n){return '<button class="chip'+(DU.set===n?' on':'')+'" data-dus="'+n+'">'+n*10+'개씩</button>';}).join('')+'</div><button class="chip" id="duF">'+ic('rot')+'순서 바꾸기</button></div><button class="big" id="duGo">'+ic('play')+'시작</button><div class="muted">삑 소리마다 하나씩 보내요. 10개마다 역할을 바꿔요.</div>';
   else if(dn)h+='<div class="rCtl"><button id="duEnd">다른 미션</button><button id="duGo" class="pri">'+ic('play')+'한 번 더</button></div>';
@@ -2245,19 +2249,24 @@ function duText(){var S=$('duS');if(!S)return;var tot=DU.set*2;
 function duTurn(){DU.st='wait';DU.c=0;DU.n=0;DU.wait=DU.r?10:8;DU.last=0;var h=duHit(),f=h==='me'?'wife':'me';
   if(DU.r){[0,180,360].forEach(function(t){setTimeout(function(){if(DU.on)beep(784,0,.1);},t);});vib([120,80,120]);}
   say(DU.r?'바꿔요! 이제 '+DUW[h][1]+' 쳐요':DUM[DU.m][0]+' 미션. '+DUW[f][1]+' 보내 주고, '+DUW[h][1]+' 먼저 쳐요');duHtml();}
-/* 그림: 보내는 사람은 신호에, 치는 사람은 셔틀이 온 뒤에 맞는 순간이 오게 */
-function duDraw(x){var M=DUM[DU.m],hit=duHit();[].forEach.call($('duBody').querySelectorAll('[data-duw]'),function(cv){if(!figFit(cv))return;var w=cv.getAttribute('data-duw'),q=w===hit,F=FIG[q?M[3]:M[1]];if(!F.ok)ME.compile(F);
-  ME.draw(cv,F,Math.max(0,Math.min(F.d,F.hits[0].t+(x-(q?M[7]:0))*.85)),cv.clientWidth,cv.clientHeight,H.prof[w].hand==='L');});}
-function duLoop(now){if(!DU.on)return;var dt=Math.min(.25,(now-DU.now)/1000),x=-9;DU.now=now;if(!DU.ps)DU.c+=dt;
-  if(DU.st==='idle'||DU.st==='done')x=DU.c%5.5-1.3;
-  else if(DU.st==='wait'){var l=Math.ceil(DU.wait-DU.c);x=DU.c-DU.wait;if(l!==DU.last){DU.last=l;if(l<=3&&l>0)beep(600,0,.07);duText();}if(DU.c>=DU.wait){DU.st='feed';DU.c=0;DU.n=0;DU.iv=duIv();duSig();}}
-  else{x=DU.c;if(DU.c>=DU.iv){DU.c-=DU.iv;x=DU.c;DU.iv=duIv();if(DU.n<10)duSig();else{DU.r++;if(DU.r<DU.set*2)duTurn();else{duStop('done');beep(988);say('미션 끝! 서로 잘된 점을 하나씩 말해 줘요');}requestAnimationFrame(duLoop);return;}}
-    /* 신호 1.3초 전부터 다음 준비 동작 */
-    if(DU.n<10&&DU.iv-DU.c<1.3)x=DU.c-DU.iv;}
-  duDraw(x);requestAnimationFrame(duLoop);}
+/* 그림: 보내는 사람은 신호에, 치는 사람은 셔틀이 온 뒤에 맞는 순간이 오게. 둘은 같은 크기로 그린다.
+   간격이 짧으면 동작도 그만큼 빨리 해서 끊기지 않게 한다 */
+var DUA=1.3; /* 신호 전 준비 동작(초) */
+function duDraw(){var M=DUM[DU.m],hit=duHit(),A=FIG[M[1]],Z=FIG[M[3]],st=DU.st,iv=st==='feed'?DU.iv:st==='wait'?duIv():5.5;
+  if(!A.ok)ME.compile(A);if(!Z.ok)ME.compile(Z);
+  var need=DUA+M[7]+(Z.d-Z.hits[0].t)/.85,k=Math.max(1,need/iv),x=DU.c,box=[0,Math.max(A.box[1],Z.box[1]),Math.max(A.box[2],Z.box[2])];
+  if(st==='wait')x=DU.c-DU.wait;else if(st==='feed'){if(DU.n<10&&DU.iv-DU.c<DUA/k)x=DU.c-DU.iv;}else x=DU.c%iv-DUA/k;
+  [].forEach.call($('duBody').querySelectorAll('[data-duw]'),function(cv){if(!figFit(cv))return;var w=cv.getAttribute('data-duw'),q=w===hit,F=q?Z:A;
+    ME.draw(cv,F,Math.max(0,Math.min(F.d,F.hits[0].t+(x*k-(q?M[7]:0))*.85)),cv.clientWidth,cv.clientHeight,H.prof[w].hand==='L',{box:box});});}
+function duLoop(){if(!DU.on)return;duDraw();requestAnimationFrame(duLoop);}
+/* 신호와 차례는 그림과 따로 센다. 화면이 꺼지거나 다른 앱으로 가도 소리가 이어지게 */
+function duTick(){var now=Date.now(),dt=Math.min(2,Math.max(0,(now-DU.now)/1000));DU.now=now;if(DU.ps)return;DU.c+=dt;
+  if(DU.st==='wait'){var l=Math.ceil(DU.wait-DU.c);if(l!==DU.last){DU.last=l;if(l<=3&&l>0)beep(600,0,.07);duText();}
+    if(DU.c>=DU.wait){DU.st='feed';DU.c-=DU.wait;DU.n=0;DU.iv=duIv();duSig();}}
+  else if(DU.st==='feed'&&DU.c>=DU.iv){DU.c-=DU.iv;DU.iv=duIv();if(DU.n<10)duSig();else{DU.r++;if(DU.r<DU.set*2)duTurn();else{duStop('done');beep(988);say('미션 끝! 서로 잘된 점을 하나씩 말해 줘요');}}}}
 function duSig(){DU.n++;beep(880,0,.12);vib(40);say(DUC[DU.n-1]);duText();}
 $('duBody').onclick=function(e){var b=hb(e);if(!b)return;var v;
-  if(b.id==='duX'){DU.on=false;DU.ps=false;$('du').classList.remove('on');duStop('idle');return;}
+  if(b.id==='duX'){DU.on=false;clearInterval(DU.tm);DU.ps=false;$('du').classList.remove('on');duStop('idle');return;}
   if((v=b.getAttribute('data-dum'))!==null){DU.m=+v;DU.c=0;DU.adj=0;duHtml();return;}
   if(v=b.getAttribute('data-dus')){DU.set=+v;duHtml();return;}
   if(b.id==='duF'){DU.first=DU.first==='me'?'wife':'me';duHtml();return;}
