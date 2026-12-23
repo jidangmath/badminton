@@ -142,6 +142,15 @@ h2{margin:0;font-size:22px;letter-spacing:-.4px}
 .tcard .ic{width:38px;height:38px;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--ac);flex:none}
 .tcard small{display:block;font-size:12px;color:var(--sub);font-weight:700}.tcard b{display:block;font-size:15.5px}.tcard span.t{font-size:13px;color:var(--sub)}
 .nxc{background:var(--ac)!important;color:#1a1a1a!important;font-weight:800}
+.fgc{cursor:pointer;touch-action:manipulation}
+#fv{position:fixed;inset:0;z-index:80;background:var(--bg);display:none}#fv.on{display:block}
+.fvI{height:100%;max-width:520px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.fvT{display:flex;align-items:center;gap:8px}.fvT>b{flex:1;font-size:19px;font-weight:900;letter-spacing:-.4px}.fvT .seg button{padding:0 11px;min-height:40px;font-size:14px;white-space:nowrap}.fvX{width:44px;height:44px;border-radius:14px;background:var(--card);font-size:18px;font-weight:800}
+.fvS{flex:1;min-height:0;position:relative;background:var(--card);border-radius:20px;overflow:hidden;padding:0}.fvS canvas{position:absolute;inset:0;width:100%;height:100%}.fvS span{position:absolute;left:12px;top:12px;background:rgba(14,38,27,.8);border-radius:99px;padding:6px 12px;font-size:13.5px;font-weight:800}.fvS span.y{background:var(--ac);color:var(--acTx)}
+.fvC{text-align:center;min-height:58px}.fvC b{display:block;font-size:22px;font-weight:900;letter-spacing:-.4px}.fvC span{color:var(--sub);font-size:15.5px}
+.fvG{display:grid;gap:5px}.fvG button{min-height:46px;border-radius:12px;background:var(--card);color:var(--sub);font-weight:800;font-size:16px}.fvG button.key{color:var(--ac)}.fvG button.on{background:var(--ac);color:var(--acTx)}
+.fvI small{text-align:center;color:var(--sub);font-size:12.5px}
+@media (orientation:landscape) and (max-height:480px){.fvC{min-height:0}.fvC b,.fvC span{display:inline;font-size:15px;margin-right:8px}.fvG button{min-height:36px}.fvI small{display:none}}
 .fig{background:var(--card);border-radius:18px;display:flex;justify-content:center;padding:8px 0}
 .hm{display:flex;align-items:center;justify-content:center;transition:transform .12s,background .12s}
 .hm span{opacity:0;font-weight:900;color:#1a1a1a;font-size:15px;transition:opacity .1s}

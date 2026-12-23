@@ -151,6 +151,15 @@ h2{margin:0;font-size:22px;letter-spacing:-.4px}
 .tcard .ic{width:38px;height:38px;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--ac);flex:none}
 .tcard small{display:block;font-size:12px;color:var(--sub);font-weight:700}.tcard b{display:block;font-size:15.5px}.tcard span.t{font-size:13px;color:var(--sub)}
 .nxc{background:var(--ac)!important;color:#1a1a1a!important;font-weight:800}
+.fgc{cursor:pointer;touch-action:manipulation}
+#fv{position:fixed;inset:0;z-index:80;background:var(--bg);display:none}#fv.on{display:block}
+.fvI{height:100%;max-width:520px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.fvT{display:flex;align-items:center;gap:8px}.fvT>b{flex:1;font-size:19px;font-weight:900;letter-spacing:-.4px}.fvT .seg button{padding:0 11px;min-height:40px;font-size:14px;white-space:nowrap}.fvX{width:44px;height:44px;border-radius:14px;background:var(--card);font-size:18px;font-weight:800}
+.fvS{flex:1;min-height:0;position:relative;background:var(--card);border-radius:20px;overflow:hidden;padding:0}.fvS canvas{position:absolute;inset:0;width:100%;height:100%}.fvS span{position:absolute;left:12px;top:12px;background:rgba(14,38,27,.8);border-radius:99px;padding:6px 12px;font-size:13.5px;font-weight:800}.fvS span.y{background:var(--ac);color:var(--acTx)}
+.fvC{text-align:center;min-height:58px}.fvC b{display:block;font-size:22px;font-weight:900;letter-spacing:-.4px}.fvC span{color:var(--sub);font-size:15.5px}
+.fvG{display:grid;gap:5px}.fvG button{min-height:46px;border-radius:12px;background:var(--card);color:var(--sub);font-weight:800;font-size:16px}.fvG button.key{color:var(--ac)}.fvG button.on{background:var(--ac);color:var(--acTx)}
+.fvI small{text-align:center;color:var(--sub);font-size:12.5px}
+@media (orientation:landscape) and (max-height:480px){.fvC{min-height:0}.fvC b,.fvC span{display:inline;font-size:15px;margin-right:8px}.fvG button{min-height:36px}.fvI small{display:none}}
 .fig{background:var(--card);border-radius:18px;display:flex;justify-content:center;padding:8px 0}
 .hm{display:flex;align-items:center;justify-content:center;transition:transform .12s,background .12s}
 .hm span{opacity:0;font-weight:900;color:#1a1a1a;font-size:15px;transition:opacity .1s}
@@ -1022,7 +1031,7 @@ function libView(cid){var c=LIB.filter(function(x){return x.id===cid;})[0],r=[];
 function cardSheet(cid,i){var g=libGet(cid,i);if(!g)return;var x=g.x,st=String(x[3]||'').split('|').filter(Boolean);
   var h='<div class="pnH"><span class="pill" style="padding:5px 10px">'+esc(g.c.n)+' · '+esc(x[0])+'</span><span style="display:flex;gap:6px"><button class="chip star'+(starHas(cid,x)?' on':'')+'" data-star="'+cid+':'+i+'">'+(starHas(cid,x)?'★':'☆')+'</button><button class="chip" data-x="1">닫기</button></span></div>';
   h+='<h3 style="margin:0;font-size:22px">'+esc(x[1])+'</h3><div class="goal" style="padding:12px 14px"><div style="font-size:17px;margin:0">'+esc(x[2])+'</div></div>';
-  if(x[7]&&FIG[x[7]])h+='<div class="fig">'+figSvg(x[7])+'</div>';
+  if(x[7]&&FIG[x[7]])h+='<div class="fig">'+figSvg(x[7],cid==='tech'||cid==='feet'?130:170)+'</div>';
   if(st.length)h+='<ol class="steps">'+st.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ol>';
   if(x[4])h+='<div class="miss"><b>이건 피해요</b>'+esc(x[4])+'</div>';
   if(x[6])h+='<button class="big" data-follow="'+cid+':'+i+'">'+ic('play')+'따라 하기 '+x[6]+'분</button>';
@@ -1031,120 +1040,322 @@ function cardSheet(cid,i){var g=libGet(cid,i);if(!g)return;var x=g.x,st=String(x
   h+='<div class="two" style="gap:8px"><button data-nav="'+cid+':'+(pos>0?vw[pos-1]:0)+'"'+(pos>0?'':' disabled style="opacity:.3"')+'>← 이전</button>'+(pos<vw.length-1?'<button data-nav="'+cid+':'+vw[pos+1]+'">다음 →</button>':(function(){var k=LIB.indexOf(g.c),nc=null,fi=0;for(var t=1;t<=LIB.length;t++){var cc=LIB[(k+t)%LIB.length];fi=-1;cc.it.some(function(x,j){if(!libLv||x[0]===libLv){fi=j;return true;}});if(fi>=0){nc=cc;break;}}if(!nc){nc=LIB[(k+1)%LIB.length];fi=0;}return '<button class="nxc" data-nav="'+nc.id+':'+fi+'">'+(libLv?libLv+' · ':'')+esc(nc.n)+' →</button>';})())+'</div>';
   sheet(h);$('pn').scrollTop=0;}
 
-/* ---------- 동작 그림 (막대 사람) ---------- */
-var FJ=['h','n','p','le','lh','re','rh','lk','lf','rk','rf'];
-function FP(o,b){var r={};FJ.forEach(function(k){r[k]=(o&&o[k])||(b&&b[k]);});return r;}
-function FS(p,dx,dy){var r={};FJ.forEach(function(k){r[k]=[p[k][0]+dx,p[k][1]+dy];});return r;}
-var FF={h:[60,20],n:[60,32],p:[60,64],le:[50,48],lh:[47,62],re:[70,48],rh:[73,62],lk:[56,86],lf:[55,108],rk:[64,86],rf:[65,108]};
-var FSd={h:[60,20],n:[60,32],p:[60,64],le:[61,48],lh:[63,62],re:[59,48],rh:[61,62],lk:[59,86],lf:[58,108],rk:[61,86],rf:[62,108]};
-var fArm=FP({le:[48,46],lh:[42,58],re:[72,46],rh:[78,58]},FF);
-var fSq=FP({h:[70,40],n:[66,50],p:[46,78],le:[73,58],lh:[86,58],re:[71,58],rh:[84,58],lk:[64,84],lf:[60,108],rk:[63,84],rf:[59,108]});
-var fLow=FP({h:[60,30],n:[60,42],p:[60,70],le:[51,54],lh:[47,64],re:[69,54],rh:[73,64],lk:[50,88],lf:[44,108],rk:[70,88],rf:[76,108]});
-var fNar=FP({lk:[56,88],lf:[55,108],rk:[64,88],rf:[65,108]},fLow);
-var fPl=FP({h:[94,82],n:[86,86],p:[56,88],le:[86,106],lh:[98,108],re:[85,106],rh:[97,108],lk:[40,94],lf:[22,104],rk:[40,94],rf:[22,104]});
-var fWall=FP({h:[80,28],n:[76,38],p:[58,66],le:[86,42],lh:[96,38],re:[85,43],rh:[95,40],lk:[70,86],lf:[72,108],rk:[48,88],rf:[38,108]});
-var FIG={
- jump:{f:[fArm,FS(fArm,0,-9)],d:.6},
- feet:{f:[FP({lk:[54,80],lf:[54,100],le:[50,46],lh:[53,56],re:[70,46],rh:[67,56]},FF),FP({rk:[66,80],rf:[66,100],le:[50,46],lh:[53,56],re:[70,46],rh:[67,56]},FF)],d:.35},
- lunge:{f:[FSd,FP({h:[59,32],n:[58,44],p:[56,76],le:[59,58],lh:[61,72],re:[57,58],rh:[59,72],lk:[76,80],lf:[80,108],rk:[46,98],rf:[34,108]})],d:2.2},
- squat:{f:[FP({le:[66,46],lh:[78,48],re:[65,46],rh:[77,48]},FSd),fSq],d:2.2},
- sqjump:{f:[fSq,FP({h:[60,10],n:[60,22],p:[60,54],le:[63,12],lh:[66,2],re:[57,12],rh:[54,2],lk:[60,76],lf:[62,96],rk:[61,76],rf:[63,96]})],d:1.4},
- shuffle:{f:[FS(fLow,-18,0),FS(fNar,-4,0),FS(fLow,10,0),FS(fNar,-4,0)],d:1.6,lin:1},
- calf:{f:[FSd,FP({h:[60,14],n:[60,26],p:[60,58],le:[61,42],lh:[63,56],re:[59,42],rh:[61,56],lk:[59,82],lf:[60,105],rk:[61,82],rf:[62,105]})],d:1.8},
- line:{f:[FS(FP({lf:[57,108],rf:[63,108],lk:[57,86],rk:[63,86]},fArm),-16,0),FS(FP({lf:[57,108],rf:[63,108],lk:[57,86],rk:[63,86]},fArm),0,-10),FS(FP({lf:[57,108],rf:[63,108],lk:[57,86],rk:[63,86]},fArm),16,0),FS(FP({lf:[57,108],rf:[63,108],lk:[57,86],rk:[63,86]},fArm),0,-10)],d:1.2,x:'line',lin:1},
- plank:{f:[fPl,FS(fPl,0,-2)],d:3},
- warm:{f:[FF,FP({le:[46,34],lh:[32,32],re:[74,34],rh:[88,32]},FF),FP({le:[52,20],lh:[50,6],re:[68,20],rh:[70,6]},FF),FP({le:[46,34],lh:[32,32],re:[74,34],rh:[88,32]},FF)],d:2.4,lin:1},
- calfst:{f:[fWall,FS(FP({lk:[70,86],lf:[72,108],rk:[48,88],rf:[38,108]},FS(fWall,3,1)),0,0)],d:3,x:'wall'},
- shoulder:{f:[FP({re:[55,42],rh:[38,40],le:[47,50],lh:[48,41]},FF),FP({re:[55,40],rh:[36,38],le:[46,48],lh:[47,39]},FF)],d:3},
- quad:{f:[FP({rk:[62,88],rf:[46,74],re:[57,50],rh:[48,72],le:[63,48],lh:[70,58]},FSd),FP({rk:[63,88],rf:[47,72],re:[57,50],rh:[49,70],le:[63,46],lh:[72,54]},FSd)],d:3},
- ham:{f:[FP({le:[63,46],lh:[66,60],re:[61,46],rh:[64,60]},FSd),FP({h:[84,62],n:[78,56],p:[56,64],le:[80,72],lh:[78,94],re:[79,72],rh:[77,94],lk:[57,86],lf:[58,108],rk:[57,86],rf:[58,108]})],d:4},
- side:{f:[FP({re:[66,18],rh:[66,4]},FF),FP({h:[54,22],n:[56,34],re:[62,18],rh:[50,8],le:[48,48],lh:[50,60]},FF)],d:3.2},
- wrist:{f:[FP({re:[64,44],rh:[80,42],le:[56,46],lh:[78,36]},FSd),FP({re:[64,44],rh:[80,42],le:[56,46],lh:[79,33]},FSd)],d:2.4},
- tri:{f:[FP({re:[66,14],rh:[58,28],le:[52,22],lh:[63,14]},FF),FP({re:[66,12],rh:[57,30],le:[52,20],lh:[63,12]},FF)],d:3},
- hip:{f:[FP({lk:[46,88],lf:[38,108],rk:[74,88],rf:[82,108]},FF),FP({h:[48,32],n:[48,44],p:[50,76],le:[42,58],lh:[40,72],re:[56,58],rh:[58,72],lk:[36,90],lf:[34,108],rk:[66,92],rf:[84,108]}),FP({lk:[46,88],lf:[38,108],rk:[74,88],rf:[82,108]},FF),FP({h:[72,32],n:[72,44],p:[70,76],le:[64,58],lh:[62,72],re:[78,58],rh:[80,72],lk:[54,92],lf:[36,108],rk:[84,90],rf:[86,108]})],d:4,lin:1},
- ankle:{f:[FP({rk:[63,86],rf:[68,104]},FF),FP({rk:[64,86],rf:[72,106]},FF),FP({rk:[63,86],rf:[68,108]},FF),FP({rk:[62,86],rf:[64,106]},FF)],d:1.6,lin:1},
- neck:{f:[FP({h:[54,22]},FF),FF,FP({h:[66,22]},FF),FF],d:3.2,lin:1}
-};
-function figD(p){var q=function(k){return p[k][0]+','+p[k][1];};return 'M'+q('n')+'L'+q('p')+'M'+q('n')+'L'+q('le')+'L'+q('lh')+'M'+q('n')+'L'+q('re')+'L'+q('rh')+'M'+q('p')+'L'+q('lk')+'L'+q('lf')+'M'+q('p')+'L'+q('rk')+'L'+q('rf');}
-function figSvg(k,sz){var F=FIG[k];if(!F)return '';sz=sz||170;if(F.custom)return gripSvg(sz);var f=F.f.concat([F.f[0]]),n=f.length-1,kt=[],ks=[];
-  for(var i=0;i<=n;i++){kt.push((i/n).toFixed(3));if(i<n)ks.push('.45 0 .55 1');}
-  var an=function(a,v){return n?'<animate attributeName="'+a+'" values="'+v.join(';')+'" dur="'+(F.lin?F.d:F.d*n)+'s" repeatCount="indefinite" calcMode="spline" keyTimes="'+kt.join(';')+'" keySplines="'+ks.join(';')+'"/>':'';};
-  var ex=F.x==='wall'?'<path d="M100 18V108" stroke="var(--sub)" stroke-width="2.5"/>':F.x==='line'?'<path d="M60 104V112" stroke="#7ab8ff" stroke-width="3"/>':'';
-  var vb=F.rk?'0 -20 120 136':'0 0 120 116',hh=F.rk?136:116;
-  var rk=F.rk?'<path d="M'+f[0].rh+'L'+f[0].r+'" stroke="#fff" stroke-width="2.2" stroke-linecap="round">'+an('d',f.map(function(p){return 'M'+p.rh+'L'+p.r;}))+'</path><circle r="6" cx="'+f[0].r[0]+'" cy="'+f[0].r[1]+'" fill="none" stroke="#fff" stroke-width="2.2">'+an('cx',f.map(function(p){return p.r[0];}))+an('cy',f.map(function(p){return p.r[1];}))+'</circle>':'';
-  return '<svg viewBox="'+vb+'" width="'+sz+'" height="'+sz*hh/120+'" style="display:block"><path d="M8 110H112" stroke="var(--card2)" stroke-width="3" stroke-linecap="round"/>'+ex+
-   '<path d="'+figD(f[0])+'" fill="none" stroke="var(--ac)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">'+an('d',f.map(figD))+'</path>'+
-   '<circle r="7.5" cx="'+f[0].h[0]+'" cy="'+f[0].h[1]+'" fill="var(--ac)">'+an('cx',f.map(function(p){return p.h[0];}))+an('cy',f.map(function(p){return p.h[1];}))+'</circle>'+rk+(F.ex||'')+'</svg>';}
+/* ---------- 동작 그림: 관절이 있는 사람 ----------
+   좌표 x 네트 쪽, y 위, z 라켓 손 쪽(오른손 기준, cm쯤). 왼손은 좌우로 뒤집는다.
+   자세: p 골반, hy/sy 골반·어깨 방향(도, 0=네트 정면 90=보는 사람 쪽), ln/lt 앞·옆 기울기,
+   u,f,r 라켓 팔 위·아래·라켓(맨손이면 손) 방향, n 라켓 면, a,b 반대 팔, L/R 발(반대발/라켓발), g 시선, hd 고개 기울임, tR/tL 발끝 방향 */
+var ME=(function(){
+var D=Math.PI/180,add=function(a,b,k){k=k===undefined?1:k;return [a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];},sub=function(a,b){return add(a,b,-1);},dot=function(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];},
+ cr=function(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];},len=function(a){return Math.hypot(a[0],a[1],a[2]);},mul=function(a,k){return [a[0]*k,a[1]*k,a[2]*k];},nm=function(a){return mul(a,1/(len(a)||1));},mix=function(a,b,k){return add(a,sub(b,a),k);};
+var perp=function(v,u){return nm(sub(v,mul(u,dot(v,u))));};
+var NB={p:[0,88,0],hy:10,sy:10,ln:0,lt:0,u:[.05,-1,.14],f:[.2,-1,.05],r:0,n:[0,0,1],a:[.05,-1,-.14],b:[.2,-1,-.05],L:[0,0,-9],R:[0,0,9],g:[1,0,.05],hd:[0,0,0],tR:[0,0,0],tL:[0,0,0]};
+/* 자세 표를 부드럽게 잇는다. 휘두르는 구간(rd)은 멈칫하지 않게 둥글게 */
+function compile(F){
+  var K=F.K.map(function(k){var o=Object.assign({},NB,k[1]);o.t=k[0];if(!o.r)o.r=nm(o.f);return o;}),T=K.map(function(k){return k.t;}),N=K.length,tr={};
+  for(var i=1;i<N;i++)if(dot(K[i].n,K[i-1].n)<0)K[i].n=mul(K[i].n,-1);
+  var mk=function(v,arm){var h=[],d=[],m=[];for(var i=0;i<N-1;i++){h[i]=T[i+1]-T[i];d[i]=(v[i+1]-v[i])/h[i];}
+    for(i=0;i<N;i++){var rd=arm&&(F.rd||[]).some(function(z){return T[i]>z[0]&&T[i]<z[1];});
+      if(!i||i===N-1)m[i]=0;else if(rd||F.flow)m[i]=(d[i-1]*h[i]+d[i]*h[i-1])/(h[i]+h[i-1]);else if(d[i-1]*d[i]>0){var a=2*h[i]+h[i-1],b=h[i]+2*h[i-1];m[i]=(a+b)/(a/d[i-1]+b/d[i]);}else m[i]=0;}
+    return function(t){var i=0;while(i<N-2&&t>T[i+1])i++;var s=(t-T[i])/h[i],q=s*s,c=q*s;return (2*c-3*q+1)*v[i]+(c-2*q+s)*h[i]*m[i]+(3*q-2*c)*v[i+1]+(c-q)*h[i]*m[i+1];};};
+  Object.keys(NB).forEach(function(k){var arm='ufr'.indexOf(k)>=0;tr[k]=Array.isArray(K[0][k])?[0,1,2].map(function(i){return mk(K.map(function(o){return o[k][i];}),arm);}):mk(K.map(function(o){return o[k];}),false);});
+  F.at=function(t){var o={};for(var k in tr)o[k]=Array.isArray(tr[k])?[tr[k][0](t),tr[k][1](t),tr[k][2](t)]:tr[k](t);return o;};
+  F.d=T[N-1];
+  F.path=(F.tr||[]).map(function(z){var a=[];for(var i=0;i<=110;i++){var t=z[0]+(z[1]-z[0])*i/110,q=pose(F,t);a.push([t,q.neck,q.tip]);}return a;});
+  F.fl=(F.sh||[]).map(function(s){var H=pose(F,s.hit).face;return {a:s.a,b:s.b,A:s.from?add(H,s.from):H,B:s.to?add(H,s.to):H,h:s.h||0,held:s.held,B0:s.held?add(pose(F,s.hit).hdL,[3,-6,1]):0,out:!!s.to};});
+  F.hits=(F.sh||[]).filter(function(s){return s.to;}).map(function(s){return {t:s.hit,p:pose(F,s.hit).face};});
+  /* 화면에 꼭 차게 맞출 상자 */
+  var x0=1e9,x1=-1e9,y1=0;for(var t=0;t<=F.d;t+=F.d/90){var q=pose(F,t);[q.head,q.wrR,q.wrL,q.toeR,q.toeL,q.anR,q.anL,q.P].concat(F.rk?[q.tip]:[]).forEach(function(p){var c=cam(p);x0=Math.min(x0,c[0]);x1=Math.max(x1,c[0]);y1=Math.max(y1,c[1]);});}
+  if(F.net){var hx=F.hits[0].p[0]+F.net;F.nx=hx;x1=Math.max(x1,cam([hx,150,0])[0]);y1=Math.max(y1,152);}
+  if(F.x==='wall')x1=Math.max(x1,72);if(F.yt)y1=Math.max(y1,F.yt);if(F.x==='rope')y1=Math.max(y1,192);
+  F.box=[(x0+x1)/2,Math.max(x1-x0+26,90),y1+16];F.ok=1;}
+var fwd=function(y){return [Math.cos(y*D),0,Math.sin(y*D)];},rgt=function(y){return [-Math.sin(y*D),0,Math.cos(y*D)];};
+function knee(h,a,hint){var A=42,B=41,v=sub(a,h),l=Math.min(len(v),A+B-.3),u=nm(v),x=(A*A-B*B+l*l)/(2*l),y=Math.sqrt(Math.max(0,A*A-x*x));return add(add(h,u,x),perp(hint,u),y);}
+function pose(F,t){
+  var o=F.at(t),cl=Math.cos(o.lt*D),up=nm([Math.sin(o.ln*D)*cl,Math.cos(o.ln*D)*cl,Math.sin(o.lt*D)]),hr=rgt(o.hy),sr=perp(rgt(o.sy),up),P=o.p,sc=add(P,up,47),u=nm(o.u),a=nm(o.a),hf=fwd(o.hy);
+  var q={P:P,up:up,sc:sc,sr:sr,hr:hr,hf:hf,sf:nm(cr(up,sr))};
+  q.hipR=add(P,hr,9);q.hipL=add(P,hr,-9);
+  q.shR=add(add(sc,sr,17),up,Math.max(0,dot(u,up))*6);q.shL=add(add(sc,sr,-17),up,Math.max(0,dot(a,up))*6);
+  q.elR=add(q.shR,u,29);q.wrR=add(q.elR,nm(o.f),26);q.r=nm(o.r);q.n=perp(o.n,q.r);q.w=cr(q.r,q.n);
+  q.hdR=add(q.wrR,q.r,F.rk?4:7);q.butt=add(q.wrR,q.r,-3);q.neck=add(q.wrR,q.r,36);q.face=add(q.wrR,q.r,50);q.tip=add(q.wrR,q.r,64);
+  q.elL=add(q.shL,a,28);q.wrL=add(q.elL,nm(o.b),25);q.hdL=add(q.wrL,nm(o.b),6);
+  ['R','L'].forEach(function(s){var k=s==='R'?1:-1,td=nm(add(add(hf,hr,.3*k),o['t'+s]));q['an'+s]=add(o[s],[0,8,0]);q['toe'+s]=add(o[s],td,14);q['he'+s]=add(o[s],td,-4);
+    q['kn'+s]=knee(q['hip'+s],q['an'+s],add(add(hf,hr,.35*k),[0,-.25,0]));});
+  q.hu=nm(add(up,o.hd));q.g=nm(o.g);q.head=add(add(sc,q.hu,23),q.g,2);q.nk=add(sc,q.hu,8);return q;}
+var cy=Math.cos(16*D),sy=Math.sin(16*D),cx=Math.cos(6*D),sx=Math.sin(6*D);
+function cam(p){var x=p[0]*cy-p[2]*sy,z=p[0]*sy+p[2]*cy;return [x,p[1]*cx-z*sx,z*cx+p[1]*sx];}
+var c,M=1,ox=0,oy=0,EDGE='#0c2118';
+function view(p){var q=cam(p);return [ox+q[0]*M,oy-q[1]*M,q[2]];}
+function hull(ps){ps.sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});var x=function(o,a,b){return (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);},h=function(s){var r=[];s.forEach(function(p){while(r.length>1&&x(r[r.length-2],r[r.length-1],p)<=0)r.pop();r.push(p);});r.pop();return r;};var a=h(ps);return a.concat(h(ps.reverse()));}
+function blob(list,col){var ps=[];list.forEach(function(e){var v=view(e[0]);for(var i=0;i<18;i++){var a=i/18*6.2832;ps.push([v[0]+Math.cos(a)*e[1]*M,v[1]+Math.sin(a)*e[1]*M]);}});
+  c.beginPath();hull(ps).forEach(function(p,i){if(i)c.lineTo(p[0],p[1]);else c.moveTo(p[0],p[1]);});c.closePath();c.lineJoin='round';c.strokeStyle=EDGE;c.lineWidth=1.7*M;c.stroke();c.fillStyle=col;c.fill();}
+function line(ps,col,w){c.beginPath();ps.forEach(function(p,i){var v=view(p);if(i)c.lineTo(v[0],v[1]);else c.moveTo(v[0],v[1]);});c.strokeStyle=col;c.lineWidth=w*M;c.lineCap=c.lineJoin='round';c.stroke();}
+function zof(){var s=0;for(var i=0;i<arguments.length;i++)s+=cam(arguments[i])[2];return s/arguments.length;}
+function racket(q){var ring=[],i;for(i=0;i<=30;i++){var a=i/30*6.2832;ring.push(add(add(q.face,q.r,Math.cos(a)*14),q.w,Math.sin(a)*11));}
+  c.beginPath();ring.forEach(function(p,i){var v=view(p);if(i)c.lineTo(v[0],v[1]);else c.moveTo(v[0],v[1]);});c.fillStyle='rgba(255,255,255,.14)';c.fill();
+  for(i=-3;i<=3;i++){var s=i*2.9,k=Math.sqrt(1-Math.pow(s/11,2))*14,e=i*3.7,m=Math.sqrt(1-Math.pow(e/14,2))*11;line([add(add(q.face,q.w,s),q.r,-k),add(add(q.face,q.w,s),q.r,k)],'rgba(255,255,255,.5)',.35);line([add(add(q.face,q.r,e),q.w,-m),add(add(q.face,q.r,e),q.w,m)],'rgba(255,255,255,.5)',.35);}
+  line(ring,EDGE,3);line([q.wrR,q.neck],EDGE,3);line([add(q.wrR,q.r,12),q.neck],'#dfe9ff',1.5);line(ring,'#ff6b57',1.9);line([q.butt,add(q.wrR,q.r,12)],'#fff',3);}
+function head(q){var v=view(q.head),r=11.2*M,gz=q.g,side=nm(cr(gz,q.hu)),up=nm(cr(side,gz)),ax=nm(add(up,gz,-.95)),e2=cr(ax,side),lim=77*D;
+  c.save();c.beginPath();c.arc(v[0],v[1],r,0,7);c.strokeStyle=EDGE;c.lineWidth=1.7*M;c.stroke();c.fillStyle='#f1c39b';c.fill();c.clip();
+  var sp=function(th,ph){return cam(add(add(mul(ax,Math.cos(th)),side,Math.sin(th)*Math.cos(ph)),e2,Math.sin(th)*Math.sin(ph)));};
+  c.fillStyle=c.strokeStyle='#2c2019';c.lineWidth=1;
+  for(var i=0;i<7;i++)for(var j=0;j<20;j++){var a=i/7*lim,b=(i+1)/7*lim,g=j/20*6.2832,h=(j+1)/20*6.2832,pt=[sp(a,g),sp(b,g),sp(b,h),sp(a,h)];if(pt[0][2]+pt[1][2]+pt[2][2]+pt[3][2]<-.1)continue;
+    c.beginPath();pt.forEach(function(p,k){var X=v[0]+p[0]*r*1.06,Y=v[1]-p[1]*r*1.06;if(k)c.lineTo(X,Y);else c.moveTo(X,Y);});c.closePath();c.fill();c.stroke();}
+  var pt2=function(d){var p=cam(nm(d));return [v[0]+p[0]*r*.94,v[1]-p[1]*r*.96,p[2]];},dotOn=function(d,R,col){var p=pt2(d);if(p[2]<.12)return;c.beginPath();c.arc(p[0],p[1],R*M,0,7);c.fillStyle=col;c.fill();};
+  [-1,1].forEach(function(s){dotOn(add(add(gz,side,s*.38),up,.02),1.25,'#22180f');dotOn(add(add(mul(side,s),up,.05),gz,-.12),2.2,'#dca67c');});
+  var m=[-1,0,1].map(function(s){return pt2(add(add(gz,side,s*.24),up,-.5-(s?0:.07)));});if(m[1][2]>.25){c.beginPath();c.moveTo(m[0][0],m[0][1]);c.lineTo(m[1][0],m[1][1]);c.lineTo(m[2][0],m[2][1]);c.strokeStyle='#8a4a32';c.lineWidth=.9*M;c.lineCap='round';c.stroke();}
+  c.restore();var np=cam(nm(add(gz,up,-.15)));if(np[2]<.75&&np[2]>-.3){c.beginPath();c.arc(v[0]+np[0]*r,v[1]-np[1]*r,1.7*M,0,7);c.fillStyle='#f1c39b';c.fill();}}
+var SK=['#f1c39b','#cf9f79'],SH=['#ffd23f','#d9ab22'],PT=['#2b5282','#1f3d62'],SO=['#ffffff','#c9d6cf'];
+function person(q,F){var J=[],put=function(z,f){J.push([z,f]);};
+  ['R','L'].forEach(function(s){var h=q['hip'+s],k=q['kn'+s],a=q['an'+s],to=q['toe'+s],he=q['he'+s],far=zof(k)<zof(q['kn'+(s==='R'?'L':'R')])-3&&cam(q.hf)[2]<.9?1:0;
+    put(zof(k,a),function(){blob([[k,5.2],[mix(k,a,.35),5.4],[a,3.3]],SK[far]);blob([[mix(k,a,.68),4.1],[a,3.6]],SO[far]);});
+    put(zof(a,to)+1,function(){blob([[add(he,[0,3,0]),3],[add(to,[0,2.4,0]),2.4],[add(a,[0,-2,0]),3.4]],far?'#c44a3c':'#ff6b57');});
+    put(zof(h,k)-8,function(){blob([[h,8],[k,5.4]],SK[far]);blob([[h,9.2],[mix(h,k,.62),7.8]],PT[far]);});});
+  var tz=zof(q.P,q.sc),U=q.up;
+  put(tz+.6,function(){blob([[add(q.hipR,U,3),8.6],[add(q.hipL,U,3),8.6]],PT[0]);});
+  put(tz+1,function(){var w=add(q.P,U,14);blob([[add(q.sc,q.sr,14),6],[add(q.sc,q.sr,-14),6],[add(w,q.hr,7),7],[add(w,q.hr,-7),7],[add(q.hipR,U,5),7.6],[add(q.hipL,U,5),7.6],[add(q.sc,U,1),6.5]],SH[0]);
+    var f=q.sf,fz=cam(f)[2];if(fz>.1){c.globalAlpha=.25+.75*Math.min(1,fz*1.4);[13,17].forEach(function(s){line([add(add(add(q.sc,q.sr,-15.5),U,-s),f,6),add(add(q.sc,U,-s),f,9),add(add(add(q.sc,q.sr,15.5),U,-s),f,6)],'#fff',1.5);});c.globalAlpha=1;}});
+  put(zof(q.nk)+.5,function(){blob([[q.nk,4.6],[add(q.head,q.hu,-6),4.6]],SK[0]);});
+  put(zof(q.head)+3,function(){head(q);});
+  var arm=function(sh,el,wr,hd,rk){var far=zof(el)<tz-4?1:0;
+    put(zof(sh,el)+(far?-2:2),function(){blob([[sh,5.6],[el,4.3]],SK[far]);blob([[sh,6.6],[mix(sh,el,.5),6]],SH[far]);});
+    put(zof(el,wr)+(far?-1:3),function(){blob([[el,4.3],[mix(el,wr,.3),4.5],[wr,2.9]],SK[far]);if(!rk)blob([[wr,2.8],[hd,3.4]],SK[far]);});
+    if(rk)put(zof(wr,q.face)+(far?-.5:3.5),function(){racket(q);blob([[wr,3.1],[hd,3.9]],SK[far]);});};
+  arm(q.shR,q.elR,q.wrR,q.hdR,F.rk);arm(q.shL,q.elL,q.wrL,q.hdL,0);
+  J.sort(function(a,b){return a[0]-b[0];}).forEach(function(j){j[1]();});}
+function joint(p,on,col){var v=view(p);if(on){c.beginPath();c.arc(v[0],v[1],9*M,0,7);c.fillStyle=col+'55';c.fill();c.lineWidth=1.2*M;c.strokeStyle=col;c.stroke();}c.beginPath();c.arc(v[0],v[1],(on?3.4:2.5)*M,0,7);c.fillStyle=col;c.fill();c.lineWidth=M;c.strokeStyle='#fff';c.stroke();}
+function bird(p,d){var v=view(p),w=view(add(p,d)),a=Math.atan2(w[1]-v[1],w[0]-v[0]),m=M*1.25;c.save();c.translate(v[0],v[1]);c.rotate(a);c.fillStyle='#fff';c.strokeStyle='#9cc4ad';c.lineWidth=.5*m;
+  c.beginPath();c.moveTo(m,-2*m);c.lineTo(-8*m,-4.6*m);c.lineTo(-8*m,4.6*m);c.lineTo(m,2*m);c.closePath();c.fill();c.stroke();[-1.6,0,1.6].forEach(function(y){c.beginPath();c.moveTo(m,y*.6*m);c.lineTo(-8*m,y*1.5*m);c.stroke();});
+  c.fillStyle='#ff6b57';c.fillRect(0,-2.1*m,1.4*m,4.2*m);c.fillStyle='#fff';c.beginPath();c.arc(2*m,0,2.2*m,-1.57,1.57);c.fill();c.restore();}
+function fpos(s,t){var k=Math.max(0,Math.min(1,(t-s.a)/(s.b-s.a)));return add(mix(s.A,s.B,k),[0,4*s.h*k*(1-k),0]);}
+function stepAt(F,t){var i=0;(F.S||[]).forEach(function(s,k){if(t>=s[2]-.03)i=k;});return F.S&&t>F.d-.45?0:i;}
+function draw(cv,F,t,W,H,lefty,o){o=o||{};if(!F.ok)compile(F);c=cv.getContext('2d');var k=cv.width/W;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(lefty?-k:k,0,0,k,lefty?cv.width:0,0);
+  M=Math.min(H/(F.box[2]+13),W/F.box[1]);ox=W/2-F.box[0]*M;oy=(H+(F.box[2]-13)*M)/2-1*M;oy=Math.min(oy,H-12*M);
+  var q=pose(F,t),g=view([0,0,0]),pv=view([q.P[0],0,q.P[2]]),i;
+  c.fillStyle='#1d4733';c.beginPath();c.ellipse(W/2,g[1]+M,Math.min(W/2-3,F.box[1]/2*M),11*M,0,0,7);c.fill();c.fillStyle='rgba(12,33,24,.4)';c.beginPath();c.ellipse(pv[0],pv[1]+M,38*M,6*M,0,0,7);c.fill();
+  if(F.x==='wall'){line([[70,0,0],[70,165,0]],'#9cc4ad',3);}
+  if(F.x==='line')line([[0,0,-24],[0,0,24]],'#7ab8ff',2.4);
+  if(F.net){line([[F.nx,0,0],[F.nx,150,0]],'#7f9b8c',1.6);line([[F.nx,78,0],[F.nx,150,0]],'#cfe0d6',2.4);line([[F.nx,146,0],[F.nx,150,0]],'#fff',4);}
+  F.path.forEach(function(P){var T1=P[P.length-1][0];if(t<=P[0][0]||t>T1+.75)return;var fd=t<=T1+.4?1:Math.max(0,1-(t-T1-.4)/.35),n=P.filter(function(p){return p[0]<=t;});
+    for(i=1;i<n.length;i++){var a=view(n[i-1][1]),b=view(n[i-1][2]),d=view(n[i][2]),e=view(n[i][1]),nr=Math.max(0,1-(t-n[i][0])/.16);c.fillStyle='rgba(255,210,63,'+fd*(.07+.33*nr)+')';c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(d[0],d[1]);c.lineTo(e[0],e[1]);c.fill();}
+    if(n.length>1){c.globalAlpha=.85*fd;line(n.map(function(p){return p[2];}),'#ffd23f',1.1);c.globalAlpha=1;}});
+  var rope=function(front){var ph=t/F.d*6.2832,z=Math.sin(ph);if((z>0)!==front)return;var a=view(q.hdR),b=view(q.hdL),m=view(add(q.P,[0,8-Math.cos(ph)*205,z*120]));c.beginPath();c.moveTo(a[0],a[1]);c.quadraticCurveTo(m[0],m[1],b[0],b[1]);c.strokeStyle='#7ab8ff';c.lineWidth=1.8*M;c.stroke();};
+  if(F.x==='rope')rope(false);
+  person(q,F);
+  if(F.x==='rope')rope(true);
+  var st=stepAt(F,t),hi=F.S&&F.S[st]?F.S[st][4]:0;if(F.rk&&F.S){joint(q.elR,hi===1,'#ff8a3d');joint(q.wrR,hi===2,'#39b6ff');}
+  F.fl.forEach(function(s){if(t<s.a||t>=s.b&&!(s.b===F.d))return;if(s.held){bird(s.B0||s.B,[-.75,-.6,0]);return;}
+    var p=fpos(s,t),d=sub(fpos(s,Math.min(s.b,t+.01)),fpos(s,Math.min(s.b,t+.01)-.01));if(s.out)for(var j=8;j>0;j--){var e=t-j*.018;if(e<s.a)continue;var w=view(fpos(s,e));c.beginPath();c.arc(w[0],w[1],(2.2-j*.2)*M,0,7);c.fillStyle='rgba(255,255,255,'+(.4-j*.04)+')';c.fill();}
+    bird(p,len(d)?nm(d):[1,0,0]);});
+  F.hits.forEach(function(h){var d=t-h.t;if(d<-1e-6||d>.22)return;var s=o.still&&d<1e-6?.3:d/.22,v=view(h.p);c.globalAlpha=1-s*.95;c.strokeStyle='#fff';c.lineWidth=2*M;c.lineCap='round';for(i=0;i<10;i++){var a=i/10*6.2832+.3,r1=(15+s*9)*M,r2=(21+s*15)*M;c.beginPath();c.moveTo(v[0]+Math.cos(a)*r1,v[1]+Math.sin(a)*r1);c.lineTo(v[0]+Math.cos(a)*r2,v[1]+Math.sin(a)*r2);c.stroke();}c.globalAlpha=1;});
+}
+/* 한 번 그릴 때마다 시간을 앞으로. 천천히에서는 중요한 순간에 멈춘다 */
+function tick(F,s,dt,slow){if(!F.ok)compile(F);if(s.hold>0){s.hold-=dt;return;}var fz=(F.sh||[]).some(function(x){return x.to&&s.t>x.hit-.6&&s.t<x.hit+.22;}),v=slow?(fz?.13:.45):F.rk&&F.S?.85:1;
+  var ks=(F.S||[]).filter(function(x){return x[3];});s.t+=dt*v;if(slow&&s.nx<ks.length&&s.t>=ks[s.nx][2]){s.t=ks[s.nx][2];s.nx++;s.hold=1.5;}if(s.t>=F.d){s.t=F.S?0:s.t%F.d;s.nx=0;s.hold=F.S?.35:0;}}
+return {draw:draw,tick:tick,stepAt:stepAt,compile:compile,pose:pose};})();
 
-/* ---------- 오늘의 훈련 그림: 라켓 동작 + 코트 위치 ---------- */
-function RP(o,b){var r=FP(o,b);r.r=(o&&o.r)||(b&&b.r)||[r.rh[0],r.rh[1]-14];return r;}
-var cP1=RP({h:[56,22],n:[56,34],p:[56,64],le:[66,26],lh:[75,16],re:[46,30],rh:[45,18],r:[34,30],lk:[50,86],lf:[45,108],rk:[63,86],rf:[68,108]});
-var cP2=RP({h:[60,20],n:[60,32],p:[58,64],le:[55,44],lh:[52,56],re:[64,17],rh:[68,5],r:[74,-9],lk:[52,86],lf:[47,108],rk:[64,86],rf:[68,108]});
-var cP3=RP({h:[63,22],n:[63,34],p:[60,64],le:[55,46],lh:[50,58],re:[68,46],rh:[60,60],r:[48,70],lk:[62,86],lf:[68,108],rk:[52,88],rf:[46,106]});
-var sP2=RP({re:[67,17],rh:[73,6],r:[84,-4]},cP2),sP3=RP({re:[68,46],rh:[64,62],r:[58,78]},cP3),dP3=RP({re:[68,28],rh:[78,26],r:[92,24]},FP({h:[61,22],n:[61,34]},cP2));
-var stR=RP({le:[52,48],lh:[50,60],re:[64,44],rh:[72,36],r:[74,22]},FSd);
-var lowR=RP({h:[60,32],n:[59,44],p:[54,72],le:[54,56],lh:[52,68],re:[66,52],rh:[74,56],r:[88,56],lk:[66,88],lf:[67,108],rk:[44,90],rf:[40,108]});
-var fHop=FP({h:[60,14],n:[60,26],p:[60,58],le:[51,42],lh:[48,54],re:[69,42],rh:[72,54],lk:[57,78],lf:[57,100],rk:[63,78],rf:[63,100]});
-var nL=FIG.lunge.f[1];
-var XF={
- clearsw:{f:[cP1,cP2,cP3],d:2.4,lin:1,rk:1},
- smashsw:{f:[cP1,sP2,sP3],d:2,lin:1,rk:1},
- cdsw:{f:[cP1,cP2,cP3,cP1,cP2,dP3],d:4.4,lin:1,rk:1},
- drivesw:{f:[RP({re:[64,42],rh:[70,34],r:[70,20]},stR),RP({re:[70,40],rh:[82,36],r:[94,30]},stR)],d:.8,rk:1},
- pushsw:{f:[RP({re:[66,36],rh:[72,26],r:[74,12]},stR),RP({re:[72,34],rh:[82,27],r:[93,20]},stR)],d:1,rk:1},
- ssv:{f:[RP({re:[66,44],rh:[70,54],r:[70,68]},stR),RP({re:[68,44],rh:[77,52],r:[86,46]},stR)],d:1.5,rk:1},
- blocksw:{f:[lowR,RP({r:[90,50]},lowR)],d:1,rk:1},
- netlunge:{f:[stR,RP({le:[50,58],lh:[44,68],re:[66,52],rh:[80,54],r:[94,50]},nL)],d:2,rk:1},
- bounce:{f:[RP({re:[64,46],rh:[76,48],r:[89,48]},stR)],d:1,rk:1,ex:'<circle r="3" cx="89" fill="#fff"><animate attributeName="cy" values="42;16;42" dur=".9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".2 .6 .4 1;.6 0 .8 .4"/></circle>'},
- backstep:{f:[RP({},FS(stR,12,0)),RP({lk:[66,86],lf:[72,108],rk:[52,86],rf:[44,108]},FS(stR,0,0)),RP({},FS(cP1,-14,0)),RP({lk:[66,86],lf:[72,108],rk:[52,86],rf:[44,108]},FS(stR,0,0))],d:2.4,lin:1,rk:1},
- split:{f:[FF,fHop,fLow],d:1.5,lin:1},
- splitr:{f:[FF,fHop,fLow,FIG.hip.f[1],fLow],d:2.4,lin:1},
- grip:{custom:1}
+/* ---------- 자세 표 ---------- */
+var FIG=(function(){
+function A(){return Object.assign.apply(null,[{}].concat([].slice.call(arguments)));}
+/* 라켓 자세 */
+var RDY={p:[0,83,0],hy:25,sy:28,ln:10,u:[.35,-.9,.3],f:[.85,.45,-.1],r:[.55,.83,-.1],n:[.3,-.1,-.95],a:[.4,-.88,-.25],b:[.9,.4,.1],L:[17,0,-15],R:[-15,0,15],g:[1,.12,.1]};
+var SIDE={p:[-5,82,0],hy:78,sy:84,ln:-2,u:[-.88,-.42,.2],f:[.05,.97,.25],r:[.4,.9,.1],n:[.2,-.1,-.97],a:[.88,-.1,.4],b:[.55,.8,.2],L:[21,0,-4],R:[-27,0,5],g:[.8,.5,.3]};
+var AIM={p:[-10,81,0],hy:80,sy:88,ln:-9,u:[-.97,.12,.2],f:[.12,.97,.2],r:[.42,.9,-.1],n:[.2,-.2,-.96],a:[.72,.68,.12],b:[.5,.86,0],L:[21,0,-4],R:[-27,0,5],g:[.6,.75,.25]};
+var DROPB={p:[-6,82,0],hy:58,sy:68,ln:-8,lt:-4,u:[-.5,.66,.5],f:[-.28,.9,.25],r:[-.5,.42,.7],n:[-.1,.2,-.95],a:[.8,.35,-.15],b:[.45,.85,.15],L:[21,0,-5],R:[-26,1,6],g:[.58,.78,.18]};
+var ELB={p:[-1,84,0],hy:32,sy:42,ln:-5,lt:-8,u:[.34,.82,.42],f:[-.93,.24,-.28],r:[-.3,-.95,.05],n:[-.3,.1,-.95],a:[.75,-.1,-.5],b:[.35,.75,.3],L:[21,0,-6],R:[-24,3,7],g:[.55,.8,.1]};
+var EXT={p:[2,86,0],hy:14,sy:18,lt:-10,u:[.3,.92,.26],f:[-.42,.9,-.02],r:[-.92,.38,.02],n:[.1,.1,-.98],a:[.45,-.65,-.4],b:[.6,.35,.5],L:[21,0,-7],R:[-22,4,8],g:[.5,.85,.05]};
+var HIT={p:[4,87,0],hy:4,sy:4,ln:3,lt:-11,u:[.3,.94,.14],f:[.2,.98,.02],r:[-.08,.99,-.05],n:[.98,.1,-.1],a:[.25,-.85,-.2],b:[.7,-.1,.65],L:[21,0,-8],R:[-20,5,9],g:[.5,.85,.05]};
+var PRO={p:[7,86,0],hy:-6,sy:-14,ln:12,lt:-5,u:[.74,.66,.05],f:[.86,.45,-.2],r:[.93,-.15,-.3],n:[.1,.75,-.65],a:[-.1,-.95,-.2],b:[.6,-.2,.7],L:[20,0,-9],R:[-12,6,10],g:[.9,.45,0]};
+var FIN={p:[13,82,0],hy:-18,sy:-34,ln:16,u:[.55,-.58,-.6],f:[.3,-.6,-.74],r:[.12,-.82,-.56],n:[.75,-.1,-.65],a:[-.4,-.88,-.1],b:[.45,-.2,.7],L:[-10,0,-11],R:[34,0,11],g:[1,.2,0]};
+/* 스매시: 더 앞에서, 드롭: 같은 자세에서 짧게 */
+var sHIT=A(HIT,{p:[7,85,0],ln:12,u:[.52,.84,.14],f:[.5,.86,.02],r:[.32,.94,-.05],n:[.93,-.33,-.1],g:[.75,.65,0]}),sPRO=A(PRO,{p:[10,83,0],ln:22,u:[.86,.32,0],f:[.8,-.25,-.25],r:[.4,-.86,-.3],g:[1,.05,0]});
+var dHIT=A(HIT,{p:[5,86,0],ln:6,u:[.42,.89,.14],f:[.32,.94,.02],r:[.14,.98,-.05],n:[.97,-.15,-.1],g:[.65,.75,0]}),dPRO=A(PRO,{p:[8,85,0],ln:9,u:[.68,.7,.05],f:[.78,.6,-.08],r:[.86,.45,-.12],n:[.4,-.88,-.1],g:[1,.25,0]}),dFIN=A(FIN,{hy:-6,sy:-12,ln:10,u:[.75,-.05,.05],f:[.93,.2,-.15],r:[.93,-.25,-.15],n:[.25,.9,-.2],g:[1,.15,0]});
+function over(h,p,f,q){q=q||0;var pt=h===dHIT?.24:.12,ft=h===dHIT?.58:.46;return [[q,RDY],[q+.5,SIDE],[q+.95,AIM],[q+1.13,DROPB],[q+1.3,ELB],[q+1.44,EXT],[q+1.54,h],[q+1.54+pt,p],[q+1.54+ft,f],[q+2.5,f],[q+3.3,RDY]];}
+function names(hit,fin){return [['준비','라켓은 가슴 앞',0],['옆으로 서기','뒷발에 체중',.5],['콕 가리키기','반대 손은 위로, 팔꿈치는 어깨 높이',.95,1,1],['팔꿈치 먼저','라켓은 등 뒤로',1.3,1,1],['팔 뻗기','라켓이 뒤따라와요',1.44],['맞는 순간',hit,1.54,1,2],['손목은 자연스럽게','아래팔이 안으로 돌아요',1.66,0,2],['마무리',fin,2.0,1]];}
+function fly(hit,to,b,h){return [{hit:hit,a:hit-1.5,b:hit,from:[63,180,0]},{hit:hit,a:hit,b:hit+b,to:to,h:h||0}];}
+function jump(K,h){return K.map(function(k,i){var o=A(k[1]),y=[0,-6,-8,2,h*.8,h,h,h*.5,-4,-2,0][i];o.p=[o.p[0],o.p[1]+y,o.p[2]];var f=Math.max(0,i>=3&&i<=7?y:0);o.L=[o.L[0],o.L[1]+f,o.L[2]];o.R=[o.R[0],o.R[1]+f,o.R[2]];if(f>4){o.tR=[0,-.9,0];o.tL=[0,-.9,0];}return [k[0],o];});}
+var OV={rk:1,rd:[[.95,2.0]],tr:[[.95,2.0]]};
+/* 드라이브·네트 등 짧은 동작 */
+var LOW=A(RDY,{p:[0,77,0],ln:15,L:[14,0,-20],R:[-8,0,20],hy:14,sy:14,u:[.5,-.75,.35],f:[.95,.2,-.15],r:[.72,.6,-.2]});
+var LUN={p:[20,60,0],hy:28,sy:26,ln:13,L:[-30,2,-8],R:[60,0,8],tL:[0,-.8,0],a:[-.7,-.3,-.6],b:[-.8,.1,-.5]};
+var BSV={p:[4,86,0],hy:12,sy:4,ln:7,L:[-16,1,-8],R:[18,0,8],tL:[0,-.5,0],u:[.4,-.22,.86],f:[.62,-.12,-.76],r:[.16,-.62,-.72],n:[.95,.2,.1],a:[.48,-.82,.15],b:[.68,-.6,.3],g:[1,-.25,0]};
+/* 앞을 보고 서기(운동·스트레칭) */
+var FR={hy:74,sy:74,g:[.28,0,.96],L:[10,0,-3],R:[-10,0,3],u:[-.14,-1,.05],f:[-.04,-1,.22],a:[.14,-1,.05],b:[.04,-1,.22]};
+var ARM={u:[-.4,-.75,.1],f:[-.45,.1,.85],a:[.4,-.75,.1],b:[.45,.1,.85]};
+var RF={u:[-.35,-.8,.4],f:[.15,.35,.9],r:[.12,.85,.5],n:[0,-.5,.85],a:[.4,-.8,.35],b:[.1,.3,.9]};
+var FL=A(FR,RF,{p:[0,74,0],ln:0,lt:12,L:[24,0,0],R:[-24,0,0]}),FU=A(FR,RF,{p:[0,84,0],lt:4,L:[13,0,0],R:[-13,0,0]});
+var HOP=A(FU,{p:[0,96,0],L:[15,9,0],R:[-15,9,0],tR:[0,-1,0],tL:[0,-1,0]});
+function mv(o,x,e){return A(o,{p:[o.p[0]+x,o.p[1],o.p[2]],L:[o.L[0]+x,o.L[1],o.L[2]],R:[o.R[0]+x,o.R[1],o.R[2]]},e||{});}
+var RL=A(FL,{p:[-22,62,0],L:[26,0,0],R:[-42,0,2],lt:14,u:[-.85,-.35,.35],f:[-.8,.1,.6],r:[-.75,.55,.35]}),LL=A(FL,{p:[22,62,0],L:[42,0,2],R:[-26,0,0],lt:14,u:[.1,-.6,.8],f:[.85,.1,.5],r:[.8,.5,.3]});
+var SQ={p:[-15,54,0],hy:24,sy:24,ln:30,u:[.95,.02,.1],f:[1,.12,-.1],a:[.95,.02,-.05],b:[1,.12,.05],L:[4,0,-12],R:[0,0,13],g:[1,.05,.1]},ST=A(SQ,{p:[0,87,0],ln:2,u:[.75,-.65,.1],f:[1,-.1,0],a:[.75,-.65,-.1],b:[1,-.1,0]});
+var STD={hy:22,sy:22,L:[2,0,-10],R:[-2,0,10],g:[1,0,.2]};
+var J0=A(FR,{u:[-.45,-.85,.1],f:[-.75,-.2,.55],a:[.45,-.85,.1],b:[.75,-.2,.55],p:[0,85,0],L:[6,0,0],R:[-6,0,0]}),J1=A(J0,{p:[0,99,0],L:[6,13,0],R:[-6,13,0],tR:[0,-1.2,0],tL:[0,-1.2,0]});
+var PL={p:[-8,24,0],hy:0,sy:0,ln:84,u:[.02,-1,.05],f:[1,-.02,-.25],a:[.02,-1,-.05],b:[1,-.02,.25],L:[-86,2,-8],R:[-86,2,8],tR:[-.8,-1.6,0],tL:[-.8,-1.6,0],g:[.8,-.6,0]};
+var F={
+ clearsw:A(OV,{n:'클리어 스윙',K:over(HIT,PRO,FIN),sh:fly(1.54,[320,195,-15],.75,14),S:names('몸 조금 앞, 가장 높은 곳','라켓은 반대쪽 아래, 뒷발이 앞으로')}),
+ smashsw:A(OV,{n:'스매시 스윙',K:over(sHIT,sPRO,FIN),sh:fly(1.54,[330,-130,-10],.42),S:names('클리어보다 더 앞, 아래로','치고 나서 바로 앞으로')}),
+ dropsw:A(OV,{n:'드롭 스윙',K:over(dHIT,dPRO,dFIN),sh:fly(1.54,[250,-90,-10],.95,42),S:names('힘을 빼고 면으로 밀기','라켓은 앞에서 짧게 멈춰요')}),
+ jumpsm:A(OV,{n:'점프 스매시',K:jump(over(sHIT,sPRO,FIN),24),sh:fly(1.54,[330,-150,-10],.42),S:names('가장 높이 떴을 때','부드럽게 착지하고 앞으로')}),
+ scissor:A(OV,{n:'시저스 점프',K:jump(over(HIT,PRO,FIN),11),sh:fly(1.54,[320,195,-15],.75,14),S:names('뛰어오르며 치기','공중에서 다리를 바꿔 뒷발이 앞으로')}),
+ rth:A(OV,{n:'라운드 더 헤드',K:over(A(HIT,{lt:-24,ln:-2,u:[.05,.97,-.12],f:[.02,.96,-.28],r:[-.02,.95,-.3],n:[.98,.02,-.1]}),A(PRO,{lt:-14}),FIN),sh:fly(1.54,[320,195,20],.75,14),S:names('머리 위에서 포핸드로','치고 바로 가운데로')}),
+ cdsw:{n:'클리어 → 드롭',rk:1,rd:[[.95,2],[4.25,5.3]],tr:[[.95,2],[4.25,5.42]],K:over(HIT,PRO,FIN).concat(over(dHIT,dPRO,dFIN,3.3).slice(1)),sh:fly(1.54,[320,195,-15],.75,14).concat(fly(4.84,[250,-90,-10],.95,42)),
+  S:[['준비','라켓은 가슴 앞',0],['콕 가리키기','여기까지는 똑같아요',.95,0,1],['팔꿈치 먼저','라켓은 등 뒤로',1.3,1,1],['클리어','끝까지 휘둘러 높고 멀리',1.54,1,2],['다시 같은 자세','상대가 알아채지 못하게',4.25,0,1],['팔꿈치 먼저','클리어와 똑같이',4.6,1,1],['드롭','힘을 빼고 면으로 밀기',4.84,1,2],['마무리','라켓은 앞에서 짧게 멈춰요',5.42]]},
+ drivesw:{n:'드라이브',rk:1,rd:[[.3,.8]],tr:[[.42,.8]],K:[[0,LOW],[.42,A(LOW,{sy:40,hy:22,u:[.25,-.5,.82],f:[.35,.6,.6],r:[-.5,.8,.25],n:[.4,.1,-.9]})],[.56,A(LOW,{sy:16,u:[.72,-.18,.6],f:[.93,.25,.2],r:[.32,.5,.8],n:[.92,-.05,-.35]})],[.66,A(LOW,{sy:4,u:[.82,-.12,.35],f:[.96,.12,-.2],r:[.88,.3,-.35],n:[.35,-.1,-.93]})],[.8,A(LOW,{sy:4,u:[.76,-.3,.3],f:[.96,.1,-.25],r:[.8,.4,-.45],n:[.4,-.1,-.9]})],[1.5,LOW]],
+  sh:[{hit:.56,a:.1,b:.56,from:[260,8,0]},{hit:.56,a:.56,b:.95,to:[300,8,-20],h:3}],S:[['준비','라켓은 몸 앞',0],['짧게 뒤로','팔꿈치는 몸 가까이',.42,1,1],['맞는 순간','몸 앞에서 네트 높이로',.56,1,2],['바로 멈추기','짧게 끊고 다시 준비',.8,1]]},
+ bhdrive:{n:'백핸드 드라이브',rk:1,rd:[[.3,.8]],tr:[[.42,.8]],K:[[0,LOW],[.42,A(LOW,{sy:-28,hy:0,u:[.75,-.3,-.3],f:[-.1,.35,-.95],r:[-.55,.75,-.3],n:[.4,.1,.9]})],[.56,A(LOW,{sy:-8,hy:4,u:[.85,-.15,.1],f:[.8,.15,-.5],r:[.38,.5,-.78],n:[.92,-.05,.4]})],[.66,A(LOW,{sy:4,u:[.85,-.12,.25],f:[.95,.15,-.05],r:[.9,.35,.15],n:[.2,-.1,.97]})],[.8,A(LOW,{sy:6,u:[.8,-.25,.3],f:[.95,.12,0],r:[.85,.45,.2],n:[.25,-.1,.95]})],[1.5,LOW]],
+  sh:[{hit:.56,a:.1,b:.56,from:[260,8,0]},{hit:.56,a:.56,b:.95,to:[300,8,10],h:3}],S:[['준비','라켓은 몸 앞',0],['팔꿈치 앞으로','엄지를 넓은 면에',.42,1,1],['맞는 순간','엄지로 밀어 짧게',.56,1,2],['바로 멈추기','짧게 끊고 다시 준비',.8,1]]},
+ pushsw:{n:'푸시',rk:1,net:26,rd:[[.3,.8]],tr:[[.4,.72]],K:[[0,A(RDY,{u:[.5,-.5,.35],f:[.6,.8,-.05],r:[.35,.93,0]})],[.4,A(RDY,{p:[6,83,0],u:[.6,.05,.4],f:[.3,.95,0],r:[-.15,.98,0],n:[.95,.1,-.2],R:[4,2,14]})],[.54,A(RDY,{p:[13,82,0],u:[.76,.16,.3],f:[.68,.72,0],r:[.42,.9,0],n:[.88,-.42,-.1],R:[30,0,12]})],[.66,A(RDY,{p:[14,82,0],u:[.8,.1,.28],f:[.86,.48,0],r:[.93,.3,-.05],n:[.3,-.94,-.05],R:[30,0,12]})],[.95,A(RDY,{p:[13,82,0],u:[.75,-.05,.3],f:[.8,.6,0],r:[.7,.7,0],n:[.6,-.7,-.05],R:[28,0,12]})],[1.7,A(RDY,{u:[.5,-.5,.35],f:[.6,.8,-.05],r:[.35,.93,0]})]],
+  sh:[{hit:.54,a:0,b:.54,from:[90,-12,0],h:22},{hit:.54,a:.54,b:.85,to:[230,-115,0]}],S:[['준비','라켓을 높이',0],['짧게 뒤로','손목만 살짝',.4,0,2],['맞는 순간','앞에서 짧게, 아래로',.54,1,2],['바로 멈추기','크게 휘두르지 않아요',.66,1]]},
+ ssv:{n:'숏서브',rk:1,rd:[[.6,1.2]],tr:[[.7,1.05]],K:[[0,BSV],[.7,A(BSV,{f:[.5,-.14,-.82],r:[-.1,-.66,-.72],n:[.98,.05,-.1]})],[.9,BSV],[1.05,A(BSV,{u:[.52,-.16,.8],f:[.8,.02,-.6],r:[.5,-.5,-.66],n:[.8,.6,.1]})],[1.6,A(BSV,{u:[.52,-.16,.8],f:[.8,.02,-.6],r:[.5,-.5,-.66],n:[.8,.6,.1]})],[2.4,BSV]],
+  sh:[{hit:.9,a:0,b:.9,held:1},{hit:.9,a:.9,b:1.7,to:[230,28,0],h:22}],S:[['준비','라켓은 짧게, 콕은 면 앞에',0,1],['살짝 뒤로','손목은 그대로',.7,0,2],['맞는 순간','밀듯이 부드럽게',.9,1,2],['마무리','라켓도 짧게 멈춰요',1.05,1]]},
+ lserve:{n:'롱서브',rk:1,rd:[[.6,1.3]],tr:[[.7,1.18]],K:[[0,BSV],[.7,A(BSV,{f:[.46,-.16,-.84],r:[-.16,-.68,-.7],n:[.98,.05,-.15]})],[.9,BSV],[1.02,A(BSV,{u:[.66,-.2,.6],f:[.86,.3,-.35],r:[.85,.4,-.1],n:[-.4,.9,.05]})],[1.18,A(BSV,{u:[.68,0,.6],f:[.72,.66,-.2],r:[.45,.88,.05],n:[-.85,.45,.1],g:[1,.35,0]})],[1.7,A(BSV,{u:[.68,0,.6],f:[.72,.66,-.2],r:[.45,.88,.05],n:[-.85,.45,.1],g:[1,.35,0]})],[2.5,BSV]],
+  sh:[{hit:.9,a:0,b:.9,held:1},{hit:.9,a:.9,b:1.6,to:[250,200,0],h:14}],S:[['준비','숏서브와 똑같이',0,1],['살짝 뒤로','여기까지 같은 동작',.7,0,2],['맞는 순간','마지막에 빠르게',.9,1,2],['마무리','라켓이 위로 올라가요',1.18,1]]},
+ blocksw:{n:'수비 블록',rk:1,rd:[],K:[[0,LOW],[.35,A(LOW,{p:[0,73,0],u:[.6,-.6,.5],f:[.95,-.05,.25],r:[.45,.05,.9],n:[.93,.2,-.35]})],[.5,A(LOW,{p:[0,73,0],u:[.66,-.54,.48],f:[.97,-.03,.2],r:[.42,.02,.9],n:[.9,.35,-.35]})],[.85,A(LOW,{p:[0,73,0],u:[.7,-.5,.46],f:[.97,0,.2],r:[.44,.05,.9],n:[.88,.4,-.35]})],[1.7,LOW]],
+  sh:[{hit:.5,a:.2,b:.5,from:[230,95,0]},{hit:.5,a:.5,b:1.45,to:[190,-10,0],h:52}],S:[['준비','무릎 낮게, 라켓 앞',0,1],['면 대기','휘두르지 않아요',.35,1,1],['맞는 순간','몸 앞에서 면만',.5,1,2],['바로 준비','다음 공 보기',.85]]},
+ netlunge:{n:'헤어핀',rk:1,net:16,rd:[],K:[[0,mv(RDY,-28)],[.35,A(RDY,{p:[-14,80,0],L:[14,3,-10],R:[-38,2,12],u:[.55,-.5,.3],f:[.9,.4,-.05],r:[.75,.65,0]})],[.8,A(RDY,LUN,{u:[.8,.22,.2],f:[.93,.36,-.05],r:[.93,.36,-.1],n:[-.32,.93,.1],g:[1,.2,0]})],[1.0,A(RDY,LUN,{u:[.82,.28,.2],f:[.93,.36,-.05],r:[.93,.36,-.1],n:[-.25,.95,.1],g:[1,.2,0]})],[1.35,A(RDY,LUN,{u:[.82,.28,.2],f:[.93,.4,-.05],r:[.9,.45,-.1],n:[-.3,.93,.1],g:[1,.2,0]})],[1.8,A(RDY,{p:[-8,79,0],L:[-22,0,-10],R:[16,2,12],u:[.5,-.5,.3],f:[.85,.5,-.05],r:[.6,.8,0]})],[2.4,mv(RDY,-28)]],
+  sh:[{hit:.95,a:.3,b:.95,from:[70,12,0],h:22},{hit:.95,a:.95,b:1.75,to:[44,-60,0],h:46}],S:[['준비','라켓 앞',0],['첫발','반대 발 먼저',.35],['맞는 순간','높은 곳에서 면만 대기',.95,1,2],['돌아오기','뒤꿈치로 밀고 라켓은 위로',1.8,1]]},
+ liftsw:{n:'리프트',rk:1,rd:[[.6,1.3]],tr:[[.75,1.28]],K:[[0,mv(RDY,-28)],[.35,A(RDY,{p:[-14,80,0],L:[14,3,-10],R:[-38,2,12],u:[.5,-.6,.4],f:[.85,.1,.4],r:[.6,.35,.7]})],[.75,A(RDY,LUN,{u:[.62,-.55,.45],f:[.55,-.35,.75],r:[-.1,-.45,.88],n:[.8,.3,.3],g:[1,-.5,0]})],[.92,A(RDY,LUN,{u:[.72,-.62,.2],f:[.85,-.5,.05],r:[.72,-.68,.05],n:[.68,.72,-.05],g:[1,-.5,0]})],[1.06,A(RDY,LUN,{u:[.85,-.1,.1],f:[.92,.4,-.15],r:[.72,.68,-.2],n:[-.65,.72,.1],g:[1,.1,0]})],[1.28,A(RDY,LUN,{u:[.75,.5,0],f:[.5,.85,-.2],r:[-.1,.95,-.3],n:[-.98,-.05,.1],g:[1,.5,0]})],[1.55,A(RDY,LUN,{u:[.75,.4,0],f:[.6,.8,-.15],r:[.1,.95,-.3],n:[-.98,.1,.1],g:[1,.5,0]})],[2.0,A(RDY,{p:[-8,79,0],L:[-22,0,-10],R:[16,2,12]})],[2.6,mv(RDY,-28)]],
+  sh:[{hit:.92,a:.35,b:.92,from:[70,75,0],h:12},{hit:.92,a:.92,b:1.6,to:[250,250,0],h:16}],S:[['준비','라켓 앞',0],['발 뻗기','라켓은 옆에서 준비',.75,0,1],['맞는 순간','몸 앞, 아래에서 위로',.92,1,2],['끝까지 올리기','높고 깊게',1.28,1],['돌아오기','바로 좌우 수비',2.0]]},
+ bhclear:{n:'백핸드 클리어',rk:1,rd:[[.7,1.6]],tr:[[1.0,1.58]],K:[[0,RDY],[.55,A(RDY,{p:[-6,82,0],hy:-150,sy:-155,ln:-2,u:[.45,-.35,-.7],f:[-.5,.55,-.6],r:[-.35,.9,-.1],n:[.3,.2,.93],a:[-.5,-.8,.3],b:[-.6,-.3,.5],L:[4,0,12],R:[-24,0,-8],g:[.2,.85,-.4]})],[1.0,A(RDY,{p:[-10,82,0],hy:-165,sy:-152,ln:-4,u:[.6,.72,-.35],f:[-.75,-.35,-.5],r:[-.3,-.93,-.1],n:[.6,-.2,.75],a:[-.5,-.8,.3],b:[-.6,-.3,.5],L:[8,1,12],R:[-34,0,-6],g:[.3,.9,-.3]})],[1.14,A(RDY,{p:[-9,84,0],hy:-160,sy:-142,ln:-3,u:[.42,.88,-.2],f:[-.35,.92,-.15],r:[-.9,.4,-.1],n:[.3,.7,.6],a:[-.5,-.85,.2],b:[-.5,-.6,.4],L:[8,1,12],R:[-34,0,-6],g:[.3,.93,-.2]})],[1.24,A(RDY,{p:[-9,85,0],hy:-155,sy:-134,ln:-2,u:[.38,.91,-.16],f:[.2,.97,-.1],r:[.0,.99,-.05],n:[.98,0,.1],a:[-.4,-.9,.1],b:[-.4,-.8,.3],L:[8,1,12],R:[-34,0,-6],g:[.35,.93,-.1]})],[1.4,A(RDY,{p:[-8,84,0],hy:-140,sy:-118,ln:0,u:[.62,.76,-.15],f:[.75,.65,-.05],r:[.72,.68,0],n:[.6,-.7,.3],a:[-.3,-.93,.1],b:[-.2,-.9,.3],L:[8,1,12],R:[-32,0,-6],g:[.8,.6,0]})],[1.75,A(RDY,{p:[-7,83,0],hy:-100,sy:-76,ln:2,u:[.8,.2,-.1],f:[.9,.35,.1],r:[.85,.5,.1],n:[.5,-.8,.2],a:[-.2,-.95,-.1],b:[.1,-.95,.2],L:[8,0,8],R:[-22,1,-4],g:[1,.2,0]})],[2.6,RDY]],
+  sh:fly(1.24,[310,190,20],.75,14),S:[['준비','라켓은 가슴 앞',0],['등 돌리기','라켓 쪽 발이 뒤로',.55,1],['팔꿈치 먼저','라켓은 아래로',1.0,1,1],['맞는 순간','엄지로 밀며 가장 높은 곳',1.24,1,2],['짧게 멈추기','팔이 아니라 아래팔로',1.4,0,2],['돌아서기','바로 앞을 봐요',1.75,1]]},
+ bounce:{n:'',yt:185,rk:1,K:[[0,A(STD,{u:[.4,-.85,.25],f:[.97,.1,-.05],r:[.98,.1,-.1],n:[0,1,0],g:[1,.05,.1]})],[.12,A(STD,{u:[.4,-.85,.25],f:[.97,.17,-.05],r:[.98,.16,-.1],n:[0,1,0],g:[1,.15,.1]})],[.4,A(STD,{u:[.4,-.85,.25],f:[.97,.08,-.05],r:[.98,.08,-.1],n:[0,1,0],g:[1,.4,.1]})],[.9,A(STD,{u:[.4,-.85,.25],f:[.97,.1,-.05],r:[.98,.1,-.1],n:[0,1,0],g:[1,.05,.1]})]],sh:[{hit:0,a:0,b:.9,to:[0,.1,0],h:58}]},
+ backstep:{n:'',rk:1,K:[[0,mv(RDY,48)],[.3,mv(RDY,48,{p:[48,78,0],ln:6})],[.65,mv(SIDE,26,{R:[4,2,6],L:[50,0,-4]})],[.95,mv(SIDE,10,{R:[-6,0,5],L:[4,3,-4],p:[2,84,0]})],[1.35,mv(AIM,-30)],[1.9,mv(AIM,-30)],[2.3,mv(RDY,-8,{L:[-14,0,-13],R:[14,3,13]})],[2.7,mv(RDY,22,{L:[42,2,-13],R:[4,0,13]})],[3.1,mv(RDY,48)]]},
+ split:{n:'',rk:1,K:[[0,FU],[.3,A(FU,{p:[0,80,0]})],[.55,HOP],[.8,FL],[1.3,FL],[1.8,FU]]},
+ splitr:{n:'',rk:1,K:[[0,FU],[.3,HOP],[.52,FL],[.95,RL],[1.25,RL],[1.7,FU],[2.0,HOP],[2.22,FL],[2.65,LL],[2.95,LL],[3.4,FU]]},
+ ready:{n:'',rk:1,K:[[0,LOW],[.7,mv(LOW,0,{p:[0,79,0]})],[1.4,LOW]]},
+ jump:{x:'rope',K:[[0,J0],[.28,J1],[.56,J0]]},
+ feet:{K:[[0,A(FR,ARM,{p:[0,82,0],L:[13,14,2],R:[-13,0,0],tL:[0,-1,0]})],[.15,A(FR,ARM,{p:[0,83,0],L:[13,0,0],R:[-13,14,2],tR:[0,-1,0]})],[.3,A(FR,ARM,{p:[0,82,0],L:[13,14,2],R:[-13,0,0],tL:[0,-1,0]})]]},
+ lunge:{K:[[0,A(STD,{p:[-8,88,0],L:[-10,0,-9],R:[-10,0,9]})],[.45,A(STD,{p:[4,80,0],L:[-20,0,-9],R:[26,10,9],tR:[0,.4,0]})],[.85,A(STD,{p:[4,56,0],ln:5,L:[-38,2,-9],R:[40,0,9],tL:[0,-1.2,0]})],[1.3,A(STD,{p:[4,56,0],ln:5,L:[-38,2,-9],R:[40,0,9],tL:[0,-1.2,0]})],[2.0,A(STD,{p:[-8,88,0],L:[-10,0,-9],R:[-10,0,9]})]]},
+ squat:{K:[[0,ST],[.9,SQ],[1.2,SQ],[2.0,ST]]},
+ sqjump:{K:[[0,ST],[.45,SQ],[.6,SQ],[.9,A(ST,{p:[0,112,0],u:[.25,1,.1],f:[.15,1,0],a:[.25,1,-.1],b:[.15,1,0],L:[2,23,-10],R:[-2,23,11],tR:[0,-1.4,0],tL:[0,-1.4,0]})],[1.2,A(SQ,{p:[-9,66,0],ln:20})],[1.6,ST]]},
+ shuffle:{K:[[0,mv(A(FL,ARM),-30)],[.3,mv(A(FL,ARM),-10,{L:[4,3,0],R:[-22,0,0],p:[-10,80,0]})],[.6,mv(A(FL,ARM),30)],[.8,mv(A(FL,ARM),30)],[1.1,mv(A(FL,ARM),10,{L:[22,0,0],R:[-4,3,0],p:[10,80,0]})],[1.4,mv(A(FL,ARM),-30)],[1.6,mv(A(FL,ARM),-30)]]},
+ calf:{K:[[0,STD],[.7,A(STD,{p:[2,97,0],L:[5,9,-10],R:[1,9,10],tR:[0,-1.1,0],tL:[0,-1.1,0]})],[1.0,A(STD,{p:[2,97,0],L:[5,9,-10],R:[1,9,10],tR:[0,-1.1,0],tL:[0,-1.1,0]})],[1.9,STD]]},
+ line:{x:'line',K:[[0,mv(A(J0,ARM),-20)],[.3,mv(A(J1,ARM),0)],[.6,mv(A(J0,ARM),20)],[.9,mv(A(J1,ARM),0)],[1.2,mv(A(J0,ARM),-20)]]},
+ plank:{K:[[0,PL],[1.6,A(PL,{p:[-8,26,0]})],[3.2,PL]]},
+ warm:{K:[[0,A(FR,{u:[-.35,-.93,.1],f:[-.3,-.95,.15],a:[.35,-.93,.1],b:[.3,-.95,.15]})],[.5,A(FR,{u:[-.98,.05,-.2],f:[-.98,.1,-.1],a:[.98,.05,-.2],b:[.98,.1,-.1]})],[1.0,A(FR,{u:[-.2,.97,.05],f:[-.1,.99,.1],a:[.2,.97,.05],b:[.1,.99,.1]})],[1.5,A(FR,{u:[-.75,.2,.65],f:[-.7,.2,.7],a:[.75,.2,.65],b:[.7,.2,.7]})],[2.0,A(FR,{u:[-.35,-.93,.1],f:[-.3,-.95,.15],a:[.35,-.93,.1],b:[.3,-.95,.15]})]]},
+ calfst:{x:'wall',K:[0,1.5,3].map(function(t,i){var e=i===1?1:0;return [t,{p:[-4+e*4,80-e,0],hy:0,sy:0,ln:14+e*2,u:[.95,-.05-e*.2,.1],f:[1,.1+e*.15,-.05],r:[.15,1,0],a:[.95,-.05-e*.2,-.1],b:[1,.1+e*.15,.05],L:[22,0,-8],R:[-42,0,8],g:[1,0,0]}];})},
+ shoulder:{K:[0,1.4,2.8].map(function(t,i){var e=i===1?1:0;return [t,A(FR,{sy:74+e*8,u:[.9,-.04,.42-e*.12],f:[1,.02,.08],a:[-.02,-.42,.9],b:[-.32-e*.1,.86,.3-e*.15],g:[-.25,0,1]})];})},
+ quad:{K:[0,1.4,2.8].map(function(t,i){var e=i===1?1:0;return [t,A(STD,{hy:0,sy:0,p:[0,88,0],L:[1,0,-7],R:[-31-e*2,65+e*3,8],tR:[-2.2,1.6,0],u:[-.42,-.9,.12],f:[-.62,-.78,-.05],a:[.75,-.2,-.6],b:[.95,.1,-.2]})];})},
+ ham:{K:[[0,A(STD,{hy:0,sy:0})],[1.4,A(STD,{hy:0,sy:0,p:[-15,87,0],ln:98,u:[.12,-1,.1],f:[-.1,-1,0],a:[.12,-1,-.1],b:[-.1,-1,0],g:[.35,-.95,0]})],[2.8,A(STD,{hy:0,sy:0,p:[-16,87,0],ln:104,u:[.05,-1,.1],f:[-.18,-1,0],a:[.05,-1,-.1],b:[-.18,-1,0],g:[.25,-.97,0]})],[4,A(STD,{hy:0,sy:0})]]},
+ side:{K:(function(){var W={L:[15,0,0],R:[-15,0,0]},m=A(FR,W,{u:[-.35,-.9,.1],a:[.35,-.9,.1]}),l=A(FR,W,{p:[-5,87,0],ln:25,u:[.12,1,.05],f:[.62,.78,.05],a:[.85,-.5,-.1],b:[-.85,-.45,.3]}),r=A(FR,W,{p:[5,87,0],ln:-25,a:[-.12,1,.05],b:[-.62,.78,.05],u:[-.85,-.5,-.1],f:[.85,-.45,.3]});return [[0,m],[.9,l],[2.2,l],[3.0,m],[3.9,r],[5.2,r],[6.0,m]];})()},
+ wrist:{K:(function(){var b=A(STD,{hy:30,sy:30,u:[.95,-.15,.05],f:[1,.05,-.1],a:[.55,-.7,.4],b:[.85,.6,.35]});return [[0,A(b,{r:[-.1,1,0]})],[1.6,A(b,{r:[-.35,1,0]})],[2.2,A(b,{r:[-.1,-1,0],b:[.93,.2,.35]})],[3.6,A(b,{r:[-.35,-1,0],b:[.93,.2,.35]})],[4.2,A(b,{r:[-.1,1,0]})]];})()},
+ tri:{K:[0,1.4,2.8].map(function(t,i){var e=i===1?1:0;return [t,A(FR,{u:[.05+e*.12,1,-.05],f:[.45,-.8,-.55],a:[.22,.95,-.12],b:[-.93,.3,-.15]})];})},
+ hip:{K:(function(){var h=A(FR,{p:[0,80,0],L:[40,0,0],R:[-40,0,0],lt:6,u:[-.2,-.7,.7],f:[.6,-.2,.75],a:[.2,-.7,.7],b:[-.6,-.2,.75]}),l=A(h,{p:[-22,57,-4],lt:20}),r=A(h,{p:[22,57,-4],lt:20});return [[0,h],[.9,l],[1.4,l],[2.2,h],[3.1,r],[3.6,r],[4.4,h]];})()},
+ ankle:{flow:1,K:[0,1,2,3,4].map(function(i){var a=i*Math.PI/2;return [i*.4,A(STD,{p:[-2,88,-3],L:[-2,0,-8],R:[14+Math.cos(a)*5,11+Math.sin(a)*3,12],tR:[Math.cos(a)*.3,-2.2,Math.sin(a)*1.1],u:[-.2,-.75,.7],f:[.35,-.75,-.6],a:[-.2,-.75,-.7],b:[.35,-.75,.6],g:[1,-.35,.2]})];})},
+ neck:{K:[[0,FR],[.9,A(FR,{hd:[-.5,0,0]})],[1.7,A(FR,{hd:[-.5,0,0]})],[2.6,FR],[3.5,A(FR,{hd:[.5,0,0]})],[4.3,A(FR,{hd:[.5,0,0]})],[5.2,FR]]},
+ grip:{custom:'grip'},gripf:{custom:'grip'},gripb:{custom:'grip'},
+ fall:{custom:'foot',c:[0,1,2,3,5,6,7,8]},ffront:{custom:'foot',c:[0,2,1]},fback:{custom:'foot',c:[6,8,7]},fside:{custom:'foot',c:[3,5]}
 };
-for(var _k in XF)FIG[_k]=XF[_k];
-function gripSvg(sz){var A='dur="2.4s" repeatCount="indefinite"';
-  return '<svg viewBox="0 0 120 116" width="'+sz+'" height="'+sz*116/120+'" style="display:block"><rect x="56" y="62" width="8" height="40" rx="3" fill="var(--sub)"/><path d="M60 62V40" stroke="var(--ac)" stroke-width="3"/>'+
-   '<ellipse cx="60" cy="24" ry="18" rx="12" fill="none" stroke="var(--ac)" stroke-width="4"><animate attributeName="rx" values="12;3;12" '+A+'/></ellipse>'+
-   '<circle r="5" cy="80" fill="#fff"><animate attributeName="cx" values="52;64;52" '+A+'/></circle>'+
-   '<text x="60" y="114" text-anchor="middle" font-size="11" font-weight="800" fill="var(--ac)">포핸드<animate attributeName="opacity" values="1;0" keyTimes="0;.5" calcMode="discrete" dur="2.4s" repeatCount="indefinite"/></text>'+
-   '<text x="60" y="114" text-anchor="middle" font-size="11" font-weight="800" fill="#7ab8ff" opacity="0">백핸드 (엄지)<animate attributeName="opacity" values="0;1" keyTimes="0;.5" calcMode="discrete" dur="2.4s" repeatCount="indefinite"/></text></svg>';}
-/* 코트 (가로로: 왼쪽 우리, 오른쪽 상대). 프레임마다 같은 시간 */
+return F;})();
+
+/* ---------- 화면에 넣기 ---------- */
+/* 그립: 라켓을 세워 엄지 쪽에서 본 손. 왼쪽 포핸드, 오른쪽 백핸드 */
+function gripHand(bh){var sk='#f1c39b',ed='#0c2118',S='stroke="'+ed+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
+  var f=function(x1,y1,x2,y2,w){return '<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="'+ed+'" stroke-width="'+(w+4)+'" stroke-linecap="round"/><path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="'+sk+'" stroke-width="'+w+'" stroke-linecap="round"/>';};
+  var nail=function(x,y,a){return '<rect x="'+(x-3.6)+'" y="'+(y-4.6)+'" width="7.2" height="9.2" rx="3.4" fill="#fbdcc2" transform="rotate('+a+' '+x+' '+y+')"/>';};
+  return '<path d="M96 122C116 140 128 156 134 184H172C166 150 150 122 128 104Z" fill="'+sk+'" '+S+'/>'+
+   '<path d="M52 74C44 96 48 138 66 146C92 152 122 142 130 122C134 104 126 84 108 72Z" fill="#dfae86" '+S+'/>'+
+   '<g><path d="M66 -4V26M84 -4V26" stroke="none"/><ellipse cx="75" cy="-22" rx="36" ry="40" fill="rgba(255,255,255,.1)" stroke="#ff6b57" stroke-width="5"/><path d="M51 -10H99M46 0V-20M57 12V-20M66 17V-20M75 18V-20M84 17V-20M93 12V-20M54 4H96" stroke="rgba(255,255,255,.4)" stroke-width="1"/><path d="M75 20V46" stroke="#dfe9ff" stroke-width="5"/><path d="M69 44H81L86 58H64Z" fill="#dfe9ff" '+S+'/><rect x="61" y="57" width="28" height="112" rx="5" fill="#fff" '+S+'/><path d="M68 58V168M82 58V168" stroke="#b9c9c0" stroke-width="1.6"/></g>'+
+   f(56,bh?86:80,84,bh?80:70,14)+f(55,102,86,99,15)+f(55,119,86,117,15)+f(57,135,84,134,13)+
+   (bh?'<path d="M118 142C100 146 86 130 83 112L83 74C83 62 67 62 67 74L66 112C68 134 92 152 118 142Z" fill="'+sk+'" '+S+'/>'+nail(75,75,0):
+       '<path d="M124 140C108 146 96 132 90 118L66 91C58 81 69 71 78 80L108 106C118 114 128 126 124 140Z" fill="'+sk+'" '+S+'/>'+nail(72,84,-46));}
+function gripSvg(sz){var L=me().hand==='L',w=Math.min(320,sz*1.85),two=[[0,'포핸드','엄지는 비스듬히'],[1,'백핸드','엄지는 넓은 면에 곧게']];
+  return '<svg class="grp" viewBox="0 0 340 208" width="'+w+'" height="'+w*208/340+'" style="display:block;max-width:100%" role="img" aria-label="포핸드는 엄지를 비스듬히, 백핸드는 엄지를 넓은 면에 곧게"><defs><clipPath id="gcp"><rect width="170" height="170"/></clipPath></defs>'+two.map(function(g){
+    return '<g transform="translate('+g[0]*170+' 0)"><g clip-path="url(#gcp)"><g transform="'+(L?'translate(170 0) scale(-1 1)':'')+'"><g transform="translate(4 6) scale(.98)">'+gripHand(g[0])+'</g></g></g><text x="85" y="187" text-anchor="middle" font-size="16" font-weight="900" fill="'+(g[0]?'#8ec5ff':'var(--ac)')+'">'+g[1]+'</text><text x="85" y="204" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--sub)">'+g[2]+'</text></g>';}).join('')+'<path d="M170 14V176" stroke="var(--line)" stroke-width="1.5"/></svg>';}
+
+/* 코트: 위에서 본 자리 + 옆에서 본 높이.
+   h: [x, y, 높이m, 다음까지 뜨는 높이m(없으면 셔틀 없음), 초]. 사람 자리는 h와 같은 순서 */
 var CTD={
- net:{half:1,pl:[['나',[[88,26]]],['짝',[[112,26]]]],sh:[[90,26,2],[100,23,2.6],[110,26,2],[100,29,2.6],[90,26,2]],d:2,t:'네트 앞에서 짧게'},
- clear:{half:1,pl:[['나',[[24,26]]],['짝',[[176,26]]]],sh:[[26,26,2],[100,26,5.5],[174,26,2],[100,26,5.5],[26,26,2]],d:3.4,t:'뒤 라인 근처끼리 높고 길게'},
- serve:{pl:[['나',[[78,58]]],['짝',[[136,28]]]],sh:[[80,56,2],[103,42,2.6],[128,31,2],[128,31,0],[80,56,0]],d:2.2,t:'대각선으로 짧게, 네트 위를 낮게'},
- drop:{half:1,pl:[['나',[[24,26]]],['짝',[[150,26],[150,26],[120,26],[120,26],[150,26],[150,26]]]],sh:[[26,26,2],[70,26,4],[118,26,2],[118,26,2],[70,26,5.5],[26,26,2]],d:3.4,t:'뒤에서 살짝, 짝은 앞에서 올려 줘요'},
- mix:{half:1,pl:[['나',[[24,26]]],['짝',[[170,26],[170,26],[170,26],[170,26],[170,26],[146,26],[120,26],[146,26],[170,26]]]],sh:[[26,26,2],[100,26,5.5],[168,26,2],[100,26,5.5],[26,26,2],[72,26,4],[118,26,2],[72,26,5.5],[26,26,2]],d:6,t:'같은 자세로 길게, 짧게'},
- sr:{pl:[['나',[[78,58]]],['짝',[[134,28]]]],sh:[[80,56,2],[103,42,2.6],[128,31,2],[86,38,2.4],[46,44,2],[46,44,0],[80,56,0]],d:3,t:'짧은 서브 → 리시브는 앞으로 밀기'},
- drive:{half:1,pl:[['나',[[62,26]]],['짝',[[138,26]]]],sh:[[64,26,2],[100,26,2],[136,26,2],[100,26,2],[64,26,2]],d:1.2,t:'코트 가운데에서 네트 높이로'},
- drive2:{pl:[['나',[[62,30]]],['짝',[[138,30]]]],sh:[[64,22,2],[136,38,2],[64,38,2],[136,22,2],[64,22,2]],d:1.8,t:'낮게 빠르게, 뜨면 공격'},
- feed:{pl:[['나',[[42,46],[16,16],[42,46],[78,18],[42,46],[16,76],[42,46],[78,74],[42,46]]],['짝',[[112,46]]]],sh:[[110,46,2],[16,16,3],[110,46,0],[78,18,2.5],[110,46,0],[16,76,3],[110,46,0],[78,74,2.5],[110,46,0]],d:6,t:'짝이 구석으로 던지면 가서 치는 동작'},
- smb:{half:1,pl:[['나',[[24,26],[24,26],[24,26],[24,26],[60,26],[24,26]]],['짝',[[150,26]]]],sh:[[148,26,2],[88,26,5.5],[26,26,2],[148,26,2],[88,26,2],[88,26,0]],d:4,t:'짝이 올리면 스매시, 짝은 블록'},
- three:{pl:[['나',[[78,58]]],['짝',[[36,44]]],['상대',[[136,28]]],['상대',[[172,60]]]],sh:[[80,56,2],[103,42,2.6],[128,31,2],[38,42,2],[150,64,2],[150,64,0],[80,56,0]],d:3.6,t:'서브 · 리시브 · 3구, 그리고 한마디'},
- game:{pl:[['나',[[78,58]]],['짝',[[30,46]]],['상대',[[136,28]]],['상대',[[172,60]]]],sh:[[80,56,2],[103,42,2.6],[128,31,2],[128,31,0],[80,56,0]],d:2.4,t:'치고 나면 가운데로'},
- rot:{pl:[['나',[[82,46],[82,46],[82,46],[50,24],[50,24],[50,24],[82,46]]],['짝',[[30,46],[30,46],[30,46],[50,68],[50,68],[50,68],[30,46]]],['상대',[[150,26]]],['상대',[[150,66]]]],sh:[[32,46,2],[148,40,2],[148,40,0],[52,26,0],[52,26,2],[176,30,5.5],[32,46,0]],d:6,tt:['우리가 낮게 치면: 앞뒤','우리가 올리면: 좌우'],tk:[0,0,0,1,1,1,0]}
+ net:{half:1,pl:[['나',[[88,26]]],['짝',[[112,26]]]],h:[[90,26,1.35,.4,1],[110,26,1.35,.4,1],[90,26,1.35]],t:'네트 앞에서 짧게'},
+ clear:{half:1,pl:[['나',[[24,26]]],['짝',[[176,26]]]],h:[[26,26,2.4,3.4,1.7],[174,26,2.4,3.4,1.7],[26,26,2.4]],t:'뒤 라인 근처끼리 높고 길게'},
+ serve:{pl:[['나',[[78,58]]],['짝',[[136,28]]]],h:[[80,56,1.1,.55,1.1],[128,31,1.2,null,.8],[80,56,1.1]],t:'대각선으로 짧게, 네트 위를 낮게'},
+ drop:{half:1,pl:[['나',[[24,26]]],['짝',[[150,26],[122,26],[150,26]]]],h:[[26,26,2.5,.95,1.5],[118,26,.7,3.6,1.9],[26,26,2.5]],t:'뒤에서 살짝, 짝은 앞에서 올려 줘요'},
+ mix:{half:1,pl:[['나',[[24,26]]],['짝',[[150,26],[172,26],[150,26],[122,26],[150,26]]]],h:[[26,26,2.5,3.4,1.6],[168,26,2.4,3.4,1.6],[26,26,2.5,.95,1.4],[118,26,.7,3.6,1.8],[26,26,2.5]],t:'같은 자세로 길게, 짧게'},
+ sr:{pl:[['나',[[78,58]]],['짝',[[134,28]]]],h:[[80,56,1.1,.55,1],[128,31,1.6,.4,.9],[46,44,.8,null,.9],[80,56,1.1]],t:'짧은 서브 → 리시브는 앞으로 밀기'},
+ drive:{half:1,pl:[['나',[[62,26]]],['짝',[[138,26]]]],h:[[64,26,1.5,.2,.65],[136,26,1.5,.2,.65],[64,26,1.5]],t:'코트 가운데에서 네트 높이로'},
+ drive2:{pl:[['나',[[62,22],[62,22],[62,38],[62,38],[62,22]]],['짝',[[138,22],[138,38],[138,38],[138,22],[138,22]]]],h:[[64,22,1.5,.2,.6],[136,38,1.5,.2,.6],[64,38,1.5,.2,.6],[136,22,1.5,.2,.6],[64,22,1.5]],t:'낮게 빠르게, 뜨면 공격'},
+ feed:{pl:[['나',[[42,46],[18,18],[42,46],[78,20],[42,46],[18,74],[42,46],[78,72],[42,46]]],['짝',[[112,46]]]],h:[[110,46,1.4,2.2,1.1],[16,16,2.2,null,.8],[110,46,1.4,.5,1],[80,18,1.3,null,.8],[110,46,1.4,2.2,1.1],[16,76,2.2,null,.8],[110,46,1.4,.5,1],[80,74,1.3,null,.8],[110,46,1.4]],t:'짝이 구석으로 던지면 가서 치는 동작'},
+ smb:{half:1,pl:[['나',[[24,26],[24,26],[56,26],[80,26],[24,26]]],['짝',[[150,26]]]],h:[[148,26,.7,3.8,1.9],[26,26,2.6,.3,.75],[148,26,.8,1.15,1.2],[84,26,.9,null,1],[148,26,.7]],t:'짝이 올리면 스매시, 짝은 블록'},
+ three:{pl:[['나',[[78,58]]],['짝',[[36,44]]],['상대',[[136,28]]],['상대',[[172,60]]]],h:[[80,56,1.1,.55,1],[128,31,1.6,.2,.8],[38,42,1.5,.4,.9],[150,64,.9,null,1],[80,56,1.1]],t:'서브 · 리시브 · 3구, 그리고 한마디'},
+ game:{pl:[['나',[[78,58],[60,50],[78,58]]],['짝',[[30,46]]],['상대',[[136,28]]],['상대',[[172,60]]]],h:[[80,56,1.1,.55,1.1],[128,31,1.2,null,1.1],[80,56,1.1]],t:'치고 나면 가운데로'},
+ rot:{pl:[['나',[[82,46],[82,46],[82,46],[50,24],[50,24],[82,46]]],['짝',[[30,46],[30,46],[30,46],[50,68],[50,68],[30,46]]],['상대',[[150,26]]],['상대',[[150,66]]]],h:[[32,46,2.5,.3,.8],[148,40,.8,null,1.6],[52,26,.6,null,.5],[52,26,.6,4,1.8],[172,30,2.4,null,1.6],[32,46,2.5]],tt:['우리가 낮게 치면: 앞뒤','우리가 올리면: 좌우'],tk:[0,0,1,1,1,0]}
 };
-var PCOL={'나':'var(--ac)','짝':'#5aa2ff','상대':'#9aa3ad'};
-function ctSvg(k,w){var C=CTD[k];if(!C)return '';w=w||330;var n=C.sh.length,kt=[];for(var i=0;i<n;i++)kt.push((i/(n-1)).toFixed(3));
-  var A=function(a,v){return '<animate attributeName="'+a+'" values="'+v.join(';')+'" keyTimes="'+kt.join(';')+'" dur="'+C.d+'s" repeatCount="indefinite"/>';};
-  var ln='stroke="rgba(255,255,255,.55)" stroke-width="1" fill="none"';
-  var h='<svg viewBox="0 0 200 104" width="'+w+'" height="'+w*104/200+'" style="display:block"><rect x="6" y="6" width="188" height="80" rx="2" fill="#2d6a4a"/>';
-  if(C.half)h+='<rect x="6" y="6" width="188" height="40" fill="rgba(255,214,10,.14)"/><text x="12" y="42" font-size="7" fill="var(--ac)" font-weight="800">반코트</text>';
-  h+='<rect x="6" y="6" width="188" height="80" '+ln+'/><path d="M6 12H194M6 80H194M72 6V86M128 6V86M16.7 6V86M183.3 6V86M6 46H72M128 46H194" '+ln+'/><path d="M100 3V89" stroke="#fff" stroke-width="2"/>';
-  C.pl.forEach(function(p){var k0=p[1],c=PCOL[p[0]];var big=p[0]!=='상대';
-    h+='<g><circle r="'+(big?7:6)+'" cx="'+k0[0][0]+'" cy="'+k0[0][1]+'" fill="'+c+'">'+(k0.length>1?A('cx',k0.map(function(q){return q[0];}))+A('cy',k0.map(function(q){return q[1];})):'')+'</circle>'+
-      '<text font-size="6" font-weight="900" text-anchor="middle" fill="#1a1a1a" x="'+k0[0][0]+'" y="'+(k0[0][1]+2)+'">'+(p[0]==='상대'?'':p[0])+(k0.length>1?A('x',k0.map(function(q){return q[0];}))+A('y',k0.map(function(q){return q[1]+2;})):'')+'</text></g>';});
-  h+='<circle fill="#fff" stroke="#333" stroke-width=".6" cx="'+C.sh[0][0]+'" cy="'+C.sh[0][1]+'" r="'+C.sh[0][2]+'">'+A('cx',C.sh.map(function(q){return q[0];}))+A('cy',C.sh.map(function(q){return q[1];}))+A('r',C.sh.map(function(q){return q[2];}))+'</circle>';
-  if(C.tt)C.tt.forEach(function(t,j){h+='<text x="100" y="100" text-anchor="middle" font-size="8" font-weight="800" fill="var(--ac)" opacity="0">'+t+A('opacity',C.tk.map(function(v){return v===j?1:0;}))+'</text>';});
-  else h+='<text x="100" y="100" text-anchor="middle" font-size="8" font-weight="700" fill="var(--sub)">'+C.t+'</text>';
-  return h+'</svg>';}
-var DV={'그립 바꾸기':['grip'],'그립 전환':['grip'],'오버헤드 빈 스윙':['clearsw'],'클리어 빈 스윙':['clearsw'],'셔틀 튕기기':['bounce'],'뒤로 가기 스텝':['backstep'],'숏서브 동작':['ssv'],'네트 앞 런지':['netlunge'],'스플릿 스텝':['split'],'드라이브 빈 스윙':['drivesw'],'스플릿 반응':['splitr'],'클리어 → 드롭 빈 스윙':['cdsw'],'리시브 푸시 동작':['pushsw'],'스매시 빈 스윙':['smashsw'],'수비 블록 동작':['blocksw'],'랜덤 스텝':['split'],
- '몸풀기':['pushsw','net'],'하이클리어 반코트':['clearsw','clear'],'숏서브':['ssv','serve'],'게임':['','game'],'클리어 주고받기':['clearsw','clear'],'드롭 맛보기':['cdsw','drop'],'서브와 리시브':['ssv','sr'],'헤어핀 주고받기':['netlunge','net'],'드라이브':['drivesw','drive'],'둘이서 자리 바꾸기':['','rot'],'클리어와 드롭 섞기':['cdsw','mix'],'스텝 피딩':['splitr','feed'],'3구까지만':['ssv','three'],'스매시와 블록':['smashsw','smb'],'드라이브 공방':['drivesw','drive2']};
+function ctSvg(k,w){if(!CTD[k])return '';w=w||330;return figCv('data-ct="'+k+'"',w,w*150/200,'코트 그림. '+(CTD[k].t||CTD[k].tt.join(', ')));}
+function ctPaint(cv,C,t,W){var c=cv.getContext('2d'),k=cv.width/200,H=C.h,n=H.length,T=[0],i;for(i=0;i<n-1;i++)T.push(T[i]+H[i][4]);var tot=T[n-1];t=t%tot;i=0;while(i<n-2&&t>=T[i+1])i++;var s=(t-T[i])/H[i][4];
+  c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,200,150);c.fillStyle='#2d6a4a';c.fillRect(6,6,188,80);if(C.half){c.fillStyle='rgba(255,214,10,.14)';c.fillRect(6,6,188,40);}
+  c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=.9;c.strokeRect(6,6,188,80);c.beginPath();[[6,12,194,12],[6,80,194,80],[72,6,72,86],[128,6,128,86],[16.7,6,16.7,86],[183.3,6,183.3,86],[6,46,72,46],[128,46,194,46]].forEach(function(l){c.moveTo(l[0],l[1]);c.lineTo(l[2],l[3]);});c.stroke();
+  var G=135,zy=function(z){return G-z*6.6;};
+  c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(100,3);c.lineTo(100,89);c.stroke();c.fillStyle='#2d6a4a';c.fillRect(6,G,188,3);c.lineWidth=1.8;c.beginPath();c.moveTo(100,G);c.lineTo(100,zy(1.55));c.stroke();
+  c.textAlign='center';c.font='800 6.5px sans-serif';if(C.half){c.fillStyle='#ffd23f';c.textAlign='left';c.fillText('반코트',10,43);c.textAlign='center';}
+  /* 셔틀 길: 지난 길은 옅게, 지금 길은 또렷하게 */
+  var P=function(j,q){var a=H[j],b=H[j+1];return [a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q,a[2]+(b[2]-a[2])*q+4*a[3]*q*(1-q)];};
+  var way=function(j,to,al){[0,1].forEach(function(v){c.beginPath();for(var m=0;m<=24;m++){var q=P(j,to*m/24),y=v?zy(q[2]):q[1];if(m)c.lineTo(q[0],y);else c.moveTo(q[0],y);}c.strokeStyle='rgba(255,210,63,'+al+')';c.lineWidth=1.5;c.lineCap='round';c.setLineDash(v?[]:[3,2.6]);c.stroke();c.setLineDash([]);});};
+  var pj=(i-1+n-1)%(n-1);if(H[pj][3]!==null&&(i>0||H[n-2][3]!==null))way(pj,1,.35*(H[i][3]===null?1:1-s*.8));if(H[i][3]!==null)way(i,Math.max(.01,s),.95);
+  var e=s*s*(3-2*s),PC={'나':'#ffd23f','짝':'#5aa2ff','상대':'#9aa3ad'};
+  C.pl.forEach(function(p){var a=p[1][i]||p[1][0],b=p[1][i+1]||p[1][0],x=a[0]+(b[0]-a[0])*e,y=a[1]+(b[1]-a[1])*e,me_=p[0]!=='상대';
+    c.fillStyle=PC[p[0]];c.beginPath();c.arc(x,y,me_?7:6,0,7);c.fill();if(me_){c.fillStyle='#1a1a1a';c.font='900 7px sans-serif';c.fillText(p[0],x,y+2.5);}
+    c.strokeStyle=PC[p[0]];c.globalAlpha=me_?1:.6;c.lineWidth=3.2;c.lineCap='round';c.beginPath();c.moveTo(x,G-1.6);c.lineTo(x,G-6.6);c.stroke();c.fillStyle=PC[p[0]];c.beginPath();c.arc(x,G-10,2,0,7);c.fill();c.globalAlpha=1;});
+  if(H[i][3]!==null){var q=P(i,s);[[q[0],q[1],2.6],[q[0],zy(q[2]),2.4]].forEach(function(b){c.beginPath();c.arc(b[0],b[1],b[2],0,7);c.fillStyle='#fff';c.fill();c.strokeStyle='#17301f';c.lineWidth=.7;c.stroke();});}
+  c.font='700 8px sans-serif';c.fillStyle=C.tt?'#ffd23f':'#9cc4ad';c.fillText(C.tt?C.tt[C.tk[i]]:C.t,100,147.5);}
+
+/* 발 그림: 위에서 본 발 딛는 순서. 노랑 = 라켓 쪽 발 */
+function footDraw(cv,F,t,lefty){var six=me().shape===6,L=F.c.filter(function(x){return !six||(x!==1&&x!==7&&x!==4);}),c=cv.getContext('2d'),k=cv.width/200,A=3.1,i=Math.floor(t/A)%L.length,u=t%A,cell=L[i],
+  X=[36,100,164],Y=[34,84,134],cx=X[cell%3],cy=Y[Math.floor(cell/3)],row=Math.floor(cell/3),dx=cx-100,dy=cy-86,st;
+  c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,200,178);
+  var mx=function(x){return lefty?200-x:x;};
+  c.fillStyle='#2d6a4a';c.fillRect(6,10,188,148);c.fillStyle='#fff';c.fillRect(2,7,196,3);
+  for(var j=0;j<9;j++){if(j===4||(six&&(j===1||j===7)))continue;c.fillStyle=j===cell?'rgba(255,210,63,.3)':'rgba(12,33,24,.22)';var bx=mx(X[j%3])-28,by=Y[Math.floor(j/3)]-21;c.beginPath();if(c.roundRect)c.roundRect(bx,by,56,42,8);else c.rect(bx,by,56,42);c.fill();}
+  var ang=Math.atan2(dx,-dy);
+  if(row===0)st=[['L',.45,ang],['R',.92,ang]];else if(row===2)st=[['R',.32,1.35],['L',.58,1.35],['R',.94,1.35]];else st=dx>0?[['L',.34,.5],['R',.92,1.2]]:[['R',.34,-.5],['L',.92,-1.2]];
+  var foot=function(s,x,y,a,al,n,big){var r=s==='R';if(lefty){x=200-x;a=-a;}c.save();c.globalAlpha=al;c.translate(x,y);c.save();c.rotate(a);var m=big?1.25:1,f=(r?1:-1)*(lefty?-1:1);c.scale(m*f,m);c.fillStyle=r?'#ffd23f':'#7ab8ff';c.strokeStyle='#0c2118';c.lineWidth=1;c.beginPath();c.moveTo(-1,-12);c.bezierCurveTo(5,-13,6.5,-5,5,1);c.bezierCurveTo(4,5,5,10,1,11);c.bezierCurveTo(-4,12,-4.5,7,-4.2,2);c.bezierCurveTo(-4,-3,-7,-10,-1,-12);c.fill();c.stroke();c.restore();if(n){c.fillStyle='#17301f';c.font='900 9px sans-serif';c.textAlign='center';c.fillText(n,0,3);}c.restore();};
+  var out=u>2.5?Math.max(0,1-(u-2.5)/.4):1,sp=u<.5?Math.sin(Math.min(1,u/.35)*Math.PI):0,w=u>.2?12:9;
+  if(u<.6){c.strokeStyle='rgba(255,255,255,'+(.8-u)+')';c.lineWidth=2;c.beginPath();c.arc(100,86,14+u*22,0,7);c.stroke();}
+  var hm=u<.6?1:.35;foot('L',100-w,86-sp*5,-.12,hm);foot('R',100+w,86-sp*5,.12,hm);
+  st.forEach(function(s,j){var t0=.6+j*.4;if(u<t0)return;var q=Math.min(1,(u-t0)/.16),off=(s[0]==='R'?1:-1)*(row===2?0:5),ox=Math.cos(s[2])*off,oy=Math.sin(s[2])*off;if(row===2)oy=s[0]==='R'?5:-5;foot(s[0],100+dx*s[1]+ox,86+dy*s[1]+oy-(1-q)*5,s[2],q*out,j+1,j===st.length-1);});
+  c.font='800 10px sans-serif';c.textAlign='left';[['#ffd23f',lefty?'왼발':'오른발',52],['#7ab8ff',lefty?'오른발':'왼발',116]].forEach(function(l){c.fillStyle=l[0];c.beginPath();c.arc(l[2],169,4.5,0,7);c.fill();c.fillStyle='#f3f7f4';c.fillText(l[1],l[2]+8,172.5);});}
+
+/* 그림판: 화면에 있는 그림만 돌린다 */
+var figOn=0,figLast=0,FST=new WeakMap();
+function figCv(attr,w,h,label){if(!figOn){figOn=1;requestAnimationFrame(figLoop);}return '<canvas class="fgc" '+attr+' style="width:'+Math.round(w)+'px;height:'+Math.round(h)+'px;max-width:100%;display:block" role="img" aria-label="'+esc(label)+'"></canvas>';}
+function figSvg(k,sz){var F=FIG[k];if(!F)return '';sz=sz||170;if(F.custom==='grip')return gripSvg(sz);if(F.custom==='foot')return figCv('data-foot="'+k+'"',sz*1.3,sz*1.3*178/200,'발 딛는 순서 그림');
+  return F.S?figCv('data-fig="'+k+'"',Math.min(320,sz*2.2),sz*1.2,F.n+' 그림. 누르면 크게, 천천히 봐요'):figCv('data-fig="'+k+'"',sz*1.4,sz*.97,'동작 그림. 누르면 천천히 봐요');}
+function figFit(cv){var d=Math.min(3,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(!w)return false;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);}return true;}
+function figTag(cv,s,on){var c=cv.getContext('2d'),d=cv.width/cv.clientWidth;c.setTransform(d,0,0,d,0,0);c.font='800 12px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';c.textAlign='left';var w=c.measureText(s).width+18;c.fillStyle=on?'#ffd23f':'rgba(14,38,27,.75)';c.beginPath();if(c.roundRect)c.roundRect(4,4,w,24,12);else c.rect(4,4,w,24);c.fill();c.fillStyle=on?'#2b2200':'#cfe3d7';c.fillText(s,13,20.5);}
+function figLoop(now){var L=document.querySelectorAll('canvas.fgc'),dt=Math.min(.05,(now-figLast)/1000||0);figLast=now;if(!L.length){figOn=0;return;}
+  var lf=me().hand==='L',calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  [].forEach.call(L,function(cv){if(!figFit(cv))return;var s=FST.get(cv);if(!s){s={t:0,hold:0,nx:0};FST.set(cv,s);}
+    var k=cv.getAttribute('data-fig'),z;if(cv.id==='fvC'){fvTick(cv,dt);return;}if(calm&&s.slow===undefined)s.slow=true;
+    if(k){var F=FIG[k];ME.tick(F,s,dt,!!s.slow&&!F.S||calm);ME.draw(cv,F,s.t,cv.clientWidth,cv.clientHeight,lf);figTag(cv,F.S?'크게 보기':'천천히',!F.S&&s.slow);}
+    else if(z=cv.getAttribute('data-ct')){s.t+=dt;ctPaint(cv,CTD[z],s.t);}
+    else if(z=cv.getAttribute('data-foot')){s.t+=dt;footDraw(cv,FIG[z],s.t,lf);}});
+  requestAnimationFrame(figLoop);}
+document.addEventListener('click',function(e){var cv=e.target.closest&&e.target.closest('canvas.fgc[data-fig]');if(!cv||cv.id==='fvC')return;var k=cv.getAttribute('data-fig'),s=FST.get(cv);if(FIG[k].S)fvOpen(k);else if(s)s.slow=!s.slow;});
+
+/* 크게 보기: 천천히, 단계별로 멈추기, 왼손·오른손 */
+var FV=null;
+function fvOpen(k){var F=FIG[k],o=$('fv');if(!o){o=document.createElement('div');o.id='fv';document.body.appendChild(o);['touchstart','touchmove','touchend'].forEach(function(n){o.addEventListener(n,function(e){e.stopPropagation();},{passive:true});});o.addEventListener('click',fvClick);}
+  FV={k:k,F:F,m:'slow',l:me().hand==='L',s:{t:0,hold:.5,nx:0},id:''};
+  o.innerHTML='<div class="fvI"><div class="fvT"><b>'+esc(F.n)+'</b><div class="seg"><button data-fh="L">왼손</button><button data-fh="R">오른손</button></div><button class="fvX" data-fx="1" aria-label="닫기">✕</button></div><button class="fvS" data-ft="1" aria-label="누르면 빠르기가 바뀌어요"><canvas class="fgc" id="fvC" data-fig="'+k+'"></canvas><span id="fvM"></span></button><div class="fvC"><b id="fvN"></b><span id="fvD"></span></div><div class="fvG" style="grid-template-columns:repeat('+F.S.length+',minmax(0,1fr))">'+F.S.map(function(s,i){return '<button data-fs="'+i+'" class="'+(s[3]?'key':'')+'" aria-label="'+(i+1)+'. '+esc(s[0])+'">'+(i+1)+'</button>';}).join('')+'</div><small>일반적인 자세예요. 코치님 말씀이 먼저예요.</small></div>';
+  o.classList.add('on');fvHand();if(!figOn){figOn=1;requestAnimationFrame(figLoop);}}
+function fvHand(){[].forEach.call(document.querySelectorAll('#fv [data-fh]'),function(b){b.classList.toggle('on',(b.getAttribute('data-fh')==='L')===FV.l);});}
+function fvClick(e){var b=e.target.closest('button');if(!b||!FV)return;var v;if(b.hasAttribute('data-fx')){$('fv').classList.remove('on');$('fv').innerHTML='';FV=null;return;}
+  if(v=b.getAttribute('data-fh')){FV.l=v==='L';fvHand();return;}
+  if((v=b.getAttribute('data-fs'))!==null){FV.m='still';FV.i=+v;FV.s={t:FV.F.S[+v][2],hold:0,nx:0};return;}
+  FV.m=FV.m==='slow'?'play':'slow';FV.s={t:0,hold:.4,nx:0};}
+function fvTick(cv,dt){if(!FV)return;var F=FV.F,s=FV.s;if(FV.m!=='still')ME.tick(F,s,dt,FV.m==='slow');ME.draw(cv,F,s.t,cv.clientWidth,cv.clientHeight,FV.l,{still:FV.m==='still'||s.hold>0});
+  var i=FV.m==='still'?FV.i:ME.stepAt(F,s.t),id=FV.m+i;if(id===FV.id)return;FV.id=id;[].forEach.call(document.querySelectorAll('#fv [data-fs]'),function(b,j){b.classList.toggle('on',j===i);});
+  $('fvM').textContent={slow:'천천히',play:'보통',still:'멈춤'}[FV.m];$('fvM').className=FV.m==='play'?'':'y';$('fvN').textContent=FV.m==='play'?'그림을 누르면 천천히':F.S[i][0];$('fvD').textContent=FV.m==='play'?'숫자를 누르면 그 순간에 멈춰요':F.S[i][1];}
+var DV={'그립 바꾸기':['grip'],'그립 전환':['grip'],'오버헤드 빈 스윙':['clearsw'],'클리어 빈 스윙':['clearsw'],'셔틀 튕기기':['bounce'],'뒤로 가기 스텝':['backstep'],'숏서브 동작':['ssv'],'네트 앞 런지':['netlunge'],'스플릿 스텝':['split'],'드라이브 빈 스윙':['drivesw'],'스플릿 반응':['splitr'],'클리어 → 드롭 빈 스윙':['cdsw'],'리시브 푸시 동작':['pushsw'],'스매시 빈 스윙':['smashsw'],'수비 블록 동작':['blocksw'],'랜덤 스텝':['fall'],
+ '몸풀기':['pushsw','net'],'하이클리어 반코트':['clearsw','clear'],'숏서브':['ssv','serve'],'게임':['','game'],'클리어 주고받기':['clearsw','clear'],'드롭 맛보기':['dropsw','drop'],'서브와 리시브':['ssv','sr'],'헤어핀 주고받기':['netlunge','net'],'드라이브':['drivesw','drive'],'둘이서 자리 바꾸기':['','rot'],'클리어와 드롭 섞기':['cdsw','mix'],'스텝 피딩':['fall','feed'],'3구까지만':['ssv','three'],'스매시와 블록':['smashsw','smb'],'드라이브 공방':['drivesw','drive2']};
 function visHtml(name,small){var v=DV[name];if(!v)return '';var h='';
   if(v[1])h+='<div class="fig">'+ctSvg(v[1],small?300:330)+'</div>';
-  if(v[0])h+='<div class="fig">'+figSvg(v[0],small?(v[1]?110:170):170)+'</div>';
-  if(v[1])h+='<div class="lgd"><i style="background:var(--ac)"></i>나<i style="background:#5aa2ff"></i>짝<i style="background:#fff"></i>셔틀 (크면 높은 공)</div>';
+  if(v[0])h+='<div class="fig">'+figSvg(v[0],v[1]?120:170)+'</div>';
+  if(v[1])h+='<div class="lgd"><i style="background:var(--ac)"></i>나<i style="background:#5aa2ff"></i>짝<i style="background:#fff"></i>셔틀 · 아래는 옆에서 본 높이</div>';
   return h;}
+
+/* 배우기의 기초 기술·스텝 카드에도 맞는 동작 그림 */
+var CARDFIG={tech:{'포핸드 그립':'grip','백핸드 그립':'grip','준비 자세':'ready','하이클리어':'clearsw','드롭':'dropsw','스매시':'smashsw','숏서브':'ssv','롱서브':'lserve','헤어핀':'netlunge','푸시':'pushsw','드라이브':'drivesw','블록':'blocksw','리프트':'liftsw','백핸드 클리어':'bhclear','라운드 더 헤드':'rth','백핸드 드라이브':'bhdrive','점프 스매시':'jumpsm'},
+ feet:{'스플릿 스텝':'split','앞으로 런지':'ffront','뒤로 가는 스텝':'fback','사이드 스텝':'fside','체이스 스텝':'shuffle','앱 랜덤 스텝 활용':'fall','라운드 더 헤드':'rth','시저스 점프':'scissor','쉐도우 6방향':'fall','점프 착지 후 첫발':'splitr'}};
+LIB.forEach(function(c){var m=CARDFIG[c.id];if(m)c.it.forEach(function(x){if(!x[7]&&m[x[1]])x[7]=m[x[1]];});});
 
 /* ---------- 화면: 오늘 ---------- */
 var view='vToday';
