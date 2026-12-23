@@ -6,22 +6,25 @@ function streak(){var s={};logs().forEach(function(x){s[x.date]=1;});var d=new D
 function rToday(){
   var b=block(),w=week(),p=me(),its=items(H.place),st=streak();
   var h='<div class="top"><div class="brand">콕이<span>랑</span></div><button class="pill" id="tWho">'+(H.who==='wife'?'아내':'남편')+' · '+esc(p.lv)+'</button></div>';
-  h+='<div class="hero">'+kok(60)+'<div class="bub"><b>'+(w%8+1)+'주차 · '+esc(b.n)+'</b>'+hello()+(st>1?'. '+st+'일째 연속이에요!':'. 오늘 훈련을 시작해 볼까요?')+'</div></div>';
+  var co=coachLast();
+  h+='<div class="hero">'+kok(60)+'<div class="bub"><b>'+(w%8+1)+'주차 · '+esc(b.n)+'</b>'+(co?'<span class="coT">코치님 말씀'+(co.n?' · '+co.n+'번 지켰어요':'')+'</span>'+esc(co.t):hello()+(st>1?'. '+st+'일째 연속이에요!':'. 오늘 훈련을 시작해 볼까요?'))+'</div></div>';
   if(week()>=8){var nx=NEXTLV[p.lv]||p.lv;h+='<button class="tcard" id="tNext" style="background:var(--card2)"><span class="ic">'+ic('check')+'</span><span><small>8주 계획을 마쳤어요</small><b>'+(nx!==p.lv?nx+'급 계획으로 올라가기':p.lv+'급 계획 다시, 더 빠르게')+'</b><span class="t">누르면 1주차부터 새로 시작해요</span></span></button>';}
-  h+='<div class="goal"><small>이번 주 목표 하나</small><div>'+esc(b.goal)+'</div></div>';
+  h+='<div class="goal"><small>이번 주 목표 하나 · '+(mixWeek()?'섞어서 하는 주':'순서대로 하는 주')+'</small><div>'+esc(b.goal)+'</div></div>';
   h+='<div class="seg seg3"><button data-pl="stretch" class="'+(H.place==='stretch'?'on':'')+'">'+ic('shield')+'스트레칭 '+totMin('stretch')+'분</button><button data-pl="home" class="'+(H.place==='home'?'on':'')+'">'+ic('home')+'집 '+totMin('home')+'분</button><button data-pl="court" class="'+(H.place==='court'?'on':'')+'">'+ic('court')+'코트 '+totMin('court')+'분</button></div>';
   var sm=H.place==='stretch';
   h+='<div class="list'+(sm?' l2':'')+'">'+its.map(function(x,i){return '<button class="row" data-ti="'+i+'">'+(sm?'':'<span class="ic">'+ic(x.ic)+'</span>')+'<span class="n">'+esc(x.n)+(DV[x.n]&&!sm?'<small class="see">'+ic('eye')+'보기</small>':'')+'</span><span class="m">'+x.min+'분</span></button>';}).join('')+'</div>';
   h+='<button class="big" id="tGo">'+ic('play')+(sm?'스트레칭 시작':'콕이랑 시작')+'</button>';
   var pa=(typeof mmAlerts==='function'?mmAlerts():[]).filter(function(x){return x.indexOf('아픈')>=0;});if(pa.length)h+='<div class="mmAl"><div>'+esc(pa[0])+'</div></div>';
+  var due=tsDue();if(due)h+=tsCard();
   if(INST&&!isApp())h+='<button class="tcard" id="tInst" style="background:var(--card2)"><span class="ic">'+ic('home')+'</span><span><small>주소창 없이 전체 화면으로</small><b>콕이랑 앱으로 설치</b></span></button>';
   var tc=todayCard(),tg=libGet(tc[0],tc[1]);
-  h+='<button class="tcard" data-tc="'+tc[0]+':'+tc[1]+'"><span class="ic">'+ic(tg.c.ic)+'</span><span><small>오늘의 카드 · '+esc(tg.c.n)+'</small><b>'+esc(tg.x[1])+'</b><span class="t">'+esc(tg.x[2])+'</span></span></button>';
+  h+='<button class="tcard'+(due?' tcL':'')+'" data-tc="'+tc[0]+':'+tc[1]+'"><span class="ic">'+ic(tg.c.ic)+'</span><span><small>오늘의 카드 · '+esc(tg.c.n)+'</small><b>'+esc(tg.x[1])+'</b><span class="t">'+esc(tg.x[2])+'</span></span></button>';
   $('vToday').innerHTML=h;
 }
 $('vToday').onclick=function(e){var b=hb(e);if(!b)return;
   var pl=b.getAttribute('data-pl');if(pl){if(pl!=='stretch')H.prevPlace=pl;H.place=pl;hSave();rToday();return;}
   if(b.id==='tGo'){runStart();return;}
+  if(tsClick(b))return;
   var ti=b.getAttribute('data-ti');if(ti!==null){itemSheet(items(H.place)[+ti]);return;}
   if(b.id==='tWho'){go('vMe');return;}
   if(b.id==='tInst'){instGo();return;}
@@ -39,11 +42,13 @@ function rLog(){
   for(var i=0;i<28;i++){var d=new Date(t);d.setDate(t.getDate()+i);var k=dkey(d),m=days[k]||0;h+='<i class="'+(m>=45?'d2':m>0?'d1':'')+(k===dkey(new Date())?' t':'')+'"></i>';}
   h+='</div></div>';
   h+='<div class="two" style="gap:8px"><button id="lAdd" style="padding:13px">'+ic('pen')+'<small>쓰기</small></button><button id="lSend" style="padding:13px">'+ic('send')+'<small>보내기</small></button><button id="lRecv" style="padding:13px">'+ic('recv')+'<small>받기</small></button></div>';
+  h+=tsLogCard();
   h+='<div class="card log">'+(a.length?a.slice(0,30).map(function(x){var dd=String(x.date).split('-');
      return '<button data-id="'+esc(x.id)+'"><span class="dt">'+(+dd[2]||'')+'<small>'+(+dd[1]||'')+'월</small></span><span class="bd"><b>'+(x.who==='wife'?'아내':x.who==='me'?'남편':'')+' · '+esc(x.min)+'분 '+({y:'😀',h:'🙂',n:'😣'}[x.g]||'')+'</b><span>'+esc(x.coach?'코치님: '+x.coach:(x.good||x.next||x.goal||''))+'</span></span></button>';}).join(''):'<div class="muted" style="padding:16px 0">아직 기록이 없어요. 훈련이 끝나면 자동으로 쓰는 화면이 나와요.</div>')+'</div>';
   $('vLog').innerHTML=h;
 }
 $('vLog').onclick=function(e){var b=hb(e);if(!b)return;
+  if(tsClick(b))return;
   if(b.id==='lAdd'){logForm(null,{});return;}
   if(b.id==='lSend'){logSend();return;}
   if(b.id==='lRecv'){logRecv();return;}
@@ -81,6 +86,7 @@ $('vLearn').onclick=function(e){var b=hb(e);if(!b)return;var c=b.getAttribute('d
   if(k!==null){if(k.indexOf(':')>0){var z=k.split(':');cardSheet(z[0],+z[1]);}else cardSheet(libCat,+k);}};
 $('vLearn').addEventListener('input',function(e){if(e.target.id==='lbQ'){libQ=e.target.value;$('lbRes').innerHTML=libResHtml();}});
 $('pn').onclick=function(e){var b=hb(e);if(!b||b.disabled)return;
+  if(tsClick(b))return;
   var mm=b.getAttribute('data-mm');if(mm){var q=mm.split(':'),m=mmGet();if(q[0]==='sh')m.sh=Math.max(0,m.sh+(+q[1]));else if(q[0]==='pain'){var dd=daysSince(m.pain[q[1]]);if(dd>=0&&dd<=3)delete m.pain[q[1]];else m.pain[q[1]]=dkey(new Date());}else m[q[0]]=dkey(new Date());lsSet('kokMemo',m);mmSheet();if(view==='vTool')rTool();if(view==='vToday')rToday();return;}
   if(b.id==='bkGo'&&BKIN){Object.keys(BKIN.data).forEach(function(k){if(BKK.indexOf(k)>=0)localStorage.setItem(k,BKIN.data[k]);});location.reload();return;}
   if(b.id==='gmDel'){if(!b.getAttribute('data-c')){b.setAttribute('data-c','1');b.textContent='한 번 더 누르면 지워요';return;}var G=lsGet('kokGames',[]);G.splice(+b.getAttribute('data-gi'),1);lsSet('kokGames',G);sheetX();rTool();return;}
@@ -97,7 +103,7 @@ $('pn').onclick=function(e){var b=hb(e);if(!b||b.disabled)return;
   if(b.id==='fDel'){if(b.getAttribute('data-c')!=='1'){b.setAttribute('data-c','1');b.textContent='한 번 더 누르면 삭제';return;}var id=LG.id;logsSave(logs().filter(function(x){return x.id!==id;}));sheetX();rLog();return;}
   if(b.id==='sCp'){var t=$('sTx').value;try{navigator.clipboard.writeText(t).then(function(){b.textContent='복사했어요';},function(){$('sTx').select();b.textContent='길게 눌러 복사';});}catch(x){$('sTx').select();}return;}
   if(b.id==='sIn'){var v=$('sTx').value.trim(),p=v.indexOf('배드민턴기록:');try{var arr=JSON.parse(p>=0?v.slice(p+7):v),a=logs(),n=0;
-      (Array.isArray(arr)?arr:[]).forEach(function(x){if(x&&typeof x.id==='string'&&typeof x.date==='string'&&!a.some(function(y){return y.id===x.id;})){a.push({id:x.id,date:x.date.slice(0,10),min:+x.min||0,goal:String(x.goal||''),g:String(x.g||''),coach:String(x.coach||''),good:String(x.good||''),next:String(x.next||''),link:String(x.link||''),who:(x.who==='wife'||x.who==='me')?x.who:'',ts:+x.ts||0});n++;}});
+      (Array.isArray(arr)?arr:[]).forEach(function(x){if(x&&typeof x.id==='string'&&typeof x.date==='string'&&!a.some(function(y){return y.id===x.id;})){a.push({id:x.id,date:x.date.slice(0,10),min:+x.min||0,goal:String(x.goal||''),g:String(x.g||''),coach:String(x.coach||''),good:String(x.good||''),next:String(x.next||''),link:String(x.link||''),cg:String(x.cg||''),ck:String(x.ck||''),who:(x.who==='wife'||x.who==='me')?x.who:'',ts:+x.ts||0});n++;}});
       logsSave(a);b.textContent=n+'개 가져왔어요';rLog();}catch(x){b.textContent='읽을 수 없어요';}return;}
 };
 function logSend(){var mine=logs().filter(function(x){return !x.who||x.who===H.who;});LG=null;
@@ -148,7 +154,7 @@ function instGo(){if(INST){INST.prompt();INST.userChoice.then(function(){INST=nu
   else if(ios)h+='<ol class="steps"><li>사파리 아래쪽 <b>공유 버튼</b>(네모에 위 화살표)을 눌러요</li><li><b>홈 화면에 추가</b>를 눌러요</li><li>오른쪽 위 <b>추가</b>를 누르면 끝이에요</li></ol><div class="muted" style="text-align:left">아이폰은 사파리에서만 설치할 수 있어요.</div>';
   else h+='<div class="miss" style="background:var(--card2)"><b style="color:var(--ac)">설치 창이 안 뜨면</b>이미 설치되어 있을 때가 많아요. 크롬은 이미 설치된 앱의 설치 창은 다시 띄우지 않아요. 홈 화면이나 앱 목록에서 콕이랑 아이콘을 찾아 열어 보세요.</div><div class="lab">아이콘이 없다면</div><ol class="steps"><li>크롬 오른쪽 위 <b>⋮ 메뉴</b>를 눌러요</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요</li><li><b>설치</b>를 누르면 끝이에요</li></ol>';
   sheet(h);}
-var BKK=['kokiran','bhubLog','kokQ','kokT','kokStar','kokGames','kokPair','kokSB','kokCnt','kokMemo'];
+var BKK=['kokiran','bhubLog','kokQ','kokT','kokStar','kokGames','kokPair','kokSB','kokCnt','kokMemo','kokTest','kokTestD'];
 function bkSave(){var o={app:'kokiran',v:1,at:new Date().toISOString(),data:{}};BKK.forEach(function(k){var v=localStorage.getItem(k);if(v!=null)o.data[k]=v;});
   var blob=new Blob([JSON.stringify(o)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kokiran-backup-'+dkey(new Date())+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
   sheet('<div class="pnH"><h3>백업 파일 저장</h3><button class="chip" data-x="1">닫기</button></div><div>파일이 내려받기 폴더에 저장돼요. 파일이 안 보이면 아래 글자를 길게 눌러 복사해 메모에 붙여 두어도 돼요.</div><textarea class="sbIn" rows="4" style="text-align:left;font-size:12px" readonly>'+esc(JSON.stringify(o))+'</textarea>');}

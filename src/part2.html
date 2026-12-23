@@ -214,17 +214,52 @@ function mon(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDa
 function startD(){if(!H.start){H.start=dkey(mon(new Date()));hSave();}var a=H.start.split('-');return new Date(+a[0],+a[1]-1,+a[2]);}
 function week(){return Math.max(0,Math.round((mon(new Date())-startD())/(7*864e5)));}
 function block(){return PLAN[planKey()][Math.floor(week()/2)%4];}
+/* 2주 묶음: 첫 주는 정해진 순서로, 둘째 주는 섞어서 */
+function mixWeek(){return week()%2===1;}
+var WK1={'클리어 → 드롭 빈 스윙':'클리어 10번, 그다음 드롭 10번. 준비 자세는 똑같이','클리어와 드롭 섞기':'먼저 클리어만 10번, 다음에 드롭만 10번','둘이서 자리 바꾸기':'천천히. 공격은 앞뒤, 수비는 좌우'};
+// 둘째 주: [한 줄 안내, 불러 줄 말(집에서만)]
+var WK2={
+ '그립 바꾸기':['부르는 그립으로 바로 바꿔 잡아요',['포핸드','백핸드']],
+ '그립 전환':['부르는 그립으로 바로 바꿔 잡아요',['포핸드','백핸드']],
+ '오버헤드 빈 스윙':['그립을 새로 잡고 한 번씩 휘둘러요'],
+ '셔틀 튕기기':['라켓 앞면과 뒷면으로 번갈아 톡톡'],
+ '스플릿 반응':['살짝 뛰고 부르는 쪽으로 첫발',['왼쪽','오른쪽','앞','뒤']],
+ '스플릿 스텝':['살짝 뛰고 부르는 쪽으로 첫발',['왼쪽','오른쪽','앞','뒤']],
+ '클리어 빈 스윙':['뒤로 가서 휘두르고 가운데로 돌아와요'],
+ '클리어 → 드롭 빈 스윙':['준비 자세는 똑같이, 부르는 공으로 휘둘러요',['클리어','드롭']],
+ '뒤로 가기 스텝':['부르는 쪽 뒤로 갔다가 가운데로',['뒤 왼쪽','뒤 오른쪽']],
+ '숏서브 동작':['서브를 넣고 바로 라켓을 들어 준비해요'],
+ '네트 앞 런지':['부르는 쪽 앞으로 뻗고 돌아와요',['앞 왼쪽','앞 오른쪽']],
+ '리시브 푸시 동작':['부르는 대로 밀거나 살짝 놓아요',['푸시','헤어핀']],
+ '드라이브 빈 스윙':['부르는 쪽으로 짧게 끊어요',['포핸드','백핸드']],
+ '스매시 빈 스윙':['공격이면 스매시, 수비면 블록 자세',['공격','수비']],
+ '수비 블록 동작':['부르는 쪽으로 면만 대요',['포핸드','백핸드']],
+ '하이클리어 반코트':['클리어를 치다가 낮은 공은 드라이브로'],
+ '클리어 주고받기':['길이와 방향을 바꿔 가며, 옆으로 서서'],
+ '숏서브':['가운데와 바깥쪽을 번갈아 20개씩'],
+ '서브와 리시브':['푸시와 헤어핀을 섞어요. 5분마다 교대'],
+ '헤어핀 주고받기':['곧게 한 번, 대각선으로 한 번'],
+ '드라이브':['포핸드와 백핸드 쪽으로 섞어 보내요'],
+ '드라이브 공방':['몸쪽과 옆을 섞어요. 뜨면 공격'],
+ '스매시와 블록':['스매시 사이에 드롭을 섞어요'],
+ '스텝 피딩':['어디로 줄지 모르게 섞어서, 10개씩 교대'],
+ '둘이서 자리 바꾸기':['한 명이 공격, 수비를 외치면 바로 바꿔요']
+};
+var ORD_SEC=60;
+function stepSec(ord){var L=LV[me().lv]||LV.D;return L.sets*L.work+(L.sets-1)*L.rest+(ord?ORD_SEC+L.rest:0);}
 var STR_PICK=[0,1,2,4,8,10];
 function items(place){
   if(place==='stretch'){var sc=LIB.filter(function(c){return c.id==='stretch';})[0];
     return STR_PICK.map(function(i){var x=sc.it[i],st=String(x[3]).split('|');return {k:'do',ic:'shield',n:x[1].replace('운동 전: ',''),min:1,cue:st.slice(0,2).join(' · '),v:x[5]||'warmup',fig:x[7]||'',nr:1};});}
-  var b=block(),L=LV[me().lv]||LV.D;
+  var b=block(),mx=mixWeek();
   return b[place].map(function(it){
-    if(it[0]==='step')return {k:'step',ic:'step',n:'랜덤 스텝',min:Math.round(L.sets*(L.work+L.rest)/60),cue:'켜진 칸으로 가서 치는 동작, 그리고 가운데로',v:'footwork'};
-    return {k:'do',ic:it[1],n:it[2],min:it[3],cue:it[4],v:it[5]};
+    if(it[0]==='step')return {k:'step',ic:'step',n:'랜덤 스텝',ord:!mx,sec:stepSec(!mx),min:Math.round(stepSec(!mx)/60),cue:(mx?'':'처음 1분은 순서대로, 그다음 랜덤. ')+'켜진 칸으로 가서 치고 가운데로',v:'footwork'};
+    var w=mx?WK2[it[2]]:WK1[it[2]]?[WK1[it[2]]]:null;
+    return {k:'do',ic:it[1],n:it[2],min:it[3],cue:w?w[0]:it[4],v:it[5],mx:w&&w[1]&&place==='home'?w[1]:null};
   });
 }
-function totMin(place){return items(place).reduce(function(a,x){return a+x.min;},0);}
+/* 쉬는 시간까지 더한 실제 시간 */
+function totMin(place){var a=items(place);return Math.round(a.reduce(function(s,x,i){return s+(x.sec||x.min*60)+(i<a.length-1&&!x.nr?60:0);},0)/60);}
 
 /* ---------- 소리 ---------- */
 var ac=null,koV=null,ttsOk=('speechSynthesis' in window);

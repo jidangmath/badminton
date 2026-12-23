@@ -3,9 +3,9 @@
 var NM=['앞 왼쪽','앞','앞 오른쪽','왼쪽','','오른쪽','뒤 왼쪽','뒤','뒤 오른쪽'];
 var R=null;
 function build(custom){
-  var its=custom||items(H.place),L=LV[me().lv]||LV.D,sg=[{t:'ready',sec:6}];
+  var its=custom||items(H.place),L=LV[me().lv]||LV.D,sg=[{t:'ready',sec:!custom&&H.place!=='stretch'&&coachLast()?10:6}];
   its.forEach(function(x,i){
-    if(x.k==='step'){for(var s=0;s<L.sets;s++){sg.push({t:'step',it:i,x:x,sec:L.work,set:s+1,of:L.sets});if(s<L.sets-1)sg.push({t:'breath',it:i,sec:L.rest,set:s+2,of:L.sets});}}
+    if(x.k==='step'){if(x.ord){sg.push({t:'step',ord:1,it:i,x:x,sec:ORD_SEC,set:0,of:L.sets});sg.push({t:'breath',it:i,sec:L.rest,set:1,of:L.sets});}for(var s=0;s<L.sets;s++){sg.push({t:'step',it:i,x:x,sec:L.work,set:s+1,of:L.sets});if(s<L.sets-1)sg.push({t:'breath',it:i,sec:L.rest,set:s+2,of:L.sets});}}
     else sg.push({t:'do',it:i,x:x,sec:x.min*60});
     if(i<its.length-1&&!x.nr)sg.push({t:'rest',it:i,sec:60,nx:its[i+1]});
   });
@@ -19,12 +19,13 @@ function runStart(custom){
 function runStop(){if(!R)return;clearInterval(R.timer);R=null;$('run').classList.remove('on');wake(false);try{speechSynthesis.cancel();}catch(e){}}
 function seg(){return R.sg[R.i];}
 function segNext(){
-  R.i++;R.lit=-1;
+  R.i++;R.lit=-1;R.mxW='';R.oi=0;
   if(R.i>=R.sg.length&&R.stretch){runStop();H.place=H.prevPlace||'home';hSave();go('vToday');say('몸이 풀렸어요. 이제 훈련을 시작해 볼까요?');return;}
   if(R.i>=R.sg.length){var mins=Math.max(5,Math.round(R.el/60/5)*5),its=R.its;runStop();afterShow(mins,its);return;}
   var s=seg();R.left=s.sec;R.end=Date.now()+s.sec*1000;R.cueT=Date.now()+600;
-  if(s.t==='ready'){if(R.custom){R.end=Date.now()+3000;R.left=3;say('따라 하기. '+R.its[0].n);}else if(R.stretch)say('스트레칭부터 해요. 천천히, 아프지 않게.');else say('콕이랑 시작해요. 이번 주 목표는, '+block().goal+'.');}
-  else if(s.t==='step'){beep(1200);vib(120);say(s.set===1?'랜덤 스텝 '+s.of+'세트. 시작':s.set+'세트 시작');}
+  if(s.x&&s.x.mx)R.mxT=Date.now()+7000;
+  if(s.t==='ready'){if(R.custom){R.end=Date.now()+3000;R.left=3;say('따라 하기. '+R.its[0].n);}else if(R.stretch)say('스트레칭부터 해요. 천천히, 아프지 않게.');else {var co=coachLast();say('콕이랑 시작해요. 이번 주 목표는, '+block().goal+'.'+(co?' 코치님 말씀, '+co.t:''));}}
+  else if(s.t==='step'){beep(1200);vib(120);say(s.ord?'순서 스텝 1분. 천천히, 정해진 순서로':s.set===1?'랜덤 스텝 '+s.of+'세트. 시작':s.set+'세트 시작');}
   else if(s.t==='do'){beep(880);vib(150);say(s.x.n+', '+s.x.min+'분. '+s.x.cue);}
   else if(s.t==='breath'){beep(500);R.tip=TIPS[deck('kokT',TIPS.length)];say('숨 고르기. '+R.tip[1]+'. '+R.tip[2]);}
   else if(s.t==='rest'){beep(500);newQ();say('쉬는 시간이에요. '+R.q.sit+' '+R.q.ask);}
@@ -37,19 +38,27 @@ function tick(){
   if(Math.ceil(left)!==Math.ceil(R.left)){
     var c=Math.ceil(left);
     if(s.t!=='step'&&c<=3&&c>0)beep(600);
-    if(s.t==='do'&&c===30&&s.sec>90)say('30초 남았어요');
+    if(s.t==='do'&&!s.x.mx&&c===30&&s.sec>90)say('30초 남았어요');
     if(s.t==='do'&&s.sec>=300&&c>40&&(s.sec-c)%180===0)say('목표 하나, '+block().goal);
     R.el++;
   }
   R.left=left;
-  if(s.t==='step'&&now>=R.cueT){stepCue();R.cueT=now+R.iv*1000;}
-  if(s.t==='step'&&R.lit>=0&&now>=R.cueT-R.iv*300){R.lit=-1;litDraw();}
+  var iv=s.ord?R.iv+.5:R.iv;
+  if(s.t==='step'&&now>=R.cueT){stepCue();R.cueT=now+iv*1000;}
+  if(s.x&&s.x.mx&&now>=R.mxT&&left>2)mixCall();
+  if(s.t==='step'&&R.lit>=0&&now>=R.cueT-iv*300){R.lit=-1;litDraw();}
   if(left<=0){segNext();return;}
   var t=$('rT');if(t)t.textContent=fmt(left);
   var p=document.querySelector('.prog i.c');if(p)p.style.setProperty('--p',Math.round((1-left/s.sec)*100)+'%');
 }
 function targets(){return me().shape===6?[0,2,3,5,6,8]:[0,1,2,3,5,6,7,8];}
-function stepCue(){var t=targets().filter(function(x){return x!==R.last;}),c=pick(t);R.last=c;
+/* 순서 스텝: 앞 왼쪽부터 시계 방향 */
+var ORD=[0,1,2,5,8,7,6,3];
+function ordNext(){var t=targets(),o=ORD.filter(function(x){return t.indexOf(x)>=0;});return o[R.oi++%o.length];}
+/* 섞어서: 할 동작을 불러 준다. 같은 말은 두 번까지만 이어진다 */
+function mixCall(){var m=seg().x.mx,h=R.mxH||[],w;do{w=pick(m);}while(h[0]===w&&h[1]===w);R.mxH=[w,h[0]];R.mxW=w;R.mxT=Date.now()+(me().lv==='초심'?6000:5000);
+  beep(784,0,.08);say(w);var e=$('rMx');if(e){e.textContent=w;e.classList.remove('go');void e.offsetWidth;e.classList.add('go');}}
+function stepCue(){var t=targets().filter(function(x){return x!==R.last;}),c=seg().ord?ordNext():pick(t);R.last=c;
   var go=function(){if(!R||R.pause||seg().t!=='step')return;R.lit=c;hmOn(false);litDraw();var f=[988,784,587][Math.floor(c/3)],pn=[-.8,0,.8][c%3];
     beep(f,pn,.07);if(H.split!==false)setTimeout(function(){beep(f,pn,.07);},110);if(H.voice&&R.iv>=2)say(NM[c]);};
   if(H.split===false){go();return;}
@@ -61,10 +70,10 @@ function litDraw(){var cs=document.querySelectorAll('#rCt .c');[].forEach.call(c
 function progHtml(){var h='',n=0;R.sg.forEach(function(s,i){if(s.t==='breath'||s.t==='ready')return;h+='<i class="'+(i<R.i?'d':i===R.i?'c':'')+'"></i>';});return h;}
 function draw(){
   var s=seg(),h='';$('rProg').innerHTML=progHtml();
-  if(s.t==='ready'){h=R.custom?kok(110)+'<div class="rKind">따라 하기</div><div class="rName">'+esc(R.its[0].n)+'</div><div class="rTime" id="rT">0:03</div>':kok(110)+'<div class="rKind">오늘의 훈련 · '+(H.place==='home'?'집':'코트')+'</div><div class="rName">'+esc(block().goal)+'</div><div class="rTime" id="rT">'+fmt(s.sec)+'</div><div class="rCue">이번 주에는 이것 하나만 생각해요</div>';}
-  else if(s.t==='step'){h='<div class="rKind">랜덤 스텝 · '+s.set+' / '+s.of+'세트</div><div class="rTime" id="rT" style="font-size:52px">'+fmt(s.sec)+'</div><div class="ct'+(me().shape===6?' six':'')+'" id="rCt">'+'<div class="c"></div>'.repeat(4)+'<div class="c" style="border:0"></div>'+'<div class="c"></div>'.repeat(4)+'<div class="hm"><span id="spT">땅</span></div></div><div class="spd"><button data-sp="1">'+ic('minus')+'느리게</button><b id="spV">'+R.iv.toFixed(2).replace(/0$/,'')+'초</b><button data-sp="-1">'+ic('plus')+'빠르게</button></div><button class="chip" id="spS" style="margin:8px auto 0;display:block">땅 · 따닥 '+(H.split===false?'끔':'켬')+'</button>';}
+  if(s.t==='ready'){h=R.custom?kok(110)+'<div class="rKind">따라 하기</div><div class="rName">'+esc(R.its[0].n)+'</div><div class="rTime" id="rT">0:03</div>':kok(110)+'<div class="rKind">오늘의 훈련 · '+(H.place==='home'?'집':'코트')+'</div><div class="rName">'+esc(block().goal)+'</div><div class="rTime" id="rT">'+fmt(s.sec)+'</div><div class="rCue">'+(H.place!=='stretch'&&coachLast()?'<span class="coT">코치님 말씀</span>'+esc(coachLast().t):'이번 주에는 이것 하나만 생각해요')+'</div>';}
+  else if(s.t==='step'){h='<div class="rKind">'+(s.ord?'순서 스텝 · 천천히':'랜덤 스텝 · '+s.set+' / '+s.of+'세트')+'</div><div class="rTime" id="rT" style="font-size:52px">'+fmt(s.sec)+'</div><div class="ct'+(me().shape===6?' six':'')+'" id="rCt">'+'<div class="c"></div>'.repeat(4)+'<div class="c" style="border:0"></div>'+'<div class="c"></div>'.repeat(4)+'<div class="hm"><span id="spT">땅</span></div></div><div class="spd"><button data-sp="1">'+ic('minus')+'느리게</button><b id="spV">'+R.iv.toFixed(2).replace(/0$/,'')+'초</b><button data-sp="-1">'+ic('plus')+'빠르게</button></div><button class="chip" id="spS" style="margin:8px auto 0;display:block">땅 · 따닥 '+(H.split===false?'끔':'켬')+'</button>';}
   else if(s.t==='breath'){var tp=R.tip||TIPS[0];h='<div class="rKind">숨 고르기 · 다음 '+s.set+' / '+s.of+'세트</div><div class="rTime" id="rT" style="font-size:56px">'+fmt(s.sec)+'</div><div class="tipc">'+kok(46)+'<div><small>복식 '+esc(tp[0])+'</small><b>'+esc(tp[1])+'</b><p>'+esc(tp[2])+'</p></div></div><div class="muted">눈을 감고 그 장면을 떠올려 봐요</div>';}
-  else if(s.t==='do'){var n=R.its.indexOf(s.x)+1;h='<div class="rKind">'+n+' / '+R.its.length+'</div>'+(DV[s.x.n]?'<div class="rVis">'+(DV[s.x.n][1]?ctSvg(DV[s.x.n][1],300):figSvg(DV[s.x.n][0],170))+'</div>':s.x.fig&&FIG[s.x.fig]?'<div class="row" style="justify-content:center">'+figSvg(s.x.fig,200)+'</div>':'<div class="row" style="justify-content:center"><span class="ic" style="width:64px;height:64px;border-radius:20px">'+ic(s.x.ic).replace('class="ico"','class="ico" style="width:36px;height:36px"')+'</span></div>')+'<div class="rName">'+esc(s.x.n)+'</div><div class="rTime" id="rT">'+fmt(s.sec)+'</div><div class="rCue">'+esc(s.x.cue)+'</div><div class="rGoal">'+kok(26)+'목표: '+esc(block().goal)+'</div>';}
+  else if(s.t==='do'){var n=R.its.indexOf(s.x)+1;h='<div class="rKind">'+n+' / '+R.its.length+'</div>'+(DV[s.x.n]?'<div class="rVis">'+(DV[s.x.n][1]?ctSvg(DV[s.x.n][1],300):figSvg(DV[s.x.n][0],170))+'</div>':s.x.fig&&FIG[s.x.fig]?'<div class="row" style="justify-content:center">'+figSvg(s.x.fig,200)+'</div>':'<div class="row" style="justify-content:center"><span class="ic" style="width:64px;height:64px;border-radius:20px">'+ic(s.x.ic).replace('class="ico"','class="ico" style="width:36px;height:36px"')+'</span></div>')+'<div class="rName">'+esc(s.x.n)+'</div><div class="rTime" id="rT"'+(s.x.mx?' style="font-size:46px"':'')+'>'+fmt(s.sec)+'</div>'+(s.x.mx?'<div class="rMx" id="rMx">'+esc(R.mxW||'준비')+'</div>':'')+'<div class="rCue">'+esc(s.x.cue)+'</div><div class="rGoal">'+kok(26)+'목표: '+esc(block().goal)+'</div>';}
   else if(s.t==='rest'){h=qHtml(s);}
   $('rBody').innerHTML=h;$('rBody').style.justifyContent=s.t==='rest'?'flex-start':'center';$('rBody').style.overflowY=s.t==='rest'?'auto':'';
   $('rPause').innerHTML=R.pause?ic('play')+'계속':ic('pause')+'잠깐';
@@ -80,7 +89,7 @@ $('rBody').onclick=function(e){var b=hb(e);if(!b||!R)return;var q=b.getAttribute
   if(b.id==='spS'){H.split=H.split===false;hSave();b.textContent='땅 · 따닥 '+(H.split===false?'끔':'켬');return;}
   if(sp){R.iv=Math.min(4.5,Math.max(1,Math.round((R.iv+0.25*sp)*100)/100));me().iv=R.iv;hSave();var v=$('spV');if(v)v.textContent=R.iv.toFixed(2).replace(/0$/,'')+'초';beep(sp>0?520:900,0,.08);return;}
   if(q!==null&&R.qa<0){R.qa=+q;iPick=R.qa;var o=R.q.opts[R.qa],v=iQ(o);var sc=$('rBody').scrollTop;draw();$('rBody').scrollTop=sc;say(({best:'좋은 선택이에요. ',ok:'괜찮지만 더 좋은 선택이 있어요. ',bad:'위험한 선택이에요. '})[v]+R.q.key);}};
-$('rPause').onclick=function(){if(!R)return;if(R.pause){R.pause=false;R.end=Date.now()+R.left*1000;R.cueT=Date.now()+500;}else{R.pause=true;try{speechSynthesis.cancel();}catch(e){}}draw();};
+$('rPause').onclick=function(){if(!R)return;if(R.pause){R.pause=false;R.end=Date.now()+R.left*1000;R.cueT=Date.now()+500;R.mxT=Date.now()+1500;}else{R.pause=true;try{speechSynthesis.cancel();}catch(e){}}draw();};
 $('rNext').onclick=function(){if(R)segNext();};
 $('rX').onclick=function(){if(!R)return;var b=$('rX');if(b.getAttribute('data-c')!=='1'){b.setAttribute('data-c','1');b.style.background='var(--warn)';setTimeout(function(){b.removeAttribute('data-c');b.style.background='';},2500);return;}
   b.removeAttribute('data-c');b.style.background='';if(R.el>=300&&!R.stretch){var mins=Math.max(5,Math.round(R.el/60/5)*5),its=R.its;runStop();afterShow(mins,its);}else runStop();};
@@ -91,7 +100,7 @@ function afterShow(mins,its){
   AF={its:its,step:1};LG={id:'',date:dkey(new Date()),min:mins,goal:block().goal,g:'',coach:'',good:'',next:'',link:'',who:H.who};
   say('수고했어요. 오늘 목표를 지켰는지 눌러 주세요.');afterDraw();$('after').classList.add('on');}
 function afterDraw(){var h='';
-  if(AF.step===1){h='<div class="hero" style="margin-top:6px">'+kok(70)+'<div class="bub"><b>오늘 '+LG.min+'분 훈련 끝</b>수고했어요! 세 가지만 남겨요.</div></div>'+faceHtml(LG.goal,LG.g)+fieldsHtml(LG)+'<button class="big" id="aSave">'+ic('check')+'저장하고 영상 보기</button><button class="ghost" id="aSkip">기록 없이 넘어가기</button>';}
+  if(AF.step===1){h='<div class="hero" style="margin-top:6px">'+kok(70)+'<div class="bub"><b>오늘 '+LG.min+'분 훈련 끝</b>수고했어요! 세 가지만 남겨요.</div></div>'+faceHtml(LG.goal,LG.g)+coachAsk()+fieldsHtml(LG)+'<button class="big" id="aSave">'+ic('check')+'저장하고 영상 보기</button><button class="ghost" id="aSkip">기록 없이 넘어가기</button>';}
   else{var seen={},vs=[];AF.its.forEach(function(x){if(x.v&&!seen[x.v]){seen[x.v]=1;vs.push(x.v);}});
     var nb=PLAN[planKey()][Math.floor((week()+1)/2)%4];
     h='<div class="hero" style="margin-top:6px">'+kok(70)+'<div class="bub"><b>콕이의 한마디</b>오늘 한 동작을 영상으로 한 번 더 보면 다음 훈련이 훨씬 쉬워져요.</div></div>';
@@ -100,7 +109,7 @@ function afterDraw(){var h='';
     h+='<div class="card"><div class="lab" style="margin-top:0">다음 훈련</div><b>'+(H.place==='home'?'코트에 가면 코트 '+totMin('court')+'분':'집에서 '+totMin('home')+'분')+'</b>'+(week()%2?'<div class="gS">다음 주부터: '+esc(nb.n)+'</div>':'')+'</div>';
     h+='<button class="big" id="aDone">마치기</button>';}
   $('aBody').innerHTML=h;$('aBody').scrollTop=0;}
-$('aBody').onclick=function(e){var b=hb(e);if(!b)return;var g=b.getAttribute('data-g');
+$('aBody').onclick=function(e){var b=hb(e);if(!b)return;if(coachPick(b))return;var g=b.getAttribute('data-g');
   if(g){LG.g=g;[].forEach.call($('fG').children,function(c){c.classList.toggle('on',c===b);});return;}
   if(b.id==='aSave'){readFields(LG);saveLG();AF.step=2;afterDraw();return;}
   if(b.id==='aSkip'){AF.step=2;afterDraw();return;}
@@ -289,18 +298,22 @@ var CNTD=['숏서브','롱서브','헤어핀','푸시','드롭','스매시','클
 var CT={n:'숏서브',goal:20,ok:0,ng:0,hist:[]};
 function ctLog(){return lsGet('kokCnt',[]);}
 function ctDraw(){var tot=CT.ok+CT.ng,pc=tot?Math.round(CT.ok*100/tot):0;
-  var h='<div class="sbTop">'+xBtn('ctX')+'<b>연습 카운터</b><button class="chip" id="ctU">되돌리기</button></div>';
-  h+='<div class="chips" style="justify-content:center">'+CNTD.map(function(n){return '<button class="chip'+(CT.n===n?' on':'')+'" data-ctn="'+n+'">'+n+'</button>';}).join('')+'</div>';
+  var h='<div class="sbTop">'+xBtn('ctX')+'<b>'+(CT.test?'실력 재기 · '+CT.n:'연습 카운터')+'</b><button class="chip" id="ctU">되돌리기</button></div>';
+  if(!CT.test)h+='<div class="chips" style="justify-content:center">'+CNTD.map(function(n){return '<button class="chip'+(CT.n===n?' on':'')+'" data-ctn="'+n+'">'+n+'</button>';}).join('')+'</div>';
   h+='<div class="ctNum"><b>'+CT.ok+'</b><span>/ '+tot+'</span><small>'+pc+'%'+(CT.goal?' · 목표 '+CT.goal+'개':'')+'</small></div>';
   h+='<div class="ctRow"><button class="ctB ok" data-ct="1">성공</button><button class="ctB ng" data-ct="0">실패</button></div>';
+  if(CT.test){$('ctBody').innerHTML=h+'<div class="muted">20개를 치면 저절로 끝나요</div>';return;}
   h+='<button class="big" id="ctSave"'+(tot?'':' disabled style="opacity:.4"')+'>'+ic('check')+'이번 연습 저장</button>';
   var L=ctLog().filter(function(x){return x.n===CT.n;}).slice(0,10).reverse();
   if(L.length)h+='<div class="card"><div class="lab" style="margin-top:0">'+esc(CT.n)+' 성공률 (최근 '+L.length+'번)</div><div class="ctChart">'+L.map(function(x){var p=Math.round(x.ok*100/Math.max(1,x.ok+x.ng));return '<div><i style="height:'+Math.max(4,p)+'%"></i><b>'+p+'</b><small>'+esc(x.d.slice(5).replace('-','/'))+'</small></div>';}).join('')+'</div></div>';
   $('ctBody').innerHTML=h;}
 $('ctBody').onclick=function(e){var b=hb(e);if(!b||b.disabled)return;var n=b.getAttribute('data-ctn'),c=b.getAttribute('data-ct');
+  if(b.id==='ctX'&&CT.test){tsCountEnd(null);return;}
   if(b.id==='ctX'){$('ct').classList.remove('on');rTool();return;}
   if(n){if(CT.ok+CT.ng&&CT.n!==n){CT.ok=0;CT.ng=0;CT.hist=[];}CT.n=n;ctDraw();return;}
-  if(c!==null){if(c==='1')CT.ok++;else CT.ng++;CT.hist.push(c);beep(c==='1'?988:330,0,.07);vib(c==='1'?30:[30,40,30]);var t=CT.ok+CT.ng;if(CT.goal&&t===CT.goal)say(CT.goal+'개 끝. 성공 '+CT.ok+'개');else if(t%5===0)say(String(CT.ok));ctDraw();return;}
+  if(c!==null){if(c==='1')CT.ok++;else CT.ng++;CT.hist.push(c);beep(c==='1'?988:330,0,.07);vib(c==='1'?30:[30,40,30]);var t=CT.ok+CT.ng;if(CT.goal&&t===CT.goal)say(CT.goal+'개 끝. 성공 '+CT.ok+'개');else if(t%5===0)say(String(CT.ok));
+    if(CT.test&&t>=CT.goal){var TL=ctLog();TL.unshift({d:dkey(new Date()),n:CT.n,ok:CT.ok,ng:CT.ng});lsSet('kokCnt',TL.slice(0,300));tsCountEnd(CT.ok);return;}
+    ctDraw();return;}
   if(b.id==='ctU'){var l=CT.hist.pop();if(l==='1')CT.ok--;else if(l==='0')CT.ng--;ctDraw();return;}
   if(b.id==='ctSave'){var L=ctLog();L.unshift({d:dkey(new Date()),n:CT.n,ok:CT.ok,ng:CT.ng});lsSet('kokCnt',L.slice(0,300));say('저장했어요. 성공률 '+Math.round(CT.ok*100/(CT.ok+CT.ng))+'퍼센트');CT.ok=0;CT.ng=0;CT.hist=[];ctDraw();}};
 
