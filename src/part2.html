@@ -274,7 +274,10 @@ function loadV(){try{var v=speechSynthesis.getVoices();koV=v.filter(function(x){
 if(ttsOk){loadV();try{speechSynthesis.onvoiceschanged=loadV;}catch(e){}}
 function say(t){if(!H.voice||!ttsOk)return;try{var u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';if(koV)u.voice=koV;u.rate=1.1;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 function vib(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
-var wl=null;function wake(on){try{if(on&&navigator.wakeLock&&!wl)navigator.wakeLock.request('screen').then(function(l){wl=l;}).catch(function(){});if(!on&&wl){wl.release();wl=null;}}catch(e){}}
+var wl=null,wOn=false;
+/* 훈련 중 화면 켜 두기. 다른 앱에 다녀오면 풀리므로 돌아왔을 때 다시 켠다 */
+function wake(on){wOn=on;try{if(on&&navigator.wakeLock&&!wl)navigator.wakeLock.request('screen').then(function(l){if(!wOn){l.release();return;}wl=l;l.addEventListener('release',function(){if(wl===l)wl=null;});}).catch(function(){});if(!on&&wl){wl.release();wl=null;}}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;if(wOn)wake(true);try{if(ac&&ac.state!=='running')ac.resume();}catch(e){}});
 
 /* ---------- 상황 문제 (일반 원칙) ---------- */
 var IW=6.1,iPick=-1;
