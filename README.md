@@ -8,4 +8,5 @@
 
 ## 고치는 방법
 - `src/part1~4.html`을 이어 붙이면 앱 본문이 됩니다: `cat src/part*.html > index_artifact.html && python3 src/build_site.py`
+- 동작·그립·발·코트 그림은 `src/part2b.html`에 있습니다. 자세 표(`FIG`)의 숫자를 바꾸면 동작이 바뀝니다.
 - 바꾼 뒤에는 `sw.js`의 `CACHE` 숫자를 올립니다.
