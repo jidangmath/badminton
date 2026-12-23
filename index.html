@@ -13,7 +13,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>콕이랑</title>
-<meta name="claude:search" content="콕이랑: 셔틀콕 캐릭터 콕이가 코치처럼 오늘의 배드민턴 훈련을 안내하는 앱이에요. 급수별(초심·D) 8주 계획에서 집 15분 안팎 또는 코트 1시간 훈련이 나오고, 음성과 큰 타이머로 진행해요. 스텝 연습은 코트 칸이 켜지는 랜덤 풋워크, 쉬는 시간에는 복식 상황 그림 문제를 풀어요. 끝나면 목표 점검·코치님 한마디를 기록하고, 한마디는 다음 훈련 첫 화면에 다시 나와요. 2주마다 실력을 재서 첫날과 비교하고 동작별 추천 영상을 보여 줘요. 처음에 남편·아내만 고르면 되고, 기록 보내기·받기가 있어요. 배우기 탭에 복식 약속·상황·팁·스트레칭 카드가 많고, 상대 자리를 보고 보낼 곳을 누르는 빈 곳 찾기와 상황별 대응 표가 있어요. 진한 초록과 노랑의 깔끔한 화면이에요.">
+<meta name="claude:search" content="콕이랑: 셔틀콕 캐릭터 콕이가 코치처럼 오늘의 배드민턴 훈련을 안내하는 앱이에요. 급수별(초심·D) 8주 계획에서 집 15분 안팎 또는 코트 1시간 훈련이 나오고, 음성과 큰 타이머로 진행해요. 스텝 연습은 코트 칸이 켜지는 랜덤 풋워크, 쉬는 시간에는 복식 상황 그림 문제를 풀어요. 끝나면 목표 점검·코치님 한마디를 기록하고, 한마디는 다음 훈련 첫 화면에 다시 나와요. 2주마다 실력을 재서 첫날과 비교하고 동작별 추천 영상을 보여 줘요. 처음에 남편·아내만 고르면 되고, 기록 보내기·받기가 있어요. 배우기 탭에 복식 약속·상황·팁·스트레칭 카드가 많고, 상대 자리를 보고 보낼 곳을 누르는 빈 곳 찾기와 상황별 대응 표가 있어요. 도구 탭에는 하나 둘 셋 넷 박자에 맞춰 스윙 따라 하기, 내 영상과 동작 그림 나란히 보기, 10개마다 역할을 바꾸는 둘이 하는 미션이 있어요. 진한 초록과 노랑의 깔끔한 화면이에요.">
 <style>
 :root{--bg:#0e261b;--card:#163a29;--card2:#1d4733;--line:#2a5a42;--tx:#f3f7f4;--sub:#9cc4ad;--ac:#ffd23f;--acTx:#2b2200;--warn:#ff8a6b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -224,7 +224,7 @@ nav button{font-size:11.5px}
 .ctChart{display:flex;align-items:flex-end;gap:6px;height:130px;padding-top:16px}.ctChart div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;position:relative}.ctChart i{display:block;width:70%;background:var(--ac);border-radius:5px 5px 0 0}.ctChart b{font-size:11px}.ctChart small{font-size:10px;color:var(--sub)}
 .svWrap{background:#000;border-radius:16px;overflow:hidden;display:flex;justify-content:center;flex:1;min-height:200px;max-height:56dvh}.svWrap video{max-width:100%;max-height:56dvh}
 .mmD{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.mmD .chip{white-space:nowrap}.mmD input{padding:10px;font-size:15px;min-width:0}
-.svSeek{width:100%;accent-color:var(--ac)}
+.svSeek{width:100%;margin:0;accent-color:var(--ac)}
 .mmAl{background:#3a2a22;border-radius:14px;padding:10px 13px;display:flex;flex-direction:column;gap:3px;font-size:14px;font-weight:700;color:#ffd0c2;margin-bottom:10px}
 #vToday,#vMe{gap:10px}
 #vToday .hero svg,#vToday .hero img{max-height:78px;width:auto}
@@ -254,6 +254,25 @@ nav button{font-size:11.5px}
 .tsB span{position:relative;height:12px;border-radius:6px;background:var(--card2)}.tsB i{display:block;height:100%;border-radius:6px;background:var(--ac)}.tsB i.f{background:var(--sub)}.tsB u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#fff}
 .rMx{font-size:clamp(38px,12vw,54px);font-weight:900;line-height:1.1;letter-spacing:-1px}.rMx.go{animation:mxg .25s ease-out}@keyframes mxg{from{transform:scale(1.25)}to{transform:none}}
 .top .pill,.mR .chip{min-height:36px}
+/* 박자 맞춰 스윙 · 나란히 보기 · 둘이 하는 미션 */
+#btBody,#duBody{gap:10px}
+.btF{margin:0;scrollbar-width:none}.btF::-webkit-scrollbar{display:none}.btF button{min-height:40px}
+.btS{flex:1;min-height:150px;position:relative;background:var(--card);border-radius:20px;overflow:hidden}.btS canvas{position:absolute;inset:0;width:100%;height:100%}
+.btS span{position:absolute;left:12px;top:12px;background:rgba(14,38,27,.8);border-radius:99px;padding:7px 14px;font-size:15px;font-weight:800}.btS span.y{background:var(--ac);color:var(--acTx)}
+.btN{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.btN div{background:var(--card);border-radius:16px;padding:10px 2px;text-align:center}.btN b{display:block;font-size:22px;font-weight:900}.btN small{font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
+.btN .on{background:var(--ac);color:var(--acTx)}.btN .on small{color:var(--acTx)}
+.fvB{background:var(--ac);color:var(--acTx);border-radius:14px;min-height:46px;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;gap:6px}
+.cpW{flex:1;min-height:180px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.cpW>div{position:relative;border-radius:16px;overflow:hidden;background:var(--card);min-width:0}.cpW>div:first-child{background:#000}
+.cpW video,.cpW canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#svBody.cp{gap:8px}#svBody.cp .ctB{padding:12px 4px;font-size:17px;border-radius:14px}#svBody.cp .chips{flex-wrap:nowrap;gap:5px}#svBody.cp .chip{padding:8px 10px;white-space:nowrap}
+.cpM{text-align:center;min-height:42px}.cpM b{display:block;font-size:17px;font-weight:900}.cpM span{font-size:13.5px;color:var(--sub)}
+.cpR{display:flex;gap:8px;align-items:center}.cpR .fvG{flex:1}.cpR .fvG button{min-height:42px;padding:0}.cpR .fvG button.on{color:var(--acTx)}.cpR .chip{min-height:42px;flex:none}
+.duG{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.duG .chip{padding:10px 2px;font-size:14px;letter-spacing:-.4px;border-radius:12px;white-space:nowrap}.duG .chip:not(.on){background:var(--card)}
+.duT{text-align:center}.duT small{display:block;font-size:15px;font-weight:700;color:var(--sub)}.duT b{font-size:clamp(46px,14vw,64px);font-weight:900;color:var(--ac);line-height:1.1;font-variant-numeric:tabular-nums}
+.duP{flex:1;min-height:170px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.duP>div{background:var(--card);border:3px solid transparent;border-radius:18px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}.duP>div.on{border-color:var(--ac)}
+.duP small{font-size:13px;font-weight:700;color:var(--sub)}.duP .on small{color:var(--ac)}.duP b{font-size:20px;font-weight:900}.duP canvas{flex:1;min-height:0;width:100%}.duP span{font-size:15px;font-weight:800}
+#duBody .spd b{text-align:center}.duL{padding:9px 15px}.duL div{font-size:19px}
+.duO{display:flex;justify-content:space-between;gap:6px}.duO .chips{flex-wrap:nowrap}.duO .chip{padding:9px 9px;font-size:13.5px;white-space:nowrap;display:flex;align-items:center;gap:4px}.duO .ico{width:16px;height:16px}
 /* 작은 휴대폰: 한 화면에 */
 @media (max-height:700px) and (orientation:portrait){
  #main{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:6px}
@@ -363,6 +382,8 @@ nav button{font-size:11.5px}
 <div class="scr" id="gt"><div id="gtBody" class="sbB"></div></div>
 <div class="scr" id="ct"><div id="ctBody" class="sbB"></div></div>
 <div class="scr" id="sv"><div id="svBody" class="sbB"></div></div>
+<div class="scr" id="bt"><div id="btBody" class="sbB"></div></div>
+<div class="scr" id="du"><div id="duBody" class="sbB"></div></div>
 <div class="scr" id="pr"><div id="prBody" class="sbB"></div></div>
 <div class="scr" id="after"><div id="aBody" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:14px"></div></div>
 
@@ -1436,10 +1457,10 @@ document.addEventListener('click',function(e){var cv=e.target.closest&&e.target.
 var FV=null;
 function fvOpen(k){var F=FIG[k],o=$('fv');if(!o){o=document.createElement('div');o.id='fv';document.body.appendChild(o);['touchstart','touchmove','touchend'].forEach(function(n){o.addEventListener(n,function(e){e.stopPropagation();},{passive:true});});o.addEventListener('click',fvClick);}
   FV={k:k,F:F,m:'slow',l:me().hand==='L',s:{t:0,hold:.5,nx:0},id:''};
-  o.innerHTML='<div class="fvI"><div class="fvT"><b>'+esc(F.n)+'</b><div class="seg"><button data-fh="L">왼손</button><button data-fh="R">오른손</button></div><button class="fvX" data-fx="1" aria-label="닫기">✕</button></div><button class="fvS" data-ft="1" aria-label="누르면 빠르기가 바뀌어요"><canvas class="fgc" id="fvC" data-fig="'+k+'"></canvas><span id="fvM"></span></button><div class="fvC"><b id="fvN"></b><span id="fvD"></span></div><div class="fvG" style="grid-template-columns:repeat('+F.S.length+',minmax(0,1fr))">'+F.S.map(function(s,i){return '<button data-fs="'+i+'" class="'+(s[3]?'key':'')+'" aria-label="'+(i+1)+'. '+esc(s[0])+'">'+(i+1)+'</button>';}).join('')+'</div><small>일반적인 자세예요. 코치님 말씀이 먼저예요.</small></div>';
+  o.innerHTML='<div class="fvI"><div class="fvT"><b>'+esc(F.n)+'</b><div class="seg"><button data-fh="L">왼손</button><button data-fh="R">오른손</button></div><button class="fvX" data-fx="1" aria-label="닫기">✕</button></div><button class="fvS" data-ft="1" aria-label="누르면 빠르기가 바뀌어요"><canvas class="fgc" id="fvC" data-fig="'+k+'"></canvas><span id="fvM"></span></button><div class="fvC"><b id="fvN"></b><span id="fvD"></span></div><div class="fvG" style="grid-template-columns:repeat('+F.S.length+',minmax(0,1fr))">'+F.S.map(function(s,i){return '<button data-fs="'+i+'" class="'+(s[3]?'key':'')+'" aria-label="'+(i+1)+'. '+esc(s[0])+'">'+(i+1)+'</button>';}).join('')+'</div>'+(BTK[k]&&!R?'<button class="fvB" data-fb="'+k+'">'+ic('play')+'박자 맞춰 따라 하기</button>':'')+'<small>일반적인 자세예요. 코치님 말씀이 먼저예요.</small></div>';
   o.classList.add('on');fvHand();if(!figOn){figOn=1;requestAnimationFrame(figLoop);}}
 function fvHand(){[].forEach.call(document.querySelectorAll('#fv [data-fh]'),function(b){b.classList.toggle('on',(b.getAttribute('data-fh')==='L')===FV.l);});}
-function fvClick(e){var b=e.target.closest('button');if(!b||!FV)return;var v;if(b.hasAttribute('data-fx')){$('fv').classList.remove('on');$('fv').innerHTML='';FV=null;return;}
+function fvClick(e){var b=e.target.closest('button');if(!b||!FV)return;var v;if(b.hasAttribute('data-fx')||(v=b.getAttribute('data-fb'))){$('fv').classList.remove('on');$('fv').innerHTML='';FV=null;if(v){sheetX();btOpen(v);}return;}
   if(v=b.getAttribute('data-fh')){FV.l=v==='L';fvHand();return;}
   if((v=b.getAttribute('data-fs'))!==null){FV.m='still';FV.i=+v;FV.s={t:FV.F.S[+v][2],hold:0,nx:0};return;}
   FV.m=FV.m==='slow'?'play':'slow';FV.s={t:0,hold:.4,nx:0};}
@@ -1969,6 +1990,146 @@ return {
 };
 })();
 
+/* ---------- 박자 맞춰 스윙: 하나(준비) 둘(뒤로) 셋(치기) 넷(마무리), 두 박자 돌아오기 ----------
+   b: 네 박자에 맞출 동작 시각(FIG의 초)과 짧은 이름. 셋이 늘 치는 순간이다 */
+var BTK={
+ clearsw:['하이클리어',[[.5,'옆으로'],[.95,'가리키기'],[1.54,'치기'],[2,'마무리']]],
+ smashsw:['스매시',[[.5,'옆으로'],[.95,'가리키기'],[1.54,'치기'],[2,'마무리']]],
+ dropsw:['드롭',[[.5,'옆으로'],[.95,'가리키기'],[1.54,'밀기'],[2.12,'마무리']]],
+ drivesw:['드라이브',[[0,'준비'],[.42,'뒤로'],[.56,'치기'],[.8,'멈추기']]],
+ bhdrive:['백핸드 드라이브',[[0,'준비'],[.42,'팔꿈치'],[.56,'치기'],[.8,'멈추기']]],
+ pushsw:['푸시',[[0,'준비'],[.4,'뒤로'],[.54,'치기'],[.66,'멈추기']]],
+ ssv:['숏서브',[[0,'준비'],[.7,'뒤로'],[.9,'밀기'],[1.05,'멈추기']]],
+ lserve:['롱서브',[[0,'준비'],[.7,'뒤로'],[.9,'치기'],[1.18,'올리기']]],
+ netlunge:['헤어핀',[[0,'준비'],[.35,'첫발'],[.95,'대기'],[1.8,'돌아오기']]],
+ liftsw:['언더클리어',[[0,'준비'],[.75,'뻗기'],[.92,'치기'],[1.28,'올리기']]],
+ blocksw:['블록',[[0,'준비'],[.35,'면 대기'],[.5,'막기'],[.85,'준비']]],
+ bhclear:['백핸드 클리어',[[.55,'등 돌리기'],[1,'팔꿈치'],[1.24,'치기'],[1.4,'멈추기']]]
+};
+var BTC=6,BTN=5,BTL=4; /* 한 번 = 6박자, 빠르기마다 5번, 시작 전 4박자 */
+var BT=null;
+function btBeat(g){var s=me().lv==='초심';return g?(s?.85:.75):(s?1.25:1.1);}
+/* 박자 위치(b) → 동작 시각. 치는 순간으로 갈수록 빨라진다 */
+function btTime(F,K,b,B,v,last){
+  if(b<0)return b<-1?0:K[0][0]*(b+1);
+  var c=b%BTC,i=Math.floor(c);
+  if(i<3){var a=K[i][0],z=K[i+1][0];return a+(z-a)*Math.pow(c-i,Math.max(1,B*v/(z-a)));}
+  var tot=F.d-K[3][0]+(last?0:K[0][0]),t=K[3][0]+Math.min(tot,(c-3)*B*Math.max(v,tot/(3*B)));return t>=F.d?t-F.d:t;}
+function btOpen(k){BT={k:BTK[k]?k:'clearsw',st:'idle',g:0,c:0,i:null};btHtml();$('bt').classList.add('on');BT.now=performance.now();requestAnimationFrame(btLoop);}
+function btClose(){if(!BT)return;BT=null;$('bt').classList.remove('on');wake(false);try{speechSynthesis.cancel();}catch(e){}}
+function btHtml(){var K=BTK[BT.k][1];
+  $('btBody').innerHTML='<div class="sbTop">'+xBtn('btX')+'<b>박자 맞춰 스윙</b><span style="width:40px"></span></div>'+
+   '<div class="lvf btF">'+Object.keys(BTK).map(function(k){return '<button data-btk="'+k+'" class="'+(k===BT.k?'on':'')+'">'+BTK[k][0]+'</button>';}).join('')+'</div>'+
+   '<div class="btS"><canvas id="btCv" role="img" aria-label="'+BTK[BT.k][0]+' 동작 그림"></canvas><span id="btG"></span></div>'+
+   '<div class="btN">'+['하나','둘','셋','넷'].map(function(w,i){return '<div data-bti="'+i+'"><b>'+w+'</b><small>'+K[i][1]+'</small></div>';}).join('')+'</div>'+
+   '<button class="big" id="btGo"></button><div class="muted">일반적인 자세예요. 코치님 말씀이 먼저예요.</div>';
+  var on=$('btBody').querySelector('.btF .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+  btText();}
+function btText(){var r=BT.st==='run',n=Math.min(BTN,Math.max(0,Math.floor((BT.i||0)/BTC))+1);
+  $('btG').textContent=r?(BT.g?'보통':'느리게')+' '+(BT.i<0?'준비':n+' / '+BTN):BT.st==='done'?'끝! 잘했어요':'느리게 5번, 보통 5번';$('btG').className=r||BT.st==='done'?'y':'';
+  $('btGo').innerHTML=r?ic('pause')+'그만':ic('play')+(BT.st==='done'?'한 번 더':'시작');}
+function btLit(i){[].forEach.call($('btBody').querySelectorAll('[data-bti]'),function(e,j){e.classList.toggle('on',i===j);});}
+function btStage(g){BT.st='run';BT.g=g;BT.c=0;BT.i=null;say(g?'이제 보통 빠르기로':BTK[BT.k][0]+', 느리게 다섯 번');}
+function btLoop(now){if(!BT)return;var dt=Math.min(.25,(now-BT.now)/1000);BT.now=now;BT.c+=dt;
+  var run=BT.st==='run',F=FIG[BT.k],K=BTK[BT.k][1],B=btBeat(run?BT.g:0),b=BT.c/B-(run?BTL:1),i=Math.floor(b);
+  if(run&&b>=BTC*BTN){if(BT.g===0)btStage(1);else{BT.st='done';BT.c=0;BT.i=null;wake(false);beep(988);say('잘했어요');btText();}requestAnimationFrame(btLoop);return;}
+  if(i!==BT.i){BT.i=i;var c=i<0?-1:i%BTC;btLit(c>=0&&c<4?c:-1);
+    if(run){btText();if(i<0)beep(500,0,.06);else if(c<4){beep(c===2?1047:659,0,c===2?.14:.08);if(c===2)vib(60);if(!BT.g)say(['하나','둘','셋','넷'][c]);}}}
+  var cv=$('btCv');if(figFit(cv)){if(!F.ok)ME.compile(F);ME.draw(cv,F,btTime(F,K,b,B,run&&BT.g?.85:.5,run&&b>=BTC*(BTN-1)),cv.clientWidth,cv.clientHeight,me().hand==='L');}
+  requestAnimationFrame(btLoop);}
+$('btBody').onclick=function(e){var b=hb(e);if(!b||!BT)return;var k=b.getAttribute('data-btk');
+  if(b.id==='btX'){btClose();return;}
+  if(k){try{speechSynthesis.cancel();}catch(x){}wake(false);BT.k=k;BT.st='idle';BT.c=0;BT.i=null;btHtml();return;}
+  if(b.id==='btGo'){if(BT.st==='run'){BT.st='idle';BT.c=0;BT.i=null;wake(false);try{speechSynthesis.cancel();}catch(x){}}else{wake(true);btStage(0);}btText();}};
+
+/* ---------- 내 영상과 나란히 보기 (슬로 영상 안) ----------
+   m: 장면 번호 → 영상 시각. 하나만 맞추면 그 앞뒤로 같은 빠르기, 둘 이상이면 사이를 늘이거나 줄인다.
+   sel: 지금 맞추려고 고른 장면(그림은 그 자세로 멈춤), -1이면 영상을 따라 움직인다 */
+var CP={on:false,k:'clearsw',m:{},sel:-1,run:false,id:''};
+function cpS(){return FIG[CP.k].S;}
+function cpHit(){var i=0;cpS().forEach(function(s,j){if(s[4]===2&&s[3]&&!i)i=j;});return i;}
+function cpReset(){CP.m={};CP.sel=cpHit();CP.id='';}
+function cpKeys(){return Object.keys(CP.m).map(Number).sort(function(a,b){return a-b;});}
+function cpTime(v){var S=cpS(),a=cpKeys(),F=FIG[CP.k],n=a.length,t;if(CP.sel>=0||!n)return S[Math.max(0,CP.sel)][2];
+  var f=function(i){return S[a[i]][2];},g=function(i){return CP.m[a[i]];};
+  if(v<=g(0))t=f(0)+v-g(0);else if(v>=g(n-1))t=f(n-1)+v-g(n-1);else{var i=0;while(v>g(i+1))i++;t=f(i)+(f(i+1)-f(i))*(v-g(i))/(g(i+1)-g(i));}
+  return Math.max(0,Math.min(F.d,t));}
+/* 앞 장면이 뒤 장면보다 늦게 표시되면 예전 표시를 지운다 */
+function cpMark(i,v){cpKeys().forEach(function(j){if(j<i&&CP.m[j]>=v||j>i&&CP.m[j]<=v)delete CP.m[j];});CP.m[i]=v;CP.sel=-1;}
+function cpPick(){return '<div class="lvf btF cpF">'+Object.keys(BTK).map(function(k){return '<button data-cpk="'+k+'" class="'+(k===CP.k?'on':'')+'">'+BTK[k][0]+'</button>';}).join('')+'</div>';}
+function cpHtml(){var S=cpS();return '<div class="cpM" id="cpM"></div><div class="cpR"><div class="fvG" style="grid-template-columns:repeat('+S.length+',minmax(0,1fr))">'+S.map(function(s,i){return '<button data-cps="'+i+'" aria-label="'+esc(s[0])+'">'+(i+1)+'</button>';}).join('')+'</div><button class="chip on" id="cpSet">맞추기</button></div>';}
+function cpText(i){var S=cpS(),w=S[i][0],h=CP.sel>=0;$('cpM').innerHTML='<b>'+esc(w)+'</b><span>'+(h?'영상도 이 장면에 멈추고 맞추기를 눌러요':esc(S[i][1]))+'</span>';$('cpSet').disabled=!h;$('cpSet').style.opacity=h?1:.35;
+  [].forEach.call(document.querySelectorAll('[data-cps]'),function(b,j){b.classList.toggle('on',j===i);b.classList.toggle('key',CP.m[j]!==undefined);});}
+function cpStart(){if(!CP.run){CP.run=true;requestAnimationFrame(cpLoop);}}
+function cpLoop(){var cv=$('cpCv'),v=$('svV');if(!cv||!v||!$('sv').classList.contains('on')){CP.run=false;return;}
+  var F=FIG[CP.k];if(!F.ok)ME.compile(F);var t=cpTime(v.currentTime),i=CP.sel>=0?CP.sel:ME.stepAt(F,t),id=i+':'+CP.sel+':'+cpKeys().join();
+  if(figFit(cv))ME.draw(cv,F,t,cv.clientWidth,cv.clientHeight,me().hand==='L',{still:v.paused});
+  if(id!==CP.id){CP.id=id;cpText(i);}
+  requestAnimationFrame(cpLoop);}
+function cpClick(b,v){var k=b.getAttribute('data-cpk'),s=b.getAttribute('data-cps');
+  if(b.id==='cpOn'){CP.on=!CP.on;var t=v?v.currentTime:0;if(CP.on&&!cpKeys().length)cpReset();SV.at=t;svDraw();return true;}
+  if(k){CP.k=k;cpReset();SV.at=v.currentTime;svDraw();return true;}
+  if(s!==null){v.pause();$('svP').textContent='재생';CP.sel=+s;if(CP.m[s]!==undefined)v.currentTime=CP.m[s];return true;}
+  if(b.id==='cpSet'){v.pause();$('svP').textContent='재생';cpMark(CP.sel,v.currentTime);beep(988,0,.07);return true;}
+  return false;}
+
+/* ---------- 둘이 하는 미션: 신호마다 하나씩, 10개마다 역할 바꾸기 ----------
+   [이름, 보내는 그림, 보내는 샷, 치는 그림, 치는 샷, 목표, 간격(초), 셔틀이 가는 시간(초)] */
+var DUM=[
+ ['하이클리어','liftsw','언더클리어 높이','clearsw','하이클리어','뒤쪽 두 줄 사이로',5,1.7],
+ ['드롭','liftsw','언더클리어 높이','dropsw','드롭','네트 가까이, 앞 라인 근처로',5,1.7],
+ ['스매시','liftsw','언더클리어 높이','smashsw','스매시','세게보다 낮게, 몸은 피해서',5.5,1.7],
+ ['블록','smashsw','스매시 살살','blocksw','블록','휘두르지 말고 네트 앞에 짧게',5,.7],
+ ['헤어핀','netlunge','헤어핀','netlunge','헤어핀','높은 데서 잡아 네트에 붙이기',4,1],
+ ['푸시','netlunge','헤어핀 조금 높게','pushsw','푸시','크게 휘두르지 말고 짧게',4,1],
+ ['드라이브','drivesw','드라이브','drivesw','드라이브','네트 높이로 낮게',4,.7],
+ ['리시브','ssv','숏서브','pushsw','리시브 푸시','띄우지 말고 앞으로',5,.9]
+];
+var DUW={me:['남편','남편이'],wife:['아내','아내가']},DUC=['하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'];
+var DU={m:0,set:2,first:'me',on:false,st:'idle'};
+function duHit(){return DU.r%2?(DU.first==='me'?'wife':'me'):DU.first;}
+function duIv(){return Math.max(2.5,Math.min(9,DUM[DU.m][6]+(H.prof[duHit()].lv==='초심'?1:0)+(DU.adj||0)));}
+function duOpen(){DU.on=true;DU.st='idle';DU.r=0;DU.c=0;DU.adj=0;duHtml();$('du').classList.add('on');DU.now=performance.now();requestAnimationFrame(duLoop);}
+function duStop(st){DU.st=st;DU.r=0;DU.c=0;wake(false);if(st==='idle')try{speechSynthesis.cancel();}catch(e){}duHtml();}
+function duHtml(){var M=DUM[DU.m],id=DU.st==='idle',dn=DU.st==='done',hit=duHit(),h='<div class="sbTop">'+xBtn('duX')+'<b>둘이 하는 미션</b><span style="width:40px"></span></div>';
+  if(id)h+='<div class="duG">'+DUM.map(function(m,i){return '<button class="chip'+(i===DU.m?' on':'')+'" data-dum="'+i+'">'+m[0]+'</button>';}).join('')+'</div>';
+  else h+='<div class="duT"><small id="duS"></small><b id="duN"></b></div>';
+  /* 서로 마주 보게: 왼손은 오른쪽 칸에 */
+  h+='<div class="duP">'+(H.prof.me.hand==='L'?['wife','me']:['me','wife']).map(function(w){var q=w===hit;return '<div class="'+(q?'on':'')+'"><small>'+(q?'치는 사람':'보내 주는 사람')+'</small><b>'+DUW[w][0]+'</b><canvas data-duw="'+w+'" role="img" aria-label="'+(q?M[4]:M[2])+' 동작 그림"></canvas><span>'+(q?M[4]:M[2])+'</span></div>';}).join('')+'</div>';
+  h+='<div class="goal duL"><small>미션</small><div>'+M[5]+'</div></div>';
+  if(id)h+='<div class="duO"><div class="chips">'+[1,2,3].map(function(n){return '<button class="chip'+(DU.set===n?' on':'')+'" data-dus="'+n+'">'+n*10+'개씩</button>';}).join('')+'</div><button class="chip" id="duF">'+ic('rot')+'순서 바꾸기</button></div><button class="big" id="duGo">'+ic('play')+'시작</button><div class="muted">삑 소리마다 하나씩 보내요. 10개마다 역할을 바꿔요.</div>';
+  else if(dn)h+='<div class="rCtl"><button id="duEnd">다른 미션</button><button id="duGo" class="pri">'+ic('play')+'한 번 더</button></div>';
+  else h+='<div class="spd"><button data-dui="1">'+ic('minus')+'느리게</button><b id="duV"></b><button data-dui="-1">'+ic('plus')+'빠르게</button></div><div class="rCtl"><button id="duPs"></button><button id="duEnd">그만</button></div>';
+  $('duBody').innerHTML=h;duText();}
+function duText(){var S=$('duS');if(!S)return;var tot=DU.set*2;
+  if(DU.st==='done'){S.textContent='서로 잘된 점 하나씩 말해 줘요';$('duN').textContent=tot*10+'개 끝!';return;}
+  S.textContent=(DU.r+1)+' / '+tot+'번째 · '+(DU.st==='feed'?DUW[duHit()][0]+' 차례':DU.r?'역할을 바꿔요':'자리로 가요');
+  $('duN').textContent=DU.st==='feed'?(DU.n||0)+' / 10':Math.max(1,Math.ceil(DU.wait-DU.c));
+  $('duV').textContent=duIv().toFixed(1).replace('.0','')+'초';$('duPs').innerHTML=DU.ps?ic('play')+'계속':ic('pause')+'잠깐';}
+function duTurn(){DU.st='wait';DU.c=0;DU.n=0;DU.wait=DU.r?10:8;DU.last=0;var h=duHit(),f=h==='me'?'wife':'me';
+  if(DU.r){[0,180,360].forEach(function(t){setTimeout(function(){if(DU.on)beep(784,0,.1);},t);});vib([120,80,120]);}
+  say(DU.r?'바꿔요! 이제 '+DUW[h][1]+' 쳐요':DUM[DU.m][0]+' 미션. '+DUW[f][1]+' 보내 주고, '+DUW[h][1]+' 먼저 쳐요');duHtml();}
+/* 그림: 보내는 사람은 신호에, 치는 사람은 셔틀이 온 뒤에 맞는 순간이 오게 */
+function duDraw(x){var M=DUM[DU.m],hit=duHit();[].forEach.call($('duBody').querySelectorAll('[data-duw]'),function(cv){if(!figFit(cv))return;var w=cv.getAttribute('data-duw'),q=w===hit,F=FIG[q?M[3]:M[1]];if(!F.ok)ME.compile(F);
+  ME.draw(cv,F,Math.max(0,Math.min(F.d,F.hits[0].t+(x-(q?M[7]:0))*.85)),cv.clientWidth,cv.clientHeight,H.prof[w].hand==='L');});}
+function duLoop(now){if(!DU.on)return;var dt=Math.min(.25,(now-DU.now)/1000),x=-9;DU.now=now;if(!DU.ps)DU.c+=dt;
+  if(DU.st==='idle'||DU.st==='done')x=DU.c%5.5-1.3;
+  else if(DU.st==='wait'){var l=Math.ceil(DU.wait-DU.c);x=DU.c-DU.wait;if(l!==DU.last){DU.last=l;if(l<=3&&l>0)beep(600,0,.07);duText();}if(DU.c>=DU.wait){DU.st='feed';DU.c=0;DU.n=0;DU.iv=duIv();duSig();}}
+  else{x=DU.c;if(DU.c>=DU.iv){DU.c-=DU.iv;x=DU.c;DU.iv=duIv();if(DU.n<10)duSig();else{DU.r++;if(DU.r<DU.set*2)duTurn();else{duStop('done');beep(988);say('미션 끝! 서로 잘된 점을 하나씩 말해 줘요');}requestAnimationFrame(duLoop);return;}}
+    /* 신호 1.3초 전부터 다음 준비 동작 */
+    if(DU.n<10&&DU.iv-DU.c<1.3)x=DU.c-DU.iv;}
+  duDraw(x);requestAnimationFrame(duLoop);}
+function duSig(){DU.n++;beep(880,0,.12);vib(40);say(DUC[DU.n-1]);duText();}
+$('duBody').onclick=function(e){var b=hb(e);if(!b)return;var v;
+  if(b.id==='duX'){DU.on=false;DU.ps=false;$('du').classList.remove('on');duStop('idle');return;}
+  if((v=b.getAttribute('data-dum'))!==null){DU.m=+v;DU.c=0;DU.adj=0;duHtml();return;}
+  if(v=b.getAttribute('data-dus')){DU.set=+v;duHtml();return;}
+  if(b.id==='duF'){DU.first=DU.first==='me'?'wife':'me';duHtml();return;}
+  if(b.id==='duGo'){DU.ps=false;DU.r=0;wake(true);duTurn();return;}
+  if(b.id==='duEnd'){DU.ps=false;duStop('idle');return;}
+  if(b.id==='duPs'){DU.ps=!DU.ps;if(DU.ps)try{speechSynthesis.cancel();}catch(x){}duText();return;}
+  if(v=b.getAttribute('data-dui')){v=duIv()+.5*v;if(v>=2.5&&v<=9)DU.adj=(DU.adj||0)+(v-duIv());duText();}};
+
 /* ---------- 훈련 진행 ---------- */
 var NM=['앞 왼쪽','앞','앞 오른쪽','왼쪽','','오른쪽','뒤 왼쪽','뒤','뒤 오른쪽'];
 var R=null;
@@ -2289,27 +2450,29 @@ $('ctBody').onclick=function(e){var b=hb(e);if(!b||b.disabled)return;var n=b.get
 
 /* 슬로 영상 */
 var SV={url:'',rate:.25,mir:false};
-function svDraw(){var h='<div class="sbTop">'+xBtn('svX')+'<b>슬로 영상 보기</b><span></span></div>';
+function svDraw(){var h='<div class="sbTop">'+xBtn('svX')+'<b>슬로 영상 보기</b>'+(SV.url?'<button class="chip'+(CP.on?' on':'')+'" id="cpOn">그림과 나란히</button>':'<span style="width:40px"></span>')+'</div>',cp=!!SV.url&&CP.on;$('svBody').classList.toggle('cp',cp);
   if(!SV.url){h+='<div class="card" style="text-align:center"><div style="font-size:16px;line-height:1.6">스윙이나 스텝을 찍어서<br>느리게, 한 장면씩 확인해요.</div><div class="muted" style="margin-top:6px">영상은 이 화면에서만 보고, 저장하거나 보내지 않아요.</div></div>';
-    h+='<label class="big" style="cursor:pointer">'+ic('play')+'영상 찍기 / 고르기<input type="file" id="svIn" accept="video/*" capture="environment" style="display:none"></label>';
-    h+='<div class="card"><div class="lab" style="margin-top:0">찍을 때 팁</div><ol class="steps"><li>옆에서 몸 전체가 나오게</li><li>그립은 가까이, 스텝은 멀리</li><li>코치님 영상과 나란히 비교하면 좋아요</li></ol></div>';}
-  else{h+='<div class="svWrap"><video id="svV" src="'+SV.url+'" playsinline muted loop style="transform:scaleX('+(SV.mir?-1:1)+')"></video></div>';
+    h+='<label class="big" style="cursor:pointer">'+ic('play')+'영상 찍기 / 고르기<input type="file" id="svIn" accept="video/*" style="display:none"></label>';
+    h+='<div class="card"><div class="lab" style="margin-top:0">찍을 때 팁</div><ol class="steps"><li>라켓 든 쪽 옆에서, 몸 전체가 나오게</li><li>그립은 가까이, 스텝은 멀리</li><li>고른 뒤 [그림과 나란히]로 자세를 비교해요</li></ol></div>';}
+  else{var vd='<video id="svV" src="'+SV.url+'" playsinline muted loop preload="auto" style="transform:scaleX('+(SV.mir?-1:1)+')"></video>';
+    h+=cp?cpPick()+'<div class="cpW"><div>'+vd+'</div><div><canvas id="cpCv" role="img" aria-label="동작 그림"></canvas></div></div>'+cpHtml():'<div class="svWrap">'+vd+'</div>';
     h+='<div class="chips" style="justify-content:center">'+[.1,.25,.5,1].map(function(r){return '<button class="chip'+(SV.rate===r?' on':'')+'" data-svr="'+r+'">'+r+'배</button>';}).join('')+'<button class="chip'+(SV.mir?' on':'')+'" id="svM">좌우 반전</button></div>';
     h+='<input type="range" id="svSeek" min="0" max="1000" value="0" class="svSeek">';
     h+='<div class="ctRow" style="grid-template-columns:1fr 1.4fr 1fr"><button class="ctB" data-svs="-1">◀ 이전</button><button class="ctB ok" id="svP">재생</button><button class="ctB" data-svs="1">다음 ▶</button></div>';
     h+='<button class="chip" id="svNew" style="align-self:center">다른 영상</button>';}
-  $('svBody').innerHTML=h;
+  $('svBody').innerHTML=h;if(cp){CP.id='';var fo=$('svBody').querySelector('.cpF .on');if(fo)fo.scrollIntoView({inline:'center',block:'nearest'});cpStart();}
   var v=$('svV');if(v){v.playbackRate=SV.rate;v.addEventListener('timeupdate',function(){var s=$('svSeek');if(s&&v.duration)s.value=Math.round(v.currentTime/v.duration*1000);});
-    v.addEventListener('loadedmetadata',function(){v.currentTime=0;});
+    v.addEventListener('loadedmetadata',function(){v.playbackRate=SV.rate;v.currentTime=SV.at||.001;SV.at=0;});
     $('svSeek').addEventListener('input',function(e){if(v.duration){v.pause();v.currentTime=e.target.value/1000*v.duration;$('svP').textContent='재생';}});}}
-document.addEventListener('change',function(e){if(!e.target||e.target.id!=='svIn')return;var f=e.target.files[0];if(!f)return;if(SV.url)URL.revokeObjectURL(SV.url);SV.url=URL.createObjectURL(f);svDraw();});
+document.addEventListener('change',function(e){if(!e.target||e.target.id!=='svIn')return;var f=e.target.files[0];if(!f)return;if(SV.url)URL.revokeObjectURL(SV.url);SV.url=URL.createObjectURL(f);SV.at=0;cpReset();svDraw();});
 $('svBody').onclick=function(e){var b=hb(e);if(!b)return;var v=$('svV'),r=b.getAttribute('data-svr'),st=b.getAttribute('data-svs');
   if(b.id==='svX'){if(v)v.pause();$('sv').classList.remove('on');return;}
+  if((v||b.id==='cpOn')&&cpClick(b,v))return;
   if(b.id==='svNew'){if(SV.url)URL.revokeObjectURL(SV.url);SV.url='';svDraw();return;}
   if(!v)return;
   if(r){SV.rate=+r;v.playbackRate=SV.rate;[].forEach.call(document.querySelectorAll('[data-svr]'),function(x){x.classList.toggle('on',x===b);});return;}
   if(b.id==='svM'){SV.mir=!SV.mir;v.style.transform='scaleX('+(SV.mir?-1:1)+')';b.classList.toggle('on',SV.mir);return;}
-  if(b.id==='svP'){if(v.paused){v.playbackRate=SV.rate;v.play();b.textContent='멈춤';}else{v.pause();b.textContent='재생';}return;}
+  if(b.id==='svP'){if(v.paused){if(cpKeys().length)CP.sel=-1;v.playbackRate=SV.rate;v.play();b.textContent='멈춤';}else{v.pause();b.textContent='재생';}return;}
   if(st){v.pause();$('svP').textContent='재생';v.currentTime=Math.max(0,Math.min(v.duration||0,v.currentTime+(+st)/30));}};
 
 /* 운동 메모 */
@@ -2330,7 +2493,7 @@ document.addEventListener('change',function(e){var id=e.target&&e.target.id;if(i
 /* 도구 탭 */
 function rTool(){var G=lsGet('kokGames',[]);
   var h='<div class="top"><h2>도구</h2></div>';
-  h+='<div class="tiles"><button class="tile" id="tlSb"><span class="ic">'+ic('game')+'</span><b>점수판</b><span>'+SBS.to+'점 · '+SBS.ch+' 체인지 · '+SBS.du+' 듀스</span></button><button class="tile" id="tlPr"><span class="ic">'+ic('rot')+'</span><b>짝 · 대진 뽑기</b><span>'+(PR?PR.round+'번째 판 진행 중':'클럽에서 여럿이')+'</span></button><button class="tile" id="tlTb"><span class="ic">'+ic('court')+'</span><b>작전판</b><span>옮기고 그리며 작전</span></button><button class="tile" id="tlCt"><span class="ic">'+ic('check')+'</span><b>연습 카운터</b><span>성공률 그래프</span></button><button class="tile" id="tlSv"><span class="ic">'+ic('eye')+'</span><b>슬로 영상</b><span>느리게 · 한 장면씩</span></button><button class="tile" id="tlMm"><span class="ic">'+ic('pen')+'</span><b>운동 메모</b><span>셔틀 · 줄 · 아픈 곳</span></button></div>';
+  h+='<div class="tiles"><button class="tile" id="tlSb"><span class="ic">'+ic('game')+'</span><b>점수판</b><span>'+SBS.to+'점 · '+SBS.ch+' 체인지 · '+SBS.du+' 듀스</span></button><button class="tile" id="tlPr"><span class="ic">'+ic('rot')+'</span><b>짝 · 대진 뽑기</b><span>'+(PR?PR.round+'번째 판 진행 중':'클럽에서 여럿이')+'</span></button><button class="tile" id="tlTb"><span class="ic">'+ic('court')+'</span><b>작전판</b><span>옮기고 그리며 작전</span></button><button class="tile" id="tlCt"><span class="ic">'+ic('check')+'</span><b>연습 카운터</b><span>성공률 그래프</span></button><button class="tile" id="tlSv"><span class="ic">'+ic('eye')+'</span><b>슬로 영상</b><span>느리게 · 그림과 비교</span></button><button class="tile" id="tlMm"><span class="ic">'+ic('pen')+'</span><b>운동 메모</b><span>셔틀 · 줄 · 아픈 곳</span></button><button class="tile" id="tlBt"><span class="ic">'+ic('racket')+'</span><b>박자 맞춰 스윙</b><span>하나 둘 셋 넷 따라 하기</span></button><button class="tile" id="tlDu"><span class="ic">'+ic('shuttle')+'</span><b>둘이 하는 미션</b><span>10개마다 역할 바꾸기</span></button></div>';
   var al=mmAlerts();if(al.length)h=h.replace('<div class="tiles">','<div class="mmAl">'+al.map(function(x){return '<div>'+esc(x)+'</div>';}).join('')+'</div><div class="tiles">');
   if(G.length){var win=G.filter(function(g){return g.a>g.b;}).length;
     h+='<div class="lab">최근 경기 · '+G.length+'경기 '+win+'승</div><div class="list">'+G.slice(0,8).map(function(g,i){return '<button class="row" data-gm="'+i+'"><span class="lv '+(g.a>g.b?'lvD':'')+'">'+(g.a>g.b?'승':'패')+'</span><span class="n">'+g.a+' : '+g.b+'<small>'+esc(g.d.slice(5).replace('-','/'))+' · '+esc(g.na.join('·'))+' vs '+esc(g.nb.join('·'))+(g.why&&g.why.length?' · 이유 '+g.why.length:'')+'</small></span></button>';}).join('')+'</div>';
@@ -2344,6 +2507,8 @@ $('vTool').onclick=function(e){var b=hb(e);if(!b)return;
   if(b.id==='tlCt'){ctDraw();$('ct').classList.add('on');return;}
   if(b.id==='tlSv'){svDraw();$('sv').classList.add('on');return;}
   if(b.id==='tlMm'){mmSheet();return;}
+  if(b.id==='tlBt'){btOpen('clearsw');return;}
+  if(b.id==='tlDu'){duOpen();return;}
   var gm=b.getAttribute('data-gm');if(gm!==null){var g=lsGet('kokGames',[])[+gm];sheet('<div class="pnH"><h3>'+g.a+' : '+g.b+'</h3><button class="chip" data-x="1">닫기</button></div><div class="muted" style="text-align:left">'+esc(g.d)+' · '+g.min+'분 · '+esc(g.na.join('·'))+' vs '+esc(g.nb.join('·'))+'</div>'+(g.why&&g.why.length?whySum(g.why):'<div class="muted">이유 기록 없이 한 경기예요.</div>')+'<button class="chip" id="gmDel" data-gi="'+gm+'">이 경기 지우기</button>');}
 };
 
