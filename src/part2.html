@@ -26,6 +26,8 @@
 
 <div class="scr" id="sb"><div id="sbBody" class="sbB"></div></div>
 <div class="scr" id="tb"><div id="tbBody" class="sbB"></div></div>
+<div class="scr" id="gp"></div>
+<div class="scr" id="gt"><div id="gtBody" class="sbB"></div></div>
 <div class="scr" id="ct"><div id="ctBody" class="sbB"></div></div>
 <div class="scr" id="sv"><div id="svBody" class="sbB"></div></div>
 <div class="scr" id="pr"><div id="prBody" class="sbB"></div></div>
@@ -753,7 +755,7 @@ function rLearn(){
     var tot=libAll().length;
     h='<div class="top"><h2>배우기</h2><span class="pill">카드 '+tot+'장</span></div>';
     h+='<div class="tiles">'+LIB.map(function(c){return '<button class="tile" data-cat="'+c.id+'"><span class="ic">'+ic(c.ic)+'</span><b>'+esc(c.n)+'</b><span>'+esc(c.d)+' · '+c.it.length+'</span></button>';}).join('')+'</div>';
-    h+='<div class="lbTools"><button id="lbFind">'+ic('eye')+'카드 찾기</button><button id="lbStar">★ 별표 '+starL().length+'</button></div>';
+    h+='<div class="lbTools"><button id="lbFind">'+ic('eye')+'카드 찾기</button><button id="lbStar">★ 별표 '+starL().length+'</button></div><div class="lbTools lbGap"><button id="lbGap">'+ic('court')+'빈 곳 찾기</button><button id="lbTxt">상황별 대응</button></div>';
   } else if(libCat==='?'){
     h='<div class="top"><button class="pill" id="lbBack">← 배우기</button></div><input id="lbQ" class="sbIn" style="text-align:left" placeholder="카드 찾기" value="'+esc(libQ)+'"><div id="lbRes">'+libResHtml()+'</div>';
   } else if(libCat==='★'){
