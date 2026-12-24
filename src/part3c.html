@@ -1,7 +1,7 @@
 
 /* ---------- 빈 곳 찾기: 상대가 친 뒤 자리를 보고 보낼 곳 고르기 + 글로 보기 ----------
    상황은 SC 표, 글은 TX 표. 상황을 더하면 ORD에도 이름을 넣는다. 자세 그림은 part2b의 FIG */
-$('gp').innerHTML='<div><div class="gpTop">'+xBtn('gpX')+'<div class="seg" id="gpGrp" role="group" aria-label="공격, 수비, 급할 때, 이어서"></div></div><div class="seg" id="gpSub" role="group" aria-label="이어서 시작"></div><div class="gpTabs" id="gpTabs" role="group" aria-label="상대가 친 샷"></div></div>'+
+$('gp').innerHTML='<div><div class="gpTop">'+xBtn('gpX')+'<div class="seg" id="gpGrp" role="group" aria-label="공격, 수비, 급할 때, 이어서"></div><button class="gpSw" id="gpTx">글</button></div><div class="seg" id="gpSub" role="group" aria-label="이어서 시작"></div><div class="gpTabs" id="gpTabs" role="group" aria-label="상대가 친 샷"></div></div>'+
  '<div id="gpMsg" aria-live="polite"></div>'+
  '<div class="gpRow"><div id="gpBox"><svg id="gpCt" role="img" aria-label="위에서 본 복식 코트. 위쪽이 상대, 아래쪽이 우리"></svg></div>'+
  '<div id="gpPan"><b id="gpPt"></b><canvas id="gpFig" role="img" aria-label="자세 그림"></canvas><dl id="gpCue"></dl><ol id="gpFlow"></ol></div></div>'+
@@ -498,13 +498,13 @@ const TX={
   ['홀수 · 짝수','짝수 오른쪽, 홀수 왼쪽 칸','서브하는 편 점수로 정해요']]]};
 function text(k){
   const side={'포핸드 옆':hand==='L'?'왼쪽':'오른쪽','백핸드 옆':hand==='L'?'오른쪽':'왼쪽'};
-  $('gtBody').innerHTML=`<div class="gpTop">${xBtn('gtX')}<div class="seg">${Object.keys(TX).map(x=>`<button data-gt="${x}" class="${x===k?'on':''}" aria-pressed="${x===k}">${TX[x][0]}</button>`).join('')}</div></div>
+  $('gtBody').innerHTML=`<div class="gpTop">${xBtn('gtX')}<div class="seg">${Object.keys(TX).map(x=>`<button data-gt="${x}" class="${x===k?'on':''}" aria-pressed="${x===k}">${TX[x][0]}</button>`).join('')}</div><button class="gpSw" id="gtPic">그림</button></div>
    <div class="gtR">${TX[k][1]}</div><div class="gtL${TX[k][2].length>7?' many':''}">${TX[k][2].map(x=>`<div><b>${x[0]}${side[x[0]]?`<small>${side[x[0]]}</small>`:''}</b><span>${x[1]}<small>${x[2]}</small></span></div>`).join('')}</div>
    <small class="gpNote">일반 원칙이에요. 코치님 설명이 먼저예요.</small>`;}
-$('gtBody').onclick=e=>{const b=hb(e);if(!b)return;if(b.id==='gtX')$('gt').classList.remove('on');else if(b.dataset.gt)text(b.dataset.gt);};
+$('gtBody').onclick=e=>{const b=hb(e);if(!b)return;if(b.id==='gtX')$('gt').classList.remove('on');else if(b.id==='gtPic'){const g=b.parentNode.querySelector('.on').dataset.gt;$('gt').classList.remove('on');$('gp').classList.add('on');play(SC.findIndex(s=>s.g===(g==='w'?'u':g)),false);}else if(b.dataset.gt)text(b.dataset.gt);};
+$('gpTx').onclick=()=>{const g=SC[si].g;$('gpX').onclick();text(g);$('gt').classList.add('on');};
 $('gpX').onclick=()=>{$('gp').classList.remove('on');clearTimeout(at0);cancelAnimationFrame(raf);cancelAnimationFrame(fr);raf=0;fg=null;};
 return {
-  open(){hand=me().hand==='L'?'L':'R';$('gp').classList.add('on');play(0,false);},
-  text(){hand=me().hand==='L'?'L':'R';text('w');$('gt').classList.add('on');}
+  open(){hand=me().hand==='L'?'L':'R';$('gp').classList.add('on');play(0,false);}
 };
 })();

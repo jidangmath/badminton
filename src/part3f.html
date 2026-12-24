@@ -132,10 +132,12 @@ var SEC=[
 var SECAT=0;
 function secDraw(){var L=me().hand==='L',f=function(s){return esc(s.replace('{발}',L?'오른발':'왼발'));};
   $('secTabs').innerHTML=SEC.map(function(g,i){return '<button data-sec="'+i+'" class="'+(i===SECAT?'on':'')+'" aria-pressed="'+(i===SECAT)+'">'+g[0]+'</button>';}).join('');
-  $('secBody').innerHTML=SEC[SECAT][1].map(function(v){return '<div class="secV"><h3>'+f(v[0])+'</h3>'+(v[2]?'<p>'+f(v[2])+'</p>':'')+'<div class="secL">'+v[4].map(function(x,i){
-    return '<a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+v[1]+(x[0]?'&t='+x[0]+'s':'')+'"><i>'+(v[3]?i+1:'·')+'</i><span><b>'+f(x[1])+'</b>'+f(x[2])+(x[3]?'<em>'+esc(x[3])+': 영상에서 확인</em>':'')+'</span>'+ic('play')+'</a>';}).join('')+'</div></div>';}).join('')+
+  $('secBody').innerHTML=SEC[SECAT][1].map(function(v,vi){return '<div class="secV"><h3>'+f(v[0])+'</h3>'+(v[2]?'<p>'+f(v[2])+'</p>':'')+'<div class="secL">'+v[4].map(function(x,i){
+    return '<a data-sr="'+vi+','+i+'" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+v[1]+(x[0]?'&t='+x[0]+'s':'')+'"><i>'+(v[3]?i+1:'·')+'</i><span><b>'+f(x[1])+'</b>'+f(x[2])+(x[3]?'<em>'+esc(x[3])+': 영상에서 확인</em>':'')+'</span>'+ic('play')+'</a>';}).join('')+'</div></div>';}).join('')+
     '<small class="gpNote">영상을 직접 본 것이 아니라 설명글과 목차를 옮겼어요. '+(L?'영상은 오른손잡이 기준이라 좌우가 반대예요. ':'')+'코치님 설명이 먼저예요.</small>';}
-function secOpen(){secDraw();$('sec').classList.add('on');}
+/* r=[묶음, 영상, 번호]면 그 줄을 찾아 보여 준다 */
+function secOpen(r){if(r)SECAT=r[0];secDraw();$('sec').classList.add('on');$('secBody').scrollTop=0;if(!r)return;
+  var a=$('secBody').querySelector('[data-sr="'+r[1]+','+r[2]+'"]');if(a){a.classList.add('hit');a.scrollIntoView({block:'center'});}}
 $('sec').onclick=function(e){var b=hb(e);if(!b)return;if(b.id==='secX'){$('sec').classList.remove('on');return;}
   var i=b.getAttribute('data-sec');if(i!==null){SECAT=+i;secDraw();$('secBody').scrollTop=0;}};
 $('sec').firstChild.insertAdjacentHTML('afterbegin',xBtn('secX'));
