@@ -1,0 +1,33 @@
+
+/* ---------- 8주 계획 보기 · 연습 골라서 하기 ----------
+   오늘 화면의 '8주 계획'에서 연다. 다른 주를 고르면 앱을 다시 열 때까지만 그 주를 보여 준다(VW는 part2) */
+var PG={tab:'wk',w:-1,pl:'home',on:[]};
+/* 고를 수 있는 연습: 내 급수 계획을 앞에 두고, 같은 이름은 한 번만. [묶음 이름, 그 묶음의 영상 주제] */
+var PKG=[['그립 · 스윙',['grip','clear','drop','smash']],['스텝',['footwork','split']],['서브 · 네트 앞',['serve','receive','net']],['드라이브 · 수비 · 복식',['drive','block','rotation','tactics']]];
+function pkAll(pl){var k0=planKey(),seen={},r=[];[k0].concat(['B','D','C'].filter(function(k){return k!==k0;})).forEach(function(k){PLAN[k].forEach(function(b){b[pl].forEach(function(it){
+    if(it[0]==='step'||it[2]==='몸풀기'||it[2]==='게임'||seen[it[2]])return;seen[it[2]]=1;r.push({k:'do',ic:it[1],n:it[2],min:it[3],cue:it[4],v:it[5]});});});});
+  r.push({k:'step',ic:'step',n:'랜덤 스텝',ord:false,sec:stepSec(false),min:Math.round(stepSec(false)/60),cue:'켜진 칸으로 가서 치고 가운데로',v:'footwork'});return r;}
+function pkSel(){var a=pkAll(PG.pl);return PG.on.map(function(n){return a.filter(function(x){return x.n===n;})[0];}).filter(Boolean);}
+function pkMin(s){return Math.round(s.reduce(function(t,x,i){return t+(x.sec||x.min*60)+(i<s.length-1?60:0);},0)/60);}
+function planOpen(){PG.tab='wk';PG.w=-1;PG.pl=H.place==='court'?'court':'home';PG.on=[];planDraw();$('pn').scrollTop=0;}
+function planDraw(){var top=$('pn').scrollTop,now=week()%8,cur=vw()%8,h='<div class="pnH"><h3>8주 계획</h3><button class="chip" data-x="1">닫기</button></div><div class="seg"><button data-pg="wk" class="'+(PG.tab==='wk'?'on':'')+'" aria-pressed="'+(PG.tab==='wk')+'">주차별 보기</button><button data-pg="pk" class="'+(PG.tab==='pk'?'on':'')+'" aria-pressed="'+(PG.tab==='pk')+'">골라서 연습</button></div>';
+  if(PG.tab==='wk'&&PG.w<0)h+='<div class="list pgW">'+PLAN[planKey()].map(function(b,i){return [0,1].map(function(o){var w=i*2+o;return '<button class="row" data-pw="'+w+'"><span class="pgN'+(w===now?' on':'')+'">'+(w+1)+'주</span><span class="n">'+esc(b.n)+'<small>'+(o?'섞어서':'순서대로')+(w===now?' · 이번 주':'')+(w===cur&&w!==now?' · 보는 중':'')+'</small></span></button>';}).join('');}).join('')+'</div>';
+  else if(PG.tab==='wk'){var k=VW;VW=PG.w;var b=block(),L=function(pl,t){return '<div class="lab">'+t+' · '+totMin(pl)+'분</div><div class="list">'+items(pl).map(function(x){return '<div class="row"><span class="n">'+esc(x.n)+'<small>'+esc(x.cue)+'</small></span><span class="m">'+x.min+'분</span></div>';}).join('')+'</div>';};
+    h+='<div class="pgH"><button class="chip" data-pw="-1">← 전체</button><b>'+(PG.w+1)+'주차 · '+(mixWeek()?'섞어서':'순서대로')+'</b></div><div class="goal"><small>목표</small><div>'+esc(b.goal)+'</div></div>'+L('home','집')+L('court','코트');VW=k;
+    h+='<button class="big" id="pgGo">'+ic('play')+(PG.w===now?'이번 주 훈련 보기':'오늘은 이 주로 하기')+'</button>'+(PG.w===now?'':'<button class="ghost" id="pgSet">이 주부터 계속 이어 가기</button>');}
+  else{var a=pkAll(PG.pl),s=pkSel();
+    h+='<div class="seg"><button data-pp="home" class="'+(PG.pl==='home'?'on':'')+'">'+ic('home')+'집에서</button><button data-pp="court" class="'+(PG.pl==='court'?'on':'')+'">'+ic('court')+'코트에서</button></div>';
+    PKG.forEach(function(g,i){var r=a.filter(function(x){return g[1].indexOf(x.v)>=0;});if(!r.length)return;h+='<div class="lab">'+g[0]+'</div><div class="chips pgC">'+r.map(function(x){var n=PG.on.indexOf(x.n);return '<button class="chip'+(n>=0?' on':'')+'" data-pk="'+esc(x.n)+'" aria-pressed="'+(n>=0)+'">'+(n>=0?(n+1)+'. ':'')+esc(x.n)+' <small>'+x.min+'분</small></button>';}).join('')+'</div>';});
+    h+='<button class="big pgB" id="pgRun"'+(s.length?'':' disabled style="opacity:.45"')+'>'+ic('play')+(s.length?s.length+'가지 시작 · '+pkMin(s)+'분':'연습을 골라 주세요')+'</button>';}
+  sheet(h);$('pn').scrollTop=top;}
+/* 시트 안에서 눌렀을 때. 처리했으면 true */
+function planClick(b){var v=b.getAttribute('data-pg');
+  if(v){PG.tab=v;PG.w=-1;planDraw();$('pn').scrollTop=0;return true;}
+  if((v=b.getAttribute('data-pw'))!==null){PG.w=+v;planDraw();$('pn').scrollTop=0;return true;}
+  if(v=b.getAttribute('data-pp')){PG.pl=v;PG.on=[];planDraw();return true;}
+  if(v=b.getAttribute('data-pk')){var i=PG.on.indexOf(v);if(i>=0)PG.on.splice(i,1);else PG.on.push(v);planDraw();return true;}
+  if(b.id==='pgGo'){VW=PG.w===week()%8?null:PG.w;if(H.place==='stretch')H.place=H.prevPlace||'home';sheetX();rToday();$('main').scrollTop=0;return true;}
+  if(b.id==='pgSet'){if(b.getAttribute('data-c')!=='1'){b.setAttribute('data-c','1');b.textContent='한 번 더 누르면 '+(PG.w+1)+'주차로 옮겨요';return true;}
+    var d=mon(new Date());d.setDate(d.getDate()-7*PG.w);H.start=dkey(d);VW=null;hSave();sheetX();rToday();return true;}
+  if(b.id==='pgRun'){var s=pkSel();if(!s.length)return true;sheetX();runStart(s);return true;}
+  return false;}

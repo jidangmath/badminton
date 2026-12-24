@@ -4,12 +4,12 @@ var view='vToday';
 function hello(){var h=new Date().getHours();return h<11?'좋은 아침이에요':h<18?'오늘도 힘내 봐요':'오늘 하루 수고했어요';}
 function streak(){var s={};logs().forEach(function(x){s[x.date]=1;});var d=new Date(),n=0;if(!s[dkey(d)])d.setDate(d.getDate()-1);while(s[dkey(d)]){n++;d.setDate(d.getDate()-1);}return n;}
 function rToday(){
-  var b=block(),w=week(),p=me(),its=items(H.place),st=streak();
-  var h='<div class="top"><div class="brand">콕이<span>랑</span></div><button class="pill" id="tWho">'+(H.who==='wife'?'아내':'남편')+' · '+esc(p.lv)+'</button></div>';
+  var b=block(),w=vw(),p=me(),its=items(H.place),st=streak(),gl=goalL();
+  var h='<div class="top"><div class="brand">콕이<span>랑</span></div><button class="pill" id="tWho">'+whoN(H.who)+' · '+esc(p.lv)+'</button></div>';
   var co=coachLast();
   h+='<div class="hero">'+kok(60)+'<div class="bub"><b>'+(w%8+1)+'주차 · '+esc(b.n)+'</b>'+(co?'<span class="coT">코치님 말씀'+(co.n?' · '+co.n+'번 지켰어요':'')+'</span>'+esc(co.t):hello()+(st>1?'. '+st+'일째 연속이에요!':'. 오늘 훈련을 시작해 볼까요?'))+'</div></div>';
   if(week()>=8){var nx=NEXTLV[p.lv]||p.lv;h+='<button class="tcard" id="tNext" style="background:var(--card2)"><span class="ic">'+ic('check')+'</span><span><small>8주 계획을 마쳤어요</small><b>'+(nx!==p.lv?nx+'급 계획으로 올라가기':p.lv+'급 계획 다시, 더 빠르게')+'</b><span class="t">누르면 1주차부터 새로 시작해요</span></span></button>';}
-  h+='<div class="goal"><small>이번 주 목표 하나 · '+(mixWeek()?'섞어서 하는 주':'순서대로 하는 주')+'</small><div>'+esc(b.goal)+'</div></div>';
+  h+='<div class="goal"><small class="gT"><span>'+(VW===null?'이번 주 목표':(w%8+1)+'주차 보는 중')+' · '+(mixWeek()?'섞어서':'순서대로')+'</span>'+(VW===null?'':'<button id="tNow">이번 주로</button>')+'<button id="tPlan">8주 계획</button></small><div>'+esc(b.goal)+'</div><span class="gLk"><button data-gp="'+esc(gl.p)+'"><i>그림</i><b>'+esc(gl.p)+'</b></button><button data-gs="'+gl.r+'"><i>비밀</i><b>'+esc(gl.s)+'</b></button></span></div>';
   h+='<div class="seg seg3"><button data-pl="stretch" class="'+(H.place==='stretch'?'on':'')+'">'+ic('shield')+'스트레칭 '+totMin('stretch')+'분</button><button data-pl="home" class="'+(H.place==='home'?'on':'')+'">'+ic('home')+'집 '+totMin('home')+'분</button><button data-pl="court" class="'+(H.place==='court'?'on':'')+'">'+ic('court')+'코트 '+totMin('court')+'분</button></div>';
   var sm=H.place==='stretch';
   h+='<div class="list'+(sm?' l2':'')+'">'+its.map(function(x,i){return '<button class="row" data-ti="'+i+'">'+(sm?'':'<span class="ic">'+ic(x.ic)+'</span>')+'<span class="n">'+esc(x.n)+(dvOf(x)&&!sm?'<small class="see">'+ic('eye')+'보기</small>':'')+'</span><span class="m">'+x.min+'분</span></button>';}).join('')+'</div>';
@@ -24,7 +24,11 @@ function rToday(){
 $('vToday').onclick=function(e){var b=hb(e);if(!b)return;
   var pl=b.getAttribute('data-pl');if(pl){if(pl!=='stretch')H.prevPlace=pl;H.place=pl;hSave();rToday();return;}
   if(b.id==='tGo'){runStart();return;}
+  if(b.id==='tPlan'){planOpen();return;}
+  if(b.id==='tNow'){VW=null;rToday();return;}
   if(tsClick(b))return;
+  var gv=b.getAttribute('data-gp');if(gv){PIC.open(gv);return;}
+  gv=b.getAttribute('data-gs');if(gv){secOpen(gv.split(',').map(Number));return;}
   var ti=b.getAttribute('data-ti');if(ti!==null){itemSheet(items(H.place)[+ti]);return;}
   if(b.id==='tWho'){meT='set';go('vMe');return;}
   if(b.id==='tInst'){instGo();return;}
@@ -44,7 +48,7 @@ function logHtml(){
   h+='<div class="lbTools lbTwo" style="margin-top:0"><button id="lAdd">'+ic('pen')+'기록 쓰기</button><button id="lMove">'+ic('send')+'옮기기 · 백업</button></div>';
   h+=tsLogCard();
   h+='<div class="card log">'+(a.length?a.slice(0,30).map(function(x){var dd=String(x.date).split('-');
-     return '<button data-id="'+esc(x.id)+'"><span class="dt">'+(+dd[2]||'')+'<small>'+(+dd[1]||'')+'월</small></span><span class="bd"><b>'+(x.who==='wife'?'아내':x.who==='me'?'남편':'')+' · '+esc(x.min)+'분 '+({y:'😀',h:'🙂',n:'😣'}[x.g]||'')+'</b><span>'+esc(x.coach?'코치님: '+x.coach:(x.good||x.next||x.goal||''))+'</span></span></button>';}).join(''):'<div class="muted" style="padding:16px 0">아직 기록이 없어요. 훈련이 끝나면 자동으로 쓰는 화면이 나와요.</div>')+'</div>';
+     return '<button data-id="'+esc(x.id)+'"><span class="dt">'+(+dd[2]||'')+'<small>'+(+dd[1]||'')+'월</small></span><span class="bd"><b>'+(x.who==='wife'||x.who==='me'?whoN(x.who):'')+' · '+esc(x.min)+'분 '+({y:'😀',h:'🙂',n:'😣'}[x.g]||'')+'</b><span>'+esc(x.coach?'코치님: '+x.coach:(x.good||x.next||x.goal||''))+'</span></span></button>';}).join(''):'<div class="muted" style="padding:16px 0">아직 기록이 없어요. 훈련이 끝나면 자동으로 쓰는 화면이 나와요.</div>')+'</div>';
   return h;
 }
 function logClick(b){
@@ -57,7 +61,8 @@ function logClick(b){
 function moveSheet(){LG=null;var r=function(id,i,t,s){return '<button class="tcard" id="'+id+'"><span class="ic">'+ic(i)+'</span><span><b>'+t+'</b><span class="t">'+s+'</span></span></button>';};
   sheet('<div class="pnH"><h3>옮기기 · 백업</h3><button class="chip" data-x="1">닫기</button></div><div class="lab">둘이 기록 나누기</div>'+r('lSend','send','보내기','복사해서 카톡으로')+r('lRecv','recv','받기','받은 내용 붙여 넣기')+'<div class="lab">새 휴대폰으로 바꿀 때</div>'+r('mBk','check','백업 파일 저장','기록과 설정을 모두 파일로')+r('mRs','rot','백업 파일 불러오기','지금 기록은 백업 내용으로 바뀌어요')+'<input type="file" id="mFile" accept=".json,application/json" style="display:none">');}
 function sheet(h){$('pn').innerHTML=h;$('sheet').classList.add('on');}
-function sheetX(){$('sheet').classList.remove('on');}
+var KNCH=false;
+function sheetX(){$('sheet').classList.remove('on');if(KNCH){KNCH=false;if(view==='vToday')rToday();else if(view==='vLearn'||view==='vPrac')rLearn();}}
 $('sheet').onclick=function(e){if(e.target===$('sheet'))sheetX();};
 var LG=null;
 function logForm(id,pre){
@@ -85,7 +90,6 @@ $('vLearn').onclick=$('vPrac').onclick=function(e){var b=hb(e);if(!b||pracClick(
   if(b.id==='lbBack'){libCat=null;rLearn();return;}
   if(b.id==='lbFind'){libCat='?';rLearn();var q=$('lbQ');if(q)q.focus();return;}
   if(b.id==='lbGap'){GAP.open();return;}
-  if(b.id==='lbTxt'){GAP.text();return;}
   if(b.id==='lbPic'){PIC.open();return;}
   if(b.id==='lbSec'){secOpen();return;}
   if(b.id==='lbVid'){vidSheet(0);return;}
@@ -93,6 +97,7 @@ $('vLearn').onclick=$('vPrac').onclick=function(e){var b=hb(e);if(!b||pracClick(
   if(k!==null){if(k.indexOf(':')>0){var z=k.split(':');cardSheet(z[0],+z[1]);}else cardSheet(libCat,+k);}};
 $('vLearn').addEventListener('input',function(e){if(e.target.id==='lbQ'){libQ=e.target.value;$('lbRes').innerHTML=libResHtml();}});
 $('pn').onclick=function(e){var b=hb(e);if(!b||b.disabled)return;
+  if(planClick(b))return;
   if(b.id==='lSend'){logSend();return;}
   if(b.id==='lRecv'){logRecv();return;}
   if(b.id==='mBk'){bkSave();return;}
@@ -101,6 +106,8 @@ $('pn').onclick=function(e){var b=hb(e);if(!b||b.disabled)return;
   var mm=b.getAttribute('data-mm');if(mm){var q=mm.split(':'),m=mmGet();if(q[0]==='sh')m.sh=Math.max(0,m.sh+(+q[1]));else if(q[0]==='pain'){var dd=daysSince(m.pain[q[1]]);if(dd>=0&&dd<=3)delete m.pain[q[1]];else m.pain[q[1]]=dkey(new Date());}else m[q[0]]=dkey(new Date());lsSet('kokMemo',m);mmSheet();if(view==='vTool')rTool();if(view==='vToday')rToday();return;}
   if(b.id==='bkGo'&&BKIN){Object.keys(BKIN.data).forEach(function(k){if(BKK.indexOf(k)>=0)localStorage.setItem(k,BKIN.data[k]);});location.reload();return;}
   if(b.id==='gmDel'){if(!b.getAttribute('data-c')){b.setAttribute('data-c','1');b.textContent='한 번 더 누르면 지워요';return;}var G=lsGet('kokGames',[]);G.splice(+b.getAttribute('data-gi'),1);lsSet('kokGames',G);sheetX();rTool();return;}
+  var kz=b.getAttribute('data-kn');if(kz){var kq=kz.split(':'),ko=knTog(kq[0],libGet(kq[0],+kq[1]).x);b.classList.toggle('on',ko);b.setAttribute('aria-pressed',ko);KNCH=true;return;}
+  var sh=b.getAttribute('data-share');if(sh){var sq=sh.split(':');cardShare(b.lastChild,libGet(sq[0],+sq[1]));return;}
   var stz=b.getAttribute('data-star');if(stz){var z=stz.split(':'),g=libGet(z[0],+z[1]),on=starTog(z[0],g.x);b.classList.toggle('on',on);b.textContent=on?'★':'☆';if(libCat===null||libCat==='★')rLearn();return;}
   var vg=b.getAttribute('data-vg');if(vg!==null){vidSheet(+vg);return;}
   var nv=b.getAttribute('data-nav'),fl=b.getAttribute('data-follow');
@@ -128,7 +135,7 @@ function rMe(){var s=meT==='set';
   $('vMe').innerHTML='<div class="top meTop"><h2>나</h2><div class="seg"><button data-met="log" class="'+(s?'':'on')+'" aria-pressed="'+!s+'">기록</button><button data-met="set" class="'+(s?'on':'')+'" aria-pressed="'+s+'">설정</button></div></div>'+(s?setHtml():logHtml());}
 function setHtml(){
   var p=me(),L=LV[p.lv];
-  var h='<div class="two"><button data-who="me" class="'+(H.who!=='wife'?'on':'')+'">남편<small>'+esc(H.prof.me.lv)+' · '+H.prof.me.shape+'칸</small></button><button data-who="wife" class="'+(H.who==='wife'?'on':'')+'">아내<small>'+esc(H.prof.wife.lv)+' · '+H.prof.wife.shape+'칸</small></button></div>';
+  var h='<div class="two"><button data-who="me" class="'+(H.who!=='wife'?'on':'')+'">'+whoN('me')+'<small>'+esc(H.prof.me.lv)+' · '+H.prof.me.shape+'칸</small></button><button data-who="wife" class="'+(H.who==='wife'?'on':'')+'">'+whoN('wife')+'<small>'+esc(H.prof.wife.lv)+' · '+H.prof.wife.shape+'칸</small></button></div>';
   var ch=function(on,attr,v,t){return '<button class="chip'+(on?' on':'')+'" '+attr+'="'+v+'">'+t+'</button>';};
   h+='<div class="card mSet"><div class="mR"><span>급수</span><div class="chips">'+['초심','D','C','B','A'].map(function(l){return ch(p.lv===l,'data-lv',l,l);}).join('')+'</div></div>';
   h+='<div class="mR"><span>손</span><div class="chips">'+ch(p.hand==='R','data-hand','R','오른손')+ch(p.hand==='L','data-hand','L','왼손')+'</div><span style="margin-left:6px">칸</span><div class="chips">'+ch(p.shape===8,'data-sh',8,'8칸')+ch(p.shape===6,'data-sh',6,'6칸')+'</div></div>';
@@ -144,13 +151,13 @@ function setHtml(){
 $('vMe').onclick=function(e){var b=hb(e);if(!b)return;var p=me(),v;
   if(v=b.getAttribute('data-met')){meT=v;rMe();$('main').scrollTop=0;return;}
   if(logClick(b))return;
-  if(v=b.getAttribute('data-who')){H.who=v;hSave();syncQ();rMe();rToday();return;}
+  if(v=b.getAttribute('data-who')){H.who=v;VW=null;hSave();syncQ();rMe();rToday();return;}
   if(v=b.getAttribute('data-mi')){p.iv=Math.min(4.5,Math.max(1,Math.round((stepIv()+0.25*v)*100)/100));hSave();rMe();return;}
   if(v=b.getAttribute('data-lv')){p.lv=v;delete p.iv;hSave();syncQ();rMe();rToday();return;}
   if(v=b.getAttribute('data-hand')){p.hand=v;hSave();syncQ();rMe();return;}
   if(v=b.getAttribute('data-sh')){p.shape=+v;hSave();rMe();return;}
   if(v=b.getAttribute('data-tg')){H[v]=!H[v];hSave();rMe();if(v==='voice'&&H.voice)say('음성 안내를 켰어요');return;}
-  if(b.id==='mRe'){if(b.getAttribute('data-c')!=='1'){b.setAttribute('data-c','1');b.firstChild.textContent='한 번 더 누르면 1주차부터 ';return;}H.start=dkey(mon(new Date()));hSave();rMe();rToday();return;}
+  if(b.id==='mRe'){if(b.getAttribute('data-c')!=='1'){b.setAttribute('data-c','1');b.firstChild.textContent='한 번 더 누르면 1주차부터 ';return;}H.start=dkey(mon(new Date()));VW=null;hSave();rMe();rToday();return;}
   if(b.id==='mPin'){gOpen('make');return;}
   if(b.id==='mTip'){sheet('<div class="pnH"><h3>복식 규칙과 팁</h3><button class="chip" data-x="1">닫기</button></div><div class="gS">눈을 감고 장면을 떠올리며 읽어요. 일반 원칙이라 코치님 말씀이 먼저예요.</div><div class="tipl">'+TIPS.map(function(t){return '<div><b><span style="color:var(--ac);font-size:12px;margin-right:6px">'+esc(t[0])+'</span>'+esc(t[1])+'</b><span>'+esc(t[2])+'</span></div>';}).join('')+'</div>');return;}
   if(b.id==='mInst'){instGo();return;}
@@ -166,7 +173,7 @@ function instGo(){if(INST){INST.prompt();INST.userChoice.then(function(){INST=nu
   else if(ios)h+='<ol class="steps"><li>사파리 아래쪽 <b>공유 버튼</b>(네모에 위 화살표)을 눌러요</li><li><b>홈 화면에 추가</b>를 눌러요</li><li>오른쪽 위 <b>추가</b>를 누르면 끝이에요</li></ol><div class="muted" style="text-align:left">아이폰은 사파리에서만 설치할 수 있어요.</div>';
   else h+='<div class="miss" style="background:var(--card2)"><b style="color:var(--ac)">설치 창이 안 뜨면</b>이미 설치되어 있을 때가 많아요. 크롬은 이미 설치된 앱의 설치 창은 다시 띄우지 않아요. 홈 화면이나 앱 목록에서 콕이랑 아이콘을 찾아 열어 보세요.</div><div class="lab">아이콘이 없다면</div><ol class="steps"><li>크롬 오른쪽 위 <b>⋮ 메뉴</b>를 눌러요</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요</li><li><b>설치</b>를 누르면 끝이에요</li></ol>';
   sheet(h);}
-var BKK=['kokiran','bhubLog','kokQ','kokT','kokStar','kokGames','kokPair','kokSB','kokCnt','kokMemo','kokTest','kokTestD'];
+var BKK=['kokiran','bhubLog','kokQ','kokT','kokStar','kokKnow','kokGames','kokPair','kokSB','kokCnt','kokMemo','kokTest','kokTestD'];
 function bkSave(){var o={app:'kokiran',v:1,at:new Date().toISOString(),data:{}};BKK.forEach(function(k){var v=localStorage.getItem(k);if(v!=null)o.data[k]=v;});
   var blob=new Blob([JSON.stringify(o)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kokiran-backup-'+dkey(new Date())+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
   sheet('<div class="pnH"><h3>백업 파일 저장</h3><button class="chip" data-x="1">닫기</button></div><div>파일이 내려받기 폴더에 저장돼요. 파일이 안 보이면 아래 글자를 길게 눌러 복사해 메모에 붙여 두어도 돼요.</div><textarea class="sbIn" rows="4" style="text-align:left;font-size:12px" readonly>'+esc(JSON.stringify(o))+'</textarea>');}

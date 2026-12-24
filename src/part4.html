@@ -24,7 +24,7 @@ function segNext(){
   if(R.i>=R.sg.length){var mins=Math.max(5,Math.round(R.el/60/5)*5),its=R.its;runStop();afterShow(mins,its);return;}
   var s=seg();R.left=s.sec;R.end=Date.now()+s.sec*1000;R.cueT=Date.now()+(H.split===false?600:1600);R.tk++;R.bt=null;R.nt=0;
   if(s.x&&s.x.mx)R.mxT=Date.now()+7000;
-  if(s.t==='ready'){if(R.custom){R.end=Date.now()+3000;R.left=3;say('따라 하기. '+R.its[0].n);}else if(R.stretch)say('스트레칭부터 해요. 천천히, 아프지 않게.');else {var co=coachLast();say('콕이랑 시작해요. 이번 주 목표는, '+block().goal+'.'+(co?' 코치님 말씀, '+co.t:''));}}
+  if(s.t==='ready'){if(R.custom){R.end=Date.now()+3000;R.left=3;say((R.its.length>1?'고른 연습을 시작해요. ':'따라 하기. ')+R.its[0].n);}else if(R.stretch)say('스트레칭부터 해요. 천천히, 아프지 않게.');else {var co=coachLast();say('콕이랑 시작해요. 이번 주 목표는, '+block().goal+'.'+(co?' 코치님 말씀, '+co.t:''));}}
   else if(s.t==='step'){beep(1200);vib(120);say(s.ord?'순서 스텝 1분. 천천히, 정해진 순서로':s.set===1?'랜덤 스텝 '+s.of+'세트. 시작':s.set+'세트 시작');}
   else if(s.t==='do'){beep(880);vib(150);say(s.x.n+', '+s.x.min+'분. '+s.x.cue);}
   else if(s.t==='breath'){beep(500);R.tip=TIPS[deck('kokT',TIPS.length)];say('숨 고르기. '+R.tip[1]+'. '+R.tip[2]);}
@@ -92,7 +92,7 @@ function litDraw(nx){var cs=document.querySelectorAll('#rCt .c');[].forEach.call
 function progHtml(){var h='',n=0;R.sg.forEach(function(s,i){if(s.t==='breath'||s.t==='ready')return;h+='<i class="'+(i<R.i?'d':i===R.i?'c':'')+'"></i>';});return h;}
 function draw(){
   var s=seg(),h='';$('rProg').innerHTML=progHtml();
-  if(s.t==='ready'){h=R.custom?kok(110)+'<div class="rKind">따라 하기</div><div class="rName">'+esc(R.its[0].n)+'</div><div class="rTime" id="rT">0:03</div>':kok(110)+'<div class="rKind">오늘의 훈련 · '+(H.place==='home'?'집':'코트')+'</div><div class="rName">'+esc(block().goal)+'</div><div class="rTime" id="rT">'+fmt(s.sec)+'</div><div class="rCue">'+(H.place!=='stretch'&&coachLast()?'<span class="coT">코치님 말씀</span>'+esc(coachLast().t):'이번 주에는 이것 하나만 생각해요')+'</div>';}
+  if(s.t==='ready'){h=R.custom?kok(110)+'<div class="rKind">'+(R.its.length>1?'골라서 연습 · '+R.its.length+'가지':'따라 하기')+'</div><div class="rName">'+esc(R.its[0].n)+'</div><div class="rTime" id="rT">0:03</div>':kok(110)+'<div class="rKind">오늘의 훈련 · '+(H.place==='home'?'집':'코트')+'</div><div class="rName">'+esc(block().goal)+'</div><div class="rTime" id="rT">'+fmt(s.sec)+'</div><div class="rCue">'+(H.place!=='stretch'&&coachLast()?'<span class="coT">코치님 말씀</span>'+esc(coachLast().t):'이번 주에는 이것 하나만 생각해요')+'</div>';}
   else if(s.t==='step'){h='<div class="rKind">'+(s.ord?'순서 스텝 · 천천히':'랜덤 스텝 · '+s.set+' / '+s.of+'세트')+'</div><div class="rTime" id="rT" style="font-size:52px">'+fmt(s.sec)+'</div><div class="ct'+(me().shape===6?' six':'')+'" id="rCt">'+'<div class="c"></div>'.repeat(4)+'<div class="c" style="border:0"></div>'+'<div class="c"></div>'.repeat(4)+'<div class="rg"></div><div class="hm"><span id="spT"></span></div></div><div class="spd"><button data-sp="1">'+ic('minus')+'느리게</button><b id="spV">'+R.iv.toFixed(2).replace(/0$/,'')+'초</b><button data-sp="-1">'+ic('plus')+'빠르게</button></div><button class="chip" id="spS" style="margin:8px auto 0;display:block">땅 · 따닥 '+(H.split===false?'끔':'켬')+'</button>';}
   else if(s.t==='breath'){var tp=R.tip||TIPS[0];h='<div class="rKind">숨 고르기 · 다음 '+s.set+' / '+s.of+'세트</div><div class="rTime" id="rT" style="font-size:56px">'+fmt(s.sec)+'</div><div class="tipc">'+kok(46)+'<div><small>복식 '+esc(tp[0])+'</small><b>'+esc(tp[1])+'</b><p>'+esc(tp[2])+'</p></div></div><div class="muted">눈을 감고 그 장면을 떠올려 봐요</div>';}
   else if(s.t==='do'){var n=R.its.indexOf(s.x)+1;h='<div class="rKind">'+n+' / '+R.its.length+'</div>'+(dvOf(s.x)?'<div class="rVis">'+(dvOf(s.x)[1]?ctSvg(dvOf(s.x)[1],300):figsHtml(dvOf(s.x)[0],170))+'</div>':s.x.fig&&FIG[s.x.fig]?'<div class="row" style="justify-content:center">'+figSvg(s.x.fig,200)+'</div>':'<div class="row" style="justify-content:center"><span class="ic" style="width:64px;height:64px;border-radius:20px">'+ic(s.x.ic).replace('class="ico"','class="ico" style="width:36px;height:36px"')+'</span></div>')+'<div class="rName">'+esc(s.x.n)+'</div><div class="rTime" id="rT"'+(s.x.mx?' style="font-size:46px"':'')+'>'+fmt(s.sec)+'</div>'+(s.x.mx?'<div class="rMx" id="rMx">'+esc(R.mxW||'준비')+'</div>':'')+'<div class="rCue">'+esc(s.x.cue)+'</div><div class="rGoal">'+kok(26)+'목표: '+esc(block().goal)+'</div>';}
@@ -140,10 +140,12 @@ $('aBody').onclick=function(e){var b=hb(e);if(!b)return;if(coachPick(b))return;v
 
 /* ---------- 입구 ---------- */
 var G={st:'',buf:'',first:'',who:'',forgot:false};
-function gOpen(st){G.st=st;G.buf='';G.forgot=false;G.who=H.who;$('gate').classList.add('on');gDraw();}
+function gOpen(st){G.st=st;G.buf='';G.forgot=false;G.who=H.who;G.p={lv:'초심',hand:'R',shape:8};$('gate').classList.add('on');gDraw();}
 function gClose(){$('gate').classList.remove('on');try{sessionStorage.setItem('kokOk','1');}catch(e){}go('vToday');}
 function gDraw(){var h=kok(84)+'<div class="brand" style="font-size:22px">콕이<span>랑</span></div>';
-  if(G.st==='who'){h+='<div class="gS">이 폰은 누가 쓰나요?</div><div class="two"><button data-w="me" class="'+(G.who==='me'?'on':'')+'">남편<small>'+esc(H.prof.me.lv)+' · 8칸</small></button><button data-w="wife" class="'+(G.who==='wife'?'on':'')+'">아내<small>'+esc(H.prof.wife.lv)+' · 6칸</small></button></div><button class="big" id="gGo"'+(G.who?'':' disabled style="opacity:.4"')+'>시작하기</button>';}
+  if(G.st==='new'){var ch=function(k,v,t){return '<button class="chip'+(G.p[k]===v?' on':'')+'" data-np="'+k+':'+v+'" aria-pressed="'+(G.p[k]===v)+'">'+t+'</button>';};
+    h+='<div class="gS">나에게 맞춰 시작해요. 나중에 바꿀 수 있어요.</div><div class="card gNew"><div class="lab">급수</div><div class="chips">'+['초심','D','C','B','A'].map(function(l){return ch('lv',l,l);}).join('')+'</div><div class="lab">라켓 드는 손</div><div class="chips">'+ch('hand','R','오른손')+ch('hand','L','왼손')+'</div><div class="lab">스텝 연습 칸</div><div class="chips">'+ch('shape',8,'8칸')+ch('shape',6,'6칸 (쉬움)')+'</div></div><button class="big" id="gGo">시작하기</button>';}
+  else if(G.st==='who'){h+='<div class="gS">이 폰은 누가 쓰나요?</div><div class="two"><button data-w="me" class="'+(G.who==='me'?'on':'')+'">'+whoN('me')+'<small>'+esc(H.prof.me.lv)+' · 8칸</small></button><button data-w="wife" class="'+(G.who==='wife'?'on':'')+'">'+whoN('wife')+'<small>'+esc(H.prof.wife.lv)+' · 6칸</small></button></div><button class="big" id="gGo"'+(G.who?'':' disabled style="opacity:.4"')+'>시작하기</button>';}
   else{var t={make:'비밀번호 4자리를 정해요',confirm:'한 번 더 눌러 주세요',enter:'비밀번호를 눌러 주세요'}[G.st];
     h+='<div class="gS" id="gMsg">'+t+'</div><div class="dots">'+[0,1,2,3].map(function(i){return '<i class="'+(i<G.buf.length?'on':'')+'"></i>';}).join('')+'</div>';
     h+='<div class="pad">'+['1','2','3','4','5','6','7','8','9',G.st==='enter'?'forgot':'','0','del'].map(function(k){return '<button data-k="'+k+'"'+(k?'':' disabled')+(k==='forgot'?' class="sm"':'')+'>'+(k==='forgot'?'잊었어요':k==='del'?'←':k)+'</button>';}).join('')+'</div>';}
@@ -151,6 +153,8 @@ function gDraw(){var h=kok(84)+'<div class="brand" style="font-size:22px">콕이
 function gMsg(m){var e=$('gMsg');if(e)e.textContent=m;}
 $('gBox').onclick=function(e){var b=hb(e);if(!b||b.disabled)return;var k=b.getAttribute('data-k'),w=b.getAttribute('data-w');
   if(w){G.who=w;gDraw();return;}
+  var np=b.getAttribute('data-np');if(np){np=np.split(':');G.p[np[0]]=np[0]==='shape'?+np[1]:np[1];gDraw();return;}
+  if(b.id==='gGo'&&G.st==='new'){H.gen=1;H.who='me';H.prof.me=G.p;H.prof.wife={lv:'초심',hand:'R',shape:8};hSave();syncQ();gClose();return;}
   if(b.id==='gGo'){H.who=G.who;hSave();syncQ();gClose();return;}
   if(k==='del'){G.buf=G.buf.slice(0,-1);gDraw();return;}
   if(k==='forgot'){if(!G.forgot){G.forgot=true;gMsg('한 번 더 누르면 비밀번호를 지워요 (기록은 그대로)');return;}H.pin='';hSave();gOpen('make');return;}
@@ -383,7 +387,7 @@ document.addEventListener('change',function(e){var id=e.target&&e.target.id;if(i
 
 /* 연습 탭: 몸으로 하는 것 */
 function rPrac(){var t=function(id,i,n,d){return '<button class="tile" id="'+id+'"><span class="ic">'+ic(i)+'</span><b>'+n+'</b><span>'+d+'</span></button>';},
-  c=function(id){var x=LIB.filter(function(y){return y.id===id;})[0];return '<button class="tile" data-cat="'+id+'"><span class="ic">'+ic(x.ic)+'</span><b>'+esc(x.n)+'</b><span>'+esc(x.d)+' · '+x.it.length+'</span></button>';},L=LV[me().lv]||LV.D;
+  c=function(id){var x=LIB.filter(function(y){return y.id===id;})[0];return '<button class="tile" data-cat="'+id+'"><span class="ic">'+ic(x.ic)+'</span><b>'+esc(x.n)+'</b><span>'+libCnt(x)+'</span></button>';},L=LV[me().lv]||LV.D;
   $('vPrac').innerHTML='<div class="top"><h2>연습</h2></div><div class="lab">혼자, 집에서</div><div class="tiles">'+
    t('tlSt','step','랜덤 스텝',L.work+'초씩 '+L.sets+'번 · '+stepIv()+'초 간격')+t('tlBt','racket','박자 맞춰 스윙','하나 둘 셋 넷 따라 하기')+c('body')+c('stretch')+
    '</div><div class="lab">코트에서, 둘이</div><div class="tiles">'+
@@ -397,9 +401,9 @@ function pracClick(b){if(tsClick(b))return true;
   if(b.id==='tlDu'){duOpen();return true;}
   return false;}
 
-/* 도구 탭: 경기할 때 쓰는 것 */
+/* 경기 탭(vTool): 경기할 때 쓰는 것 */
 function rTool(){var G=lsGet('kokGames',[]);
-  var h='<div class="top"><h2>도구</h2></div>';
+  var h='<div class="top"><h2>경기</h2></div>';
   h+='<div class="tiles"><button class="tile" id="tlSb"><span class="ic">'+ic('game')+'</span><b>점수판</b><span>'+SBS.to+'점 · '+SBS.ch+' 체인지 · '+SBS.du+' 듀스</span></button><button class="tile" id="tlPr"><span class="ic">'+ic('rot')+'</span><b>짝 · 대진 뽑기</b><span>'+(PR?PR.round+'번째 판 진행 중':'클럽에서 여럿이')+'</span></button><button class="tile" id="tlTb"><span class="ic">'+ic('court')+'</span><b>작전판</b><span>옮기고 그리며 작전</span></button><button class="tile" id="tlMm"><span class="ic">'+ic('pen')+'</span><b>운동 메모</b><span>셔틀 · 줄 · 아픈 곳</span></button></div>';
   var al=mmAlerts();if(al.length)h=h.replace('<div class="tiles">','<div class="mmAl">'+al.map(function(x){return '<div>'+esc(x)+'</div>';}).join('')+'</div><div class="tiles">');
   if(G.length){var win=G.filter(function(g){return g.a>g.b;}).length;
@@ -416,7 +420,7 @@ $('vTool').onclick=function(e){var b=hb(e);if(!b)return;
 };
 
 syncQ();
-go('vToday');if(!H.who)gOpen('who');
+go('vToday');if(!H.who)gOpen('new');
 })();
 </script>
 </body>

@@ -196,9 +196,9 @@ let sx=0,sy=0;$('stage').addEventListener('touchstart',e=>{sx=e.touches[0].clien
 $('stage').addEventListener('touchend',e=>{const p=e.changedTouches[0],d=p.clientX-sx;if(Math.abs(d)>50&&Math.abs(d)>2*Math.abs(p.clientY-sy))show(at+(d<0?1:-1))},{passive:true});
 if(matchMedia('(prefers-reduced-motion:reduce)').matches)setSlow(true);
 const loop=n=>{t+=Math.min(.05,(n-last)/1000||0)*(slow?.4:1);last=n;C[at].d(t);raf=requestAnimationFrame(loop)};
-return {n:C.length,show,stop(){cancelAnimationFrame(raf);raf=0},seek(v){t=v;C[at].d(v)},
+return {n:C.length,show,at(n){const k=C.findIndex(c=>c.t===n);if(k>=0)at=k},has:n=>C.some(c=>c.t===n),stop(){cancelAnimationFrame(raf);raf=0},seek(v){t=v;C[at].d(v)},
  start(){hand=me().hand==='L'?'L':'R';show(at);cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}};
 })()};
-return {open(){$('pc').classList.add('on');if(!api){api=make();PIC.api=api;$('pc_x').onclick=()=>{$('pc').classList.remove('on');api.stop()}}api.start()}};
+return {open(n){$('pc').classList.add('on');if(!api){api=make();PIC.api=api;$('pc_x').onclick=()=>{$('pc').classList.remove('on');api.stop()}}if(n)api.at(n);api.start()}};
 })();
 

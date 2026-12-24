@@ -113,7 +113,8 @@ var DUR=[
  ['하이클리어 › 드롭…',['하이클리어','드롭','헤어핀','언더클리어'],5.9,5,[['p','liftsw','언더클리어',0],['h','clearsw','하이클리어',1.7],['p','dropsw','드롭',3.4],['h','netlunge','헤어핀',4.7]]],
  ['하이클리어 2번 › 드롭…',['하이클리어','하이클리어','드롭','언더클리어'],6.4,5,[['p','liftsw','언더클리어',0],['h','clearsw','하이클리어',1.7],['p','clearsw','하이클리어',3.4],['h','dropsw','드롭',5.1]]]
 ];
-var DUW={me:['남편','남편이'],wife:['아내','아내가']},DUC=['하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'];
+var DUW={},DUC=['하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'];
+function duW(){DUW=H.gen?{me:['나','내가'],wife:['짝','짝이']}:{me:['남편','남편이'],wife:['아내','아내가']};}
 var DU={kd:0,m:0,set:2,first:'me',on:false,st:'idle'};
 function duHit(){return DU.r%2?(DU.first==='me'?'wife':'me'):DU.first;}
 /* 고른 미션을 같은 모양으로 (DU.kd 0 한 가지, 1 콤보, 2 난타): n 이름, ev 흐름, iv 간격, lo·hi 간격 범위, per 한 차례 개수, u 단위,
@@ -123,7 +124,7 @@ function duM(){var K,M;
   if(DU.kd===1){K=DUK[DU.m];return {n:K[0].join(', ')+' 콤보',ev:K[3],iv:K[2],lo:Math.ceil(K[2]*1.5)/2,hi:Math.floor(K[2]*1.5),per:5,one:5,u:'번',ch:K[0],tip:'콤보 · '+K[1],turns:DU.set*2};}
   M=DUM[DU.m];return {n:M[0]+' 미션',ev:[['p',M[1],M[2],0],['h',M[3],M[4],M[7]]],iv:M[6],lo:2.5,hi:9,per:10,one:10,u:'개',turns:DU.set*2};}
 function duIv(){var M=duM();return Math.max(M.lo,Math.min(M.hi,M.iv+(M.loop?(H.prof.me.lv==='초심'||H.prof.wife.lv==='초심'?.5:0):H.prof[duHit()].lv==='초심'?1:0)+(DU.adj||0)));}
-function duOpen(){DU.on=true;DU.st='idle';DU.r=0;DU.c=0;DU.adj=0;duHtml();$('du').classList.add('on');DU.now=Date.now();clearInterval(DU.tm);DU.tm=setInterval(duTick,50);requestAnimationFrame(duLoop);}
+function duOpen(){duW();DU.on=true;DU.st='idle';DU.r=0;DU.c=0;DU.adj=0;duHtml();$('du').classList.add('on');DU.now=Date.now();clearInterval(DU.tm);DU.tm=setInterval(duTick,50);requestAnimationFrame(duLoop);}
 function duStop(st){DU.st=st;DU.r=0;DU.c=0;wake(false);if(st==='idle')try{speechSynthesis.cancel();}catch(e){}duHtml();}
 function duHtml(){var M=duM(),kd=DU.kd,T=[DUM,DUK,DUR][kd],id=DU.st==='idle',dn=DU.st==='done',hit=duHit(),h=id?
   '<div class="gpTop">'+xBtn('duX')+'<div class="seg" role="group" aria-label="미션 종류">'+['한 가지','콤보','난타'].map(function(n,i){return '<button data-duc="'+i+'" class="'+(i===kd?'on':'')+'">'+n+'</button>';}).join('')+'</div></div>':
