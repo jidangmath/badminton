@@ -290,10 +290,21 @@ nav button{font-size:11.5px}
  #vToday .seg{padding:2px}#vToday .seg button{padding:7px 4px;min-height:38px}
  #vToday .list .row{padding:5px 0;min-height:40px}#vToday .row .ic{width:28px;height:28px}
  #vToday .big{padding:11px}
- #vToday .tcard{padding:7px 12px}#vToday .tcard .ic{width:32px;height:32px}#vToday .tcard .t,#vToday .tcL{display:none}
+ #vToday .tcard{padding:7px 12px}#vToday .tcard .ic{width:32px;height:32px}#vToday .tcard .t{display:none}
  .tiles,.lbTools{gap:6px}.tile{padding:6px 11px;gap:2px;border-radius:14px}.tile .ic{width:24px;height:24px}.lbTools{margin-top:6px}.tile span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
  .mSet{padding:8px 13px;gap:5px}.mMenu .sw{padding:8px 0}#vMe .two button{padding:6px 8px}
 }
+/* 오늘 화면이 넘칠 때 한 단계씩 줄이기 (part3 fitToday) */
+#vToday.f1{gap:7px}#vToday.f1 .hero .kok{width:44px!important;height:57px!important}#vToday.f1 .bub{padding:7px 11px;font-size:14px;line-height:1.35}#vToday.f1 .goal{padding:7px 14px}#vToday.f1 .goal div{font-size:19px;margin-top:0}
+#vToday.f1 .list .row{padding:5px 0;min-height:40px}#vToday.f1 .row .ic{width:28px;height:28px}#vToday.f1 .big{padding:11px}#vToday.f1 .tcard{padding:7px 12px}#vToday.f1 .tcard .ic{width:32px;height:32px}#vToday.f1 .tcard .t{display:none}#vToday.f1 .mmAl{margin:0;padding:8px 12px;font-size:13.5px}
+#vToday.f2{gap:5px}#vToday.f2 .list .row{padding:2px 0;min-height:36px}#vToday.f2 .tcard{padding:4px 12px}#vToday.f2 .tcard b{font-size:14.5px}#vToday.f2 .bub{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#vToday.f2 .bub:before{display:none}
+#vToday.f3 .gLk{display:none}
+#vToday.f4 .hero{display:none}
+#vToday.f5 #tInst{display:none}#vToday.f5 .mmAl{padding:6px 11px;font-size:13px;letter-spacing:-.6px}#vToday.f5 .list{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}#vToday.f5 .list .row{gap:6px;border-top:0;min-width:0}#vToday.f5 .row .n{min-width:0;font-size:14px;letter-spacing:-.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vToday.f5 .see,#vToday.f5 .row .ic{display:none}#vToday.f5 .row .m{font-size:13px}
+.lbDay{margin-top:10px;padding:10px 13px}.lbDay>span:last-child{min-width:0}.lbDay b,.lbDay span.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbDay span.t{display:block}
+@media (max-height:700px){#vLearn>.lbDay{padding:5px 12px;margin-top:6px!important}.lbDay .ic{width:30px!important;height:30px!important}.lbDay span.t{display:none}.lbDay b{font-size:14.5px}#vLearn>.lab{margin-top:6px!important}}
+.tile{position:relative}.tile span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media (max-height:620px) and (orientation:portrait){#vLearn .tile .ic{position:absolute;right:9px;top:7px}#vLearn .lbTools button{min-height:38px}}
 /* gate */
 #gate{align-items:center;justify-content:center;gap:14px;text-align:center}
 #gBox{width:100%;max-width:330px;display:flex;flex-direction:column;gap:14px;align-items:stretch}
@@ -1223,7 +1234,9 @@ function rLearn(){
   if(!libCat){
     var LL=LIB.filter(function(c){return !libIn(c.id);}),tot=LL.reduce(function(s,c){return s+c.it.length;},0);
     h='<div class="top"><h2>배우기</h2><span class="lbTop"><button class="pill" id="lbFind">'+ic('find')+'찾기</button><button class="pill" id="lbStar">★ '+starL().length+'</button></span></div>';
-    h+='<div class="lab">그림과 영상으로</div><div class="lbTools lbTwo"><button id="lbPic">'+ic('eye')+'그림 카드</button><button id="lbGap">'+ic('court')+'빈 곳 찾기</button></div><div class="lbTools lbTwo"><button id="lbSec">'+ic('bulb')+'비밀 모음</button><button id="lbVid">'+ic('play')+'참고 영상</button></div><div class="lab">카드로 · '+tot+'장</div>';
+    var tc=todayCard(),tg=libGet(tc[0],tc[1]);
+    h+='<button class="tcard lbDay" data-card="'+tc[0]+':'+tc[1]+'"><span class="ic">'+ic(tg.c.ic)+'</span><span><small>오늘의 카드 · '+esc(tg.c.n)+'</small><b>'+esc(tg.x[1])+'</b><span class="t">'+esc(tg.x[2])+'</span></span></button>';
+    h+='<div class="lbTools lbTwo"><button id="lbPic">'+ic('eye')+'그림 카드</button><button id="lbGap">'+ic('court')+'빈 곳 찾기</button></div><div class="lbTools lbTwo"><button id="lbSec">'+ic('bulb')+'비밀 모음</button><button id="lbVid">'+ic('play')+'참고 영상</button></div><div class="lab">카드로 · '+tot+'장</div>';
     h+='<div class="tiles">'+LL.map(function(c){return '<button class="tile" data-cat="'+c.id+'"><span class="ic">'+ic(c.ic)+'</span><b>'+esc(c.n)+'</b><span>'+libCnt(c)+'</span></button>';}).join('')+'</div>';
   } else if(libCat==='?'){
     h='<div class="top"><button class="pill" id="lbBack">'+back+'</button></div><input id="lbQ" class="sbIn" style="text-align:left" placeholder="카드 찾기" value="'+esc(libQ)+'"><div id="lbRes">'+libResHtml()+'</div>';
@@ -1652,10 +1665,11 @@ function rToday(){
   var pa=(typeof mmAlerts==='function'?mmAlerts():[]).filter(function(x){return x.indexOf('아픈')>=0;});if(pa.length)h+='<div class="mmAl"><div>'+esc(pa[0])+'</div></div>';
   var due=tsDue();if(due)h+=tsCard();
   if(INST&&!isApp())h+='<button class="tcard" id="tInst" style="background:var(--card2)"><span class="ic">'+ic('home')+'</span><span><small>주소창 없이 전체 화면으로</small><b>콕이랑 앱으로 설치</b></span></button>';
-  var tc=todayCard(),tg=libGet(tc[0],tc[1]);
-  h+='<button class="tcard'+(due?' tcL':'')+'" data-tc="'+tc[0]+':'+tc[1]+'"><span class="ic">'+ic(tg.c.ic)+'</span><span><small>오늘의 카드 · '+esc(tg.c.n)+'</small><b>'+esc(tg.x[1])+'</b><span class="t">'+esc(tg.x[2])+'</span></span></button>';
-  $('vToday').innerHTML=h;
+  $('vToday').innerHTML=h;fitToday();
 }
+/* 오늘 화면은 늘 스크롤 없이: 넘치면 f1부터 f5까지 한 단계씩 줄인다(모양은 part1) */
+function fitToday(){var v=$('vToday'),m=$('main'),i=0;v.className=v.className.replace(/ ?f[1-5]\b/g,'');if(view!=='vToday')return;while(i<5&&m.scrollHeight>m.clientHeight)v.classList.add('f'+(++i));}
+window.addEventListener('resize',fitToday);
 $('vToday').onclick=function(e){var b=hb(e);if(!b)return;
   var pl=b.getAttribute('data-pl');if(pl){if(pl!=='stretch')H.prevPlace=pl;H.place=pl;hSave();rToday();return;}
   if(b.id==='tGo'){runStart();return;}
@@ -1668,7 +1682,6 @@ $('vToday').onclick=function(e){var b=hb(e);if(!b)return;
   if(b.id==='tWho'){meT='set';go('vMe');return;}
   if(b.id==='tInst'){instGo();return;}
   if(b.id==='tNext'){var p=me(),nx=NEXTLV[p.lv]||p.lv;if(nx===p.lv){var c=LV[p.lv]||LV.D;p.iv=Math.max(1,Math.round((stepIv()-0.25)*100)/100);}else{p.lv=nx;delete p.iv;}H.start=dkey(mon(new Date()));hSave();say(nx+'급 계획을 시작해요');rToday();return;}
-  var tc=b.getAttribute('data-tc');if(tc){var q=tc.split(':');cardSheet(q[0],+q[1]);}
 };
 
 /* ---------- 화면: 나 > 기록 ---------- */

@@ -17,10 +17,11 @@ function rToday(){
   var pa=(typeof mmAlerts==='function'?mmAlerts():[]).filter(function(x){return x.indexOf('아픈')>=0;});if(pa.length)h+='<div class="mmAl"><div>'+esc(pa[0])+'</div></div>';
   var due=tsDue();if(due)h+=tsCard();
   if(INST&&!isApp())h+='<button class="tcard" id="tInst" style="background:var(--card2)"><span class="ic">'+ic('home')+'</span><span><small>주소창 없이 전체 화면으로</small><b>콕이랑 앱으로 설치</b></span></button>';
-  var tc=todayCard(),tg=libGet(tc[0],tc[1]);
-  h+='<button class="tcard'+(due?' tcL':'')+'" data-tc="'+tc[0]+':'+tc[1]+'"><span class="ic">'+ic(tg.c.ic)+'</span><span><small>오늘의 카드 · '+esc(tg.c.n)+'</small><b>'+esc(tg.x[1])+'</b><span class="t">'+esc(tg.x[2])+'</span></span></button>';
-  $('vToday').innerHTML=h;
+  $('vToday').innerHTML=h;fitToday();
 }
+/* 오늘 화면은 늘 스크롤 없이: 넘치면 f1부터 f5까지 한 단계씩 줄인다(모양은 part1) */
+function fitToday(){var v=$('vToday'),m=$('main'),i=0;v.className=v.className.replace(/ ?f[1-5]\b/g,'');if(view!=='vToday')return;while(i<5&&m.scrollHeight>m.clientHeight)v.classList.add('f'+(++i));}
+window.addEventListener('resize',fitToday);
 $('vToday').onclick=function(e){var b=hb(e);if(!b)return;
   var pl=b.getAttribute('data-pl');if(pl){if(pl!=='stretch')H.prevPlace=pl;H.place=pl;hSave();rToday();return;}
   if(b.id==='tGo'){runStart();return;}
@@ -33,7 +34,6 @@ $('vToday').onclick=function(e){var b=hb(e);if(!b)return;
   if(b.id==='tWho'){meT='set';go('vMe');return;}
   if(b.id==='tInst'){instGo();return;}
   if(b.id==='tNext'){var p=me(),nx=NEXTLV[p.lv]||p.lv;if(nx===p.lv){var c=LV[p.lv]||LV.D;p.iv=Math.max(1,Math.round((stepIv()-0.25)*100)/100);}else{p.lv=nx;delete p.iv;}H.start=dkey(mon(new Date()));hSave();say(nx+'급 계획을 시작해요');rToday();return;}
-  var tc=b.getAttribute('data-tc');if(tc){var q=tc.split(':');cardSheet(q[0],+q[1]);}
 };
 
 /* ---------- 화면: 나 > 기록 ---------- */
