@@ -26,34 +26,36 @@ $('vToday').onclick=function(e){var b=hb(e);if(!b)return;
   if(b.id==='tGo'){runStart();return;}
   if(tsClick(b))return;
   var ti=b.getAttribute('data-ti');if(ti!==null){itemSheet(items(H.place)[+ti]);return;}
-  if(b.id==='tWho'){go('vMe');return;}
+  if(b.id==='tWho'){meT='set';go('vMe');return;}
   if(b.id==='tInst'){instGo();return;}
   if(b.id==='tNext'){var p=me(),nx=NEXTLV[p.lv]||p.lv;if(nx===p.lv){var c=LV[p.lv]||LV.D;p.iv=Math.max(1,Math.round((stepIv()-0.25)*100)/100);}else{p.lv=nx;delete p.iv;}H.start=dkey(mon(new Date()));hSave();say(nx+'급 계획을 시작해요');rToday();return;}
   var tc=b.getAttribute('data-tc');if(tc){var q=tc.split(':');cardSheet(q[0],+q[1]);}
 };
 
-/* ---------- 화면: 기록 ---------- */
-function rLog(){
+/* ---------- 화면: 나 > 기록 ---------- */
+function rLog(){if(view==='vMe')rMe();}
+function logHtml(){
   var a=logs().sort(function(x,y){return x.date<y.date?1:x.date>y.date?-1:(y.ts||0)-(x.ts||0);});
   var days={};a.forEach(function(x){days[x.date]=(days[x.date]||0)+(+x.min||0);});
-  var h='<div class="top"><h2>기록</h2><span class="pill">연속 '+streak()+'일</span></div>';
-  h+='<div class="card"><div class="lab" style="margin-top:0">최근 4주</div><div class="cal">';
+  var h='<div class="card"><div class="lab meL" style="margin-top:0"><span>최근 4주</span><span>연속 '+streak()+'일</span></div><div class="cal">';
   var t=mon(new Date());t.setDate(t.getDate()-21);
   for(var i=0;i<28;i++){var d=new Date(t);d.setDate(t.getDate()+i);var k=dkey(d),m=days[k]||0;h+='<i class="'+(m>=45?'d2':m>0?'d1':'')+(k===dkey(new Date())?' t':'')+'"></i>';}
   h+='</div></div>';
-  h+='<div class="two" style="gap:8px"><button id="lAdd" style="padding:13px">'+ic('pen')+'<small>쓰기</small></button><button id="lSend" style="padding:13px">'+ic('send')+'<small>보내기</small></button><button id="lRecv" style="padding:13px">'+ic('recv')+'<small>받기</small></button></div>';
+  h+='<div class="lbTools lbTwo" style="margin-top:0"><button id="lAdd">'+ic('pen')+'기록 쓰기</button><button id="lMove">'+ic('send')+'옮기기 · 백업</button></div>';
   h+=tsLogCard();
   h+='<div class="card log">'+(a.length?a.slice(0,30).map(function(x){var dd=String(x.date).split('-');
      return '<button data-id="'+esc(x.id)+'"><span class="dt">'+(+dd[2]||'')+'<small>'+(+dd[1]||'')+'월</small></span><span class="bd"><b>'+(x.who==='wife'?'아내':x.who==='me'?'남편':'')+' · '+esc(x.min)+'분 '+({y:'😀',h:'🙂',n:'😣'}[x.g]||'')+'</b><span>'+esc(x.coach?'코치님: '+x.coach:(x.good||x.next||x.goal||''))+'</span></span></button>';}).join(''):'<div class="muted" style="padding:16px 0">아직 기록이 없어요. 훈련이 끝나면 자동으로 쓰는 화면이 나와요.</div>')+'</div>';
-  $('vLog').innerHTML=h;
+  return h;
 }
-$('vLog').onclick=function(e){var b=hb(e);if(!b)return;
-  if(tsClick(b))return;
-  if(b.id==='lAdd'){logForm(null,{});return;}
-  if(b.id==='lSend'){logSend();return;}
-  if(b.id==='lRecv'){logRecv();return;}
-  var id=b.getAttribute('data-id');if(id)logForm(id,{});
-};
+function logClick(b){
+  if(tsClick(b))return true;
+  if(b.id==='lAdd'){logForm(null,{});return true;}
+  if(b.id==='lMove'){moveSheet();return true;}
+  var id=b.getAttribute('data-id');if(id){logForm(id,{});return true;}
+  return false;}
+/* 보내기, 받기, 백업을 한곳에 */
+function moveSheet(){LG=null;var r=function(id,i,t,s){return '<button class="tcard" id="'+id+'"><span class="ic">'+ic(i)+'</span><span><b>'+t+'</b><span class="t">'+s+'</span></span></button>';};
+  sheet('<div class="pnH"><h3>옮기기 · 백업</h3><button class="chip" data-x="1">닫기</button></div><div class="lab">둘이 기록 나누기</div>'+r('lSend','send','보내기','복사해서 카톡으로')+r('lRecv','recv','받기','받은 내용 붙여 넣기')+'<div class="lab">새 휴대폰으로 바꿀 때</div>'+r('mBk','check','백업 파일 저장','기록과 설정을 모두 파일로')+r('mRs','rot','백업 파일 불러오기','지금 기록은 백업 내용으로 바뀌어요')+'<input type="file" id="mFile" accept=".json,application/json" style="display:none">');}
 function sheet(h){$('pn').innerHTML=h;$('sheet').classList.add('on');}
 function sheetX(){$('sheet').classList.remove('on');}
 $('sheet').onclick=function(e){if(e.target===$('sheet'))sheetX();};
@@ -77,7 +79,7 @@ function itemSheet(x){if(!x)return;var h='<div class="pnH"><span class="pill" st
   h+='<div class="goal" style="padding:12px 14px"><div style="font-size:17px;margin:0">'+esc(x.cue)+'</div></div>';
   if(x.v&&VD[x.v])h+=vidHtml(x.v,true);
   sheet(h);$('pn').scrollTop=0;}
-$('vLearn').onclick=function(e){var b=hb(e);if(!b)return;var c=b.getAttribute('data-cat'),k=b.getAttribute('data-card');
+$('vLearn').onclick=$('vPrac').onclick=function(e){var b=hb(e);if(!b||pracClick(b))return;var c=b.getAttribute('data-cat'),k=b.getAttribute('data-card');
   if(c){libCat=c;libLv='';rLearn();$('main').scrollTop=0;return;}
   var lf=b.getAttribute('data-lvf');if(lf!==null){libLv=lf;rLearn();return;}
   if(b.id==='lbBack'){libCat=null;rLearn();return;}
@@ -85,10 +87,16 @@ $('vLearn').onclick=function(e){var b=hb(e);if(!b)return;var c=b.getAttribute('d
   if(b.id==='lbGap'){GAP.open();return;}
   if(b.id==='lbTxt'){GAP.text();return;}
   if(b.id==='lbPic'){PIC.open();return;}
+  if(b.id==='lbSec'){secOpen();return;}
+  if(b.id==='lbVid'){vidSheet(0);return;}
   if(b.id==='lbStar'){libCat='★';rLearn();return;}
   if(k!==null){if(k.indexOf(':')>0){var z=k.split(':');cardSheet(z[0],+z[1]);}else cardSheet(libCat,+k);}};
 $('vLearn').addEventListener('input',function(e){if(e.target.id==='lbQ'){libQ=e.target.value;$('lbRes').innerHTML=libResHtml();}});
 $('pn').onclick=function(e){var b=hb(e);if(!b||b.disabled)return;
+  if(b.id==='lSend'){logSend();return;}
+  if(b.id==='lRecv'){logRecv();return;}
+  if(b.id==='mBk'){bkSave();return;}
+  if(b.id==='mRs'){$('mFile').click();return;}
   if(tsClick(b))return;
   var mm=b.getAttribute('data-mm');if(mm){var q=mm.split(':'),m=mmGet();if(q[0]==='sh')m.sh=Math.max(0,m.sh+(+q[1]));else if(q[0]==='pain'){var dd=daysSince(m.pain[q[1]]);if(dd>=0&&dd<=3)delete m.pain[q[1]];else m.pain[q[1]]=dkey(new Date());}else m[q[0]]=dkey(new Date());lsSet('kokMemo',m);mmSheet();if(view==='vTool')rTool();if(view==='vToday')rToday();return;}
   if(b.id==='bkGo'&&BKIN){Object.keys(BKIN.data).forEach(function(k){if(BKK.indexOf(k)>=0)localStorage.setItem(k,BKIN.data[k]);});location.reload();return;}
@@ -115,23 +123,27 @@ function logSend(){var mine=logs().filter(function(x){return !x.who||x.who===H.w
 function logRecv(){LG=null;sheet('<div class="pnH"><h3>기록 받기</h3><button class="chip" data-x="1">닫기</button></div><div class="gS">받은 내용을 붙여 넣어요. 같은 기록은 한 번만 들어가요.</div><textarea class="txt" id="sTx" rows="4"></textarea><button class="big" id="sIn">가져오기</button>');}
 
 /* ---------- 화면: 나 ---------- */
-function rMe(){
+var meT='log';
+function rMe(){var s=meT==='set';
+  $('vMe').innerHTML='<div class="top meTop"><h2>나</h2><div class="seg"><button data-met="log" class="'+(s?'':'on')+'" aria-pressed="'+!s+'">기록</button><button data-met="set" class="'+(s?'on':'')+'" aria-pressed="'+s+'">설정</button></div></div>'+(s?setHtml():logHtml());}
+function setHtml(){
   var p=me(),L=LV[p.lv];
-  var h='<div class="top"><h2>나</h2></div>';
-  h+='<div class="two"><button data-who="me" class="'+(H.who!=='wife'?'on':'')+'">남편<small>'+esc(H.prof.me.lv)+' · '+H.prof.me.shape+'칸</small></button><button data-who="wife" class="'+(H.who==='wife'?'on':'')+'">아내<small>'+esc(H.prof.wife.lv)+' · '+H.prof.wife.shape+'칸</small></button></div>';
+  var h='<div class="two"><button data-who="me" class="'+(H.who!=='wife'?'on':'')+'">남편<small>'+esc(H.prof.me.lv)+' · '+H.prof.me.shape+'칸</small></button><button data-who="wife" class="'+(H.who==='wife'?'on':'')+'">아내<small>'+esc(H.prof.wife.lv)+' · '+H.prof.wife.shape+'칸</small></button></div>';
   var ch=function(on,attr,v,t){return '<button class="chip'+(on?' on':'')+'" '+attr+'="'+v+'">'+t+'</button>';};
   h+='<div class="card mSet"><div class="mR"><span>급수</span><div class="chips">'+['초심','D','C','B','A'].map(function(l){return ch(p.lv===l,'data-lv',l,l);}).join('')+'</div></div>';
   h+='<div class="mR"><span>손</span><div class="chips">'+ch(p.hand==='R','data-hand','R','오른손')+ch(p.hand==='L','data-hand','L','왼손')+'</div><span style="margin-left:6px">칸</span><div class="chips">'+ch(p.shape===8,'data-sh',8,'8칸')+ch(p.shape===6,'data-sh',6,'6칸')+'</div></div>';
   h+='<div class="mR"><span>스텝</span><div class="spd"><button data-mi="1">'+ic('minus')+'느리게</button><b>'+stepIv().toFixed(2).replace(/0$/,'')+'초</b><button data-mi="-1">'+ic('plus')+'빠르게</button></div></div>';
   h+='<div class="gS">'+esc(p.lv)+' 기본 '+L.iv+'초 간격 · 30초 하고 30초 쉬기 '+L.sets+'번'+(p.lv==='B'||p.lv==='A'?' · 계획은 C와 같아요':'')+'</div>';
   h+='<div class="mTg"><div class="sw">음성 안내<button class="tg'+(H.voice?' on':'')+'" data-tg="voice" aria-label="음성"></button></div><div class="sw">신호음<button class="tg'+(H.sound?' on':'')+'" data-tg="sound" aria-label="신호음"></button></div></div></div>';
-  h+='<div class="card mMenu"><button class="sw" id="mRe">8주 계획 처음부터<span style="color:var(--sub)">'+(week()%8+1)+'주차</span></button><button class="sw" id="mVid">참고 영상 모음<span></span></button>';
+  h+='<div class="card mMenu"><button class="sw" id="mRe">8주 계획 처음부터<span style="color:var(--sub)">'+(week()%8+1)+'주차</span></button>';
   if(!isApp())h+='<button class="sw" id="mInst"><span>콕이랑 앱으로 설치</span><span style="color:var(--ac)">'+ic('home')+'</span></button>';
-  h+='<button class="sw" id="mBk">기록 백업 파일 저장<span style="color:var(--sub)">폰에 파일로</span></button><button class="sw" id="mRs">백업 파일 불러오기<span style="color:var(--sub)">다른 폰·새 주소로</span></button><input type="file" id="mFile" accept=".json,application/json" style="display:none"></div>';
+  h+='<button class="sw" id="lMove">옮기기 · 백업<span style="color:var(--sub)">둘이 나누기, 새 휴대폰</span></button></div>';
   h+='<div class="muted">자세와 전술 설명은 일반 원칙이에요. 코치님 말씀이 먼저예요.</div>';
-  $('vMe').innerHTML=h;
+  return h;
 }
 $('vMe').onclick=function(e){var b=hb(e);if(!b)return;var p=me(),v;
+  if(v=b.getAttribute('data-met')){meT=v;rMe();$('main').scrollTop=0;return;}
+  if(logClick(b))return;
   if(v=b.getAttribute('data-who')){H.who=v;hSave();syncQ();rMe();rToday();return;}
   if(v=b.getAttribute('data-mi')){p.iv=Math.min(4.5,Math.max(1,Math.round((stepIv()+0.25*v)*100)/100));hSave();rMe();return;}
   if(v=b.getAttribute('data-lv')){p.lv=v;delete p.iv;hSave();syncQ();rMe();rToday();return;}
@@ -141,10 +153,7 @@ $('vMe').onclick=function(e){var b=hb(e);if(!b)return;var p=me(),v;
   if(b.id==='mRe'){if(b.getAttribute('data-c')!=='1'){b.setAttribute('data-c','1');b.firstChild.textContent='한 번 더 누르면 1주차부터 ';return;}H.start=dkey(mon(new Date()));hSave();rMe();rToday();return;}
   if(b.id==='mPin'){gOpen('make');return;}
   if(b.id==='mTip'){sheet('<div class="pnH"><h3>복식 규칙과 팁</h3><button class="chip" data-x="1">닫기</button></div><div class="gS">눈을 감고 장면을 떠올리며 읽어요. 일반 원칙이라 코치님 말씀이 먼저예요.</div><div class="tipl">'+TIPS.map(function(t){return '<div><b><span style="color:var(--ac);font-size:12px;margin-right:6px">'+esc(t[0])+'</span>'+esc(t[1])+'</b><span>'+esc(t[2])+'</span></div>';}).join('')+'</div>');return;}
-  if(b.id==='mVid'){vidSheet(0);return;}
-  if(b.id==='mBk'){bkSave();return;}
   if(b.id==='mInst'){instGo();return;}
-  if(b.id==='mRs'){$('mFile').click();return;}
 };
 var INST=null,SITE='https://jidangmath.github.io/badminton/';
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();INST=e;if(view==='vMe')rMe();if(view==='vToday')rToday();});
@@ -173,10 +182,10 @@ function vidHtml(k,one){var L=VD[k]||[];return (one?L.slice(0,1):L).map(function
 function bwfHtml(){return '<a class="vid" target="_blank" rel="noopener" href="'+BWF+'"><span class="ic">'+ic('yt')+'</span><span><b>세계배드민턴연맹 기초 영상</b><span>Shuttle Time · 영어</span></span></a>';}
 
 function go(v){view=v;[].forEach.call(document.querySelectorAll('.view'),function(s){s.classList.toggle('on',s.id===v);});[].forEach.call(document.querySelectorAll('nav button'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===v);});
-  if(v==='vToday')rToday();else if(v==='vLog')rLog();else if(v==='vLearn')rLearn();else if(v==='vTool')rTool();else rMe();$('main').scrollTop=0;}
+  if(v==='vToday')rToday();else if(v==='vLearn'){if(libIn(libCat))libCat=null;$('vPrac').innerHTML='';rLearn();}else if(v==='vPrac'){if(!libIn(libCat))libCat=null;$('vLearn').innerHTML='';rLearn();}else if(v==='vTool')rTool();else rMe();$('main').scrollTop=0;}
 document.querySelector('nav').onclick=function(e){var b=hb(e);if(b)go(b.getAttribute('data-v'));};
 /* 메뉴 좌우 스와이프 */
-(function(){var VS=['vToday','vLearn','vLog','vTool','vMe'],x0=null,y0=0,t0=0;var m=$('main');
+(function(){var VS=['vToday','vLearn','vPrac','vTool','vMe'],x0=null,y0=0,t0=0;var m=$('main');
   m.addEventListener('touchstart',function(e){x0=null;if(e.touches.length!==1)return;var t=e.target;
     if(t.closest&&t.closest('input,textarea,select,svg[id],.lvf,[data-noswipe]'))return;
     x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();},{passive:true});

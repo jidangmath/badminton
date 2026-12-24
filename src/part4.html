@@ -331,7 +331,7 @@ function ctDraw(){var tot=CT.ok+CT.ng,pc=tot?Math.round(CT.ok*100/tot):0;
   $('ctBody').innerHTML=h;}
 $('ctBody').onclick=function(e){var b=hb(e);if(!b||b.disabled)return;var n=b.getAttribute('data-ctn'),c=b.getAttribute('data-ct');
   if(b.id==='ctX'&&CT.test){tsCountEnd(null);return;}
-  if(b.id==='ctX'){$('ct').classList.remove('on');rTool();return;}
+  if(b.id==='ctX'){$('ct').classList.remove('on');return;}
   if(n){if(CT.ok+CT.ng&&CT.n!==n){CT.ok=0;CT.ng=0;CT.hist=[];}CT.n=n;ctDraw();return;}
   if(c!==null){if(c==='1')CT.ok++;else CT.ng++;CT.hist.push(c);beep(c==='1'?988:330,0,.07);vib(c==='1'?30:[30,40,30]);var t=CT.ok+CT.ng;if(CT.goal&&t===CT.goal)say(CT.goal+'개 끝. 성공 '+CT.ok+'개');else if(t%5===0)say(String(CT.ok));
     if(CT.test&&t>=CT.goal){var TL=ctLog();TL.unshift({d:dkey(new Date()),n:CT.n,ok:CT.ok,ng:CT.ng});lsSet('kokCnt',TL.slice(0,300));tsCountEnd(CT.ok);return;}
@@ -381,10 +381,26 @@ function mmSheet(){var m=mmGet(),s=daysSince(m.str),g=daysSince(m.grip);
   sheet(h);}
 document.addEventListener('change',function(e){var id=e.target&&e.target.id;if(id!=='mmStr'&&id!=='mmGrip')return;var m=mmGet();m[id==='mmStr'?'str':'grip']=e.target.value;lsSet('kokMemo',m);mmSheet();rTool();});
 
-/* 도구 탭 */
+/* 연습 탭: 몸으로 하는 것 */
+function rPrac(){var t=function(id,i,n,d){return '<button class="tile" id="'+id+'"><span class="ic">'+ic(i)+'</span><b>'+n+'</b><span>'+d+'</span></button>';},
+  c=function(id){var x=LIB.filter(function(y){return y.id===id;})[0];return '<button class="tile" data-cat="'+id+'"><span class="ic">'+ic(x.ic)+'</span><b>'+esc(x.n)+'</b><span>'+esc(x.d)+' · '+x.it.length+'</span></button>';},L=LV[me().lv]||LV.D;
+  $('vPrac').innerHTML='<div class="top"><h2>연습</h2></div><div class="lab">혼자, 집에서</div><div class="tiles">'+
+   t('tlSt','step','랜덤 스텝',L.work+'초씩 '+L.sets+'번 · '+stepIv()+'초 간격')+t('tlBt','racket','박자 맞춰 스윙','하나 둘 셋 넷 따라 하기')+c('body')+c('stretch')+
+   '</div><div class="lab">코트에서, 둘이</div><div class="tiles">'+
+   t('tlDu','shuttle','둘이 하는 미션','10개마다 역할 바꾸기')+t('tlCt','check','연습 카운터','성공률 그래프')+
+   '<button class="tile" data-ts="'+(tsAll().length?2:1)+'"><span class="ic">'+ic('game')+'</span><b>실력 재기</b><span>2주마다 20개씩</span></button>'+t('tlSv','eye','슬로 영상','느리게 · 그림과 비교')+'</div>';}
+function pracClick(b){if(tsClick(b))return true;
+  if(b.id==='tlSt'){runStart([{k:'step',ic:'step',n:'랜덤 스텝',ord:false,sec:stepSec(false),min:Math.round(stepSec(false)/60),cue:'켜진 칸으로 가서 치고 가운데로',v:'footwork'}]);return true;}
+  if(b.id==='tlCt'){ctDraw();$('ct').classList.add('on');return true;}
+  if(b.id==='tlSv'){svDraw();$('sv').classList.add('on');return true;}
+  if(b.id==='tlBt'){btOpen('clearsw');return true;}
+  if(b.id==='tlDu'){duOpen();return true;}
+  return false;}
+
+/* 도구 탭: 경기할 때 쓰는 것 */
 function rTool(){var G=lsGet('kokGames',[]);
   var h='<div class="top"><h2>도구</h2></div>';
-  h+='<div class="tiles"><button class="tile" id="tlSb"><span class="ic">'+ic('game')+'</span><b>점수판</b><span>'+SBS.to+'점 · '+SBS.ch+' 체인지 · '+SBS.du+' 듀스</span></button><button class="tile" id="tlPr"><span class="ic">'+ic('rot')+'</span><b>짝 · 대진 뽑기</b><span>'+(PR?PR.round+'번째 판 진행 중':'클럽에서 여럿이')+'</span></button><button class="tile" id="tlTb"><span class="ic">'+ic('court')+'</span><b>작전판</b><span>옮기고 그리며 작전</span></button><button class="tile" id="tlCt"><span class="ic">'+ic('check')+'</span><b>연습 카운터</b><span>성공률 그래프</span></button><button class="tile" id="tlSv"><span class="ic">'+ic('eye')+'</span><b>슬로 영상</b><span>느리게 · 그림과 비교</span></button><button class="tile" id="tlMm"><span class="ic">'+ic('pen')+'</span><b>운동 메모</b><span>셔틀 · 줄 · 아픈 곳</span></button><button class="tile" id="tlBt"><span class="ic">'+ic('racket')+'</span><b>박자 맞춰 스윙</b><span>하나 둘 셋 넷 따라 하기</span></button><button class="tile" id="tlDu"><span class="ic">'+ic('shuttle')+'</span><b>둘이 하는 미션</b><span>10개마다 역할 바꾸기</span></button></div>';
+  h+='<div class="tiles"><button class="tile" id="tlSb"><span class="ic">'+ic('game')+'</span><b>점수판</b><span>'+SBS.to+'점 · '+SBS.ch+' 체인지 · '+SBS.du+' 듀스</span></button><button class="tile" id="tlPr"><span class="ic">'+ic('rot')+'</span><b>짝 · 대진 뽑기</b><span>'+(PR?PR.round+'번째 판 진행 중':'클럽에서 여럿이')+'</span></button><button class="tile" id="tlTb"><span class="ic">'+ic('court')+'</span><b>작전판</b><span>옮기고 그리며 작전</span></button><button class="tile" id="tlMm"><span class="ic">'+ic('pen')+'</span><b>운동 메모</b><span>셔틀 · 줄 · 아픈 곳</span></button></div>';
   var al=mmAlerts();if(al.length)h=h.replace('<div class="tiles">','<div class="mmAl">'+al.map(function(x){return '<div>'+esc(x)+'</div>';}).join('')+'</div><div class="tiles">');
   if(G.length){var win=G.filter(function(g){return g.a>g.b;}).length;
     h+='<div class="lab">최근 경기 · '+G.length+'경기 '+win+'승</div><div class="list">'+G.slice(0,8).map(function(g,i){return '<button class="row" data-gm="'+i+'"><span class="lv '+(g.a>g.b?'lvD':'')+'">'+(g.a>g.b?'승':'패')+'</span><span class="n">'+g.a+' : '+g.b+'<small>'+esc(g.d.slice(5).replace('-','/'))+' · '+esc(g.na.join('·'))+' vs '+esc(g.nb.join('·'))+(g.why&&g.why.length?' · 이유 '+g.why.length:'')+'</small></span></button>';}).join('')+'</div>';
@@ -395,11 +411,7 @@ $('vTool').onclick=function(e){var b=hb(e);if(!b)return;
   if(b.id==='tlSb'){sbOpen();return;}
   if(b.id==='tlPr'){prDraw();$('pr').classList.add('on');return;}
   if(b.id==='tlTb'){tbDraw();$('tb').classList.add('on');return;}
-  if(b.id==='tlCt'){ctDraw();$('ct').classList.add('on');return;}
-  if(b.id==='tlSv'){svDraw();$('sv').classList.add('on');return;}
   if(b.id==='tlMm'){mmSheet();return;}
-  if(b.id==='tlBt'){btOpen('clearsw');return;}
-  if(b.id==='tlDu'){duOpen();return;}
   var gm=b.getAttribute('data-gm');if(gm!==null){var g=lsGet('kokGames',[])[+gm];sheet('<div class="pnH"><h3>'+g.a+' : '+g.b+'</h3><button class="chip" data-x="1">닫기</button></div><div class="muted" style="text-align:left">'+esc(g.d)+' · '+g.min+'분 · '+esc(g.na.join('·'))+' vs '+esc(g.nb.join('·'))+'</div>'+(g.why&&g.why.length?whySum(g.why):'<div class="muted">이유 기록 없이 한 경기예요.</div>')+'<button class="chip" id="gmDel" data-gi="'+gm+'">이 경기 지우기</button>');}
 };
 

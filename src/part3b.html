@@ -21,7 +21,7 @@ function tsDraw(){LG=null;
   h+='<button class="big" id="tsSave"'+(any?'':' disabled style="opacity:.4"')+'>'+ic('check')+'저장하고 비교하기</button>';
   sheet(h);}
 function tsSave(){var k=tsKey(),who=H.who==='wife'?'wife':'me',a=lsGet('kokTest',[]);if(!Array.isArray(a))a=[];
-  a=a.filter(function(x){return !(x.k===k&&x.who===who);});a.push({k:k,who:who,d:dkey(new Date()),r:TSD});lsSet('kokTest',a);lsSet('kokTestD',null);TSD=null;tsShow(true);if(view==='vToday')rToday();if(view==='vLog')rLog();}
+  a=a.filter(function(x){return !(x.k===k&&x.who===who);});a.push({k:k,who:who,d:dkey(new Date()),r:TSD});lsSet('kokTest',a);lsSet('kokTestD',null);TSD=null;tsShow(true);if(view==='vToday')rToday();rLog();}
 function tsShow(talk){LG=null;var up=0,first=true,h='';
   TSM.forEach(function(m){var s=tsSeries(m[0]);if(!s.length)return;var a=s[0].r[m[0]],z=s[s.length-1].r[m[0]],df=z-a,g=Math.min(20,a+4);if(s.length>1){first=false;if(df>0)up++;}
     var bar=function(t,v,c){return '<div class="tsB"><small>'+t+'</small><span><i class="'+c+'" style="width:'+v*5+'%"></i><u style="left:'+g*5+'%"></u></span><b>'+v+'</b></div>';};
