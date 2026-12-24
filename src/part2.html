@@ -3,14 +3,14 @@
   <div id="main">
     <section class="view on" id="vToday"></section>
     <section class="view" id="vLearn"></section>
-    <section class="view" id="vLog"></section>
+    <section class="view" id="vPrac"></section>
     <section class="view" id="vTool"></section>
     <section class="view" id="vMe"></section>
   </div>
   <nav>
     <button class="on" data-v="vToday"><svg class="ico" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>오늘</button>
     <button data-v="vLearn"><svg class="ico" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 8h6"/></svg>배우기</button>
-    <button data-v="vLog"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>기록</button>
+    <button data-v="vPrac"><svg class="ico" viewBox="0 0 24 24"><ellipse cx="14.5" cy="8.5" rx="5" ry="5.5" transform="rotate(35 14.5 8.5)"/><path d="M11.5 12.5L4 20M13 6l3 3M11 9l4 1"/></svg>연습</button>
     <button data-v="vTool"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M12 4v14M7 9v4M17 9v4"/></svg>도구</button>
     <button data-v="vMe"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>나</button>
   </nav>
@@ -28,6 +28,7 @@
 <div class="scr" id="tb"><div id="tbBody" class="sbB"></div></div>
 <div class="scr" id="gp"></div>
 <div class="scr" id="pc"></div>
+<div class="scr" id="sec"><div class="gpTop"><b>비밀 모음</b></div><div class="gpTabs" id="secTabs" role="group" aria-label="묶음"></div><div id="secBody"></div></div>
 <div class="scr" id="gt"><div id="gtBody" class="sbB"></div></div>
 <div class="scr" id="ct"><div id="ctBody" class="sbB"></div></div>
 <div class="scr" id="sv"><div id="svBody" class="sbB"></div></div>
@@ -68,6 +69,8 @@ var IC={
  rot:'<path d="M20 12a8 8 0 0 1-14 5.3M4 12A8 8 0 0 1 18 6.7"/><path d="M18 3v4h-4M6 21v-4h4"/>',
  x:'<path d="M6 6l12 12M18 6L6 18"/>',
  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ find:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
+ bulb:'<path d="M9 17h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.7.6-1 1.4-1 2.5h-5c0-1.1-.3-1.9-1-2.5z"/>',
  yt:'<path d="M10 8.5v7l6-3.5z" fill="currentColor"/>',
  pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
  send:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
@@ -524,7 +527,6 @@ var LIB=[
   ['기본','블록','라켓 면만 대고 짧게.','스매시를 몸 앞에서 받아요|휘두르지 않고 면만 대기|네트 앞으로 떨어뜨려요','크게 휘둘러 길게 뜨기','block'],
   ['기본','언더클리어','아래에서 높고 깊게.','네트 앞 낮은 공을 뒤 끝까지|높이 올려 시간을 벌어요|올린 뒤에는 바로 좌우 수비','어중간하게 올려 스매시 맞기','net'],
   ['D','백핸드 클리어','엄지로 밀고 팔꿈치부터.','등을 네트 쪽으로 돌려요|팔꿈치를 먼저 들고 엄지로 밀기|짧으면 무리하지 말고 드롭','팔만 휘둘러 짧게 떨어지기','clear'],
-  ['D','라운드 더 헤드','백핸드 뒤 공을 머리 위에서 포핸드로.','몸을 돌려 머리 위로|팔꿈치 높게|치고 바로 가운데로','늦게 돌아 균형 잃기','backclear'],
   ['C','백핸드 드라이브','엄지로 밀어 짧고 빠르게.','라켓을 몸 앞에|팔꿈치부터 짧게|네트 높이로','크게 휘두르기','drive'],
   ['C','크로스 헤어핀','네트 앞에서 대각선으로 짧게.','라켓 면을 살짝 돌려|네트에 붙여|높은 곳에서','낮은 곳에서 무리','net'],
   ['B','점프 스매시','두 발로 뛰어 높은 타점에서.','공 밑으로 먼저|정점에서 치기|부드럽게 착지','지쳐서 뛰기','smash'],
@@ -604,7 +606,6 @@ var LIB=[
   ['D','상대가 내 숏서브를 계속 푸시한다','서브를 더 낮게, 가끔 플릭으로 뒤로.','네트 위 높이를 낮춰요|서브 후 라켓을 들고 앞으로|한두 번 롱서브 섞기','같은 높이로 계속 서브','serve'],
   ['D','파트너가 앞, 나는 뒤에서 버티는 중','높고 깊게 올려 파트너가 옆으로 설 시간을 줘요.','\'좌우!\' 콜|깊은 하이클리어로 시간 벌기|자리 잡히면 다시 낮게','버티다 짧은 공 주기'],
   ['C','상대 앞사람이 계속 가로챈다','높이와 방향을 바꿔요.','앞사람 머리 위로 띄우기|옆줄 쪽 드라이브|느린 공 하나 섞기','같은 높이 반복'],
-  ['C','상대 롱서브가 자꾸 들어온다','리시브 자리를 반 발 뒤로.','라켓을 높이 들고 대기|뒤로 빠지며 바로 공격|숏서브가 오면 앞으로 튀어나가기','앞에만 붙어 있기','receive'],
   ['C','내 크로스가 자꾸 막힌다','직선 위주로 바꾸고 크로스는 확실할 때만.','직선 셋, 크로스 하나|크로스 뒤엔 빈자리를 빨리 메우기','크로스만 고집'],
   ['C','상대가 우리 약한 쪽만 노린다','약한 쪽이 앞에 서도록 자리를 바꿔요.','약한 사람은 앞에서 네트 담당|강한 사람이 뒤를 넓게|서브 위치도 맞춰 보기','같은 자리 그대로 버티기'],
   ['C','우리가 앞뒤, 상대가 크로스 리턴','앞사람이 옆으로 따라가고 뒷사람이 반대편을 채워요.','공 방향으로 앞사람 한 발|뒷사람은 비는 쪽으로|둘 사이 간격을 유지','둘 다 공 쪽으로 몰리기','rotation'],
@@ -649,7 +650,7 @@ var LIB=[
   ['기본','지고 있을 때','실수 줄이기가 먼저.','쉬운 코스로 랠리 길게|상대 실수를 기다려요|한 점씩'],
   ['기본','점수 사이 숨 한 번','서브 전 깊게 한 번.','숨을 내쉬며 어깨 힘 빼기|목표 한 번 떠올리기'],
   ['기본','파트너 칭찬','좋은 공엔 바로 한마디.','\'나이스\'가 다음 공을 바꿔요|둘이 웃으면 덜 지쳐요'],
-  ['기본','끝나고 한 줄','코치님 말과 오늘 느낌을 기록해요.','잘된 것 하나|다음에 고칠 것 하나|기록 탭에 쓰기'],
+  ['기본','끝나고 한 줄','코치님 말과 오늘 느낌을 기록해요.','잘된 것 하나|다음에 고칠 것 하나|나 메뉴의 기록에 쓰기'],
   ['D','지금 높이 올려야 할까?','버티기 어려우면 높고 깊게 올려 시간을 벌어요.','자세가 무너졌으면 높고 깊게|여유 있으면 낮게 쳐서 공격권 유지|어중간한 높이가 가장 위험','반쯤 뜬 공으로 상대에게 스매시 주기'],
   ['D','상대가 앞뒤로 섰다면?','상대가 공격 중이에요. 옆 중간과 뒤 구석이 비어요.','옆 중간으로 드라이브|앞사람 머리 위로 넘기는 공|버틸 땐 몸 쪽 수비 준비','앞사람 정면으로 치기'],
   ['D','상대가 좌우로 섰다면?','상대가 수비 중이에요. 두 사람 사이 가운데가 약해요.','가운데로 스매시나 드롭|한쪽을 계속 뒤로 보내기|앞사람은 네트로 붙어요','옆줄만 노리다 아웃'],
@@ -660,8 +661,7 @@ var LIB=[
   ['D','왜 몸 쪽 공이 받기 어려울까?','팔을 펼 공간이 없어서예요.','공격할 때 몸 쪽을 노려 봐요|수비할 땐 백핸드로 미리 대비','옆으로만 공격하기'],
   ['D','왜 앞사람이 라켓을 들고 있어야 할까?','짧은 공은 0.5초 안에 와요.','라켓 위면 바로 칠 수 있어요|아래면 들어 올리는 데 시간이 걸려요','공 치고 라켓 내리기'],
   ['C','상대 앞사람이 너무 잘 잡는다면?','머리 위나 옆으로 빼고, 낮은 공을 줄여요.','앞사람 머리 위로 언더클리어|드라이브는 옆 라인 쪽|앞사람 정면은 피하기','계속 네트 앞에 짧게 놓기'],
-  ['C','왜 크로스는 위험할까?','거리가 길어 상대에게 시간이 생겨요.','직선이 기본, 크로스는 확실할 때만|크로스 뒤엔 빈자리를 빨리 메워요','습관처럼 크로스'],
-  ['C','오늘 경기에서 가장 많이 한 실수는?','하나만 골라 다음 훈련 주제로 정해요.','기록 탭에 한 줄 남겨요|다음 주 연습에 그 동작 5분|코치님께 물어볼 것 하나','실수를 모두 고치려고 하기'],
+  ['C','오늘 경기에서 가장 많이 한 실수는?','하나만 골라 다음 훈련 주제로 정해요.','나 메뉴의 기록에 한 줄 남겨요|다음 주 연습에 그 동작 5분|코치님께 물어볼 것 하나','실수를 모두 고치려고 하기'],
   ['C','상대가 내 패턴을 읽었다면?','같은 자세에서 다른 공을 보내요.','드롭 자세에서 하이클리어|푸시 자세에서 헤어핀|한 경기에 두세 번이면 충분','속임수만 쓰기'],
   ['C','공격을 계속할까, 쉬어 갈까?','자세가 좋으면 계속, 늦었으면 쉬어 가요.','늦었을 때 드롭이나 높은 공|좋을 때 가운데 스매시|무리하면 반쯤 뜬 공이 돼요','늦어도 스매시'],
   ['C','공격권을 어떻게 지킬까?','낮게, 아래로 보내는 공을 이어 가요.','스매시·드롭·푸시가 이어지면 공격권|높게 올리는 순간 넘어가요|애매하면 드롭','한 번에 끝내려다 공격권 잃기'],
@@ -679,7 +679,6 @@ var LIB=[
  {id:'tip',n:'한 줄 팁',ic:'shuttle',d:'바로 써먹는 작은 팁',it:[
   ['기본','라켓은 늘 위로','라켓 머리가 손목보다 위면 반응이 빨라요.','쉬는 순간에도 가슴 높이|받고 나면 바로 다시 위로','공 친 뒤 라켓 늘어뜨리기'],
   ['기본','그립은 살짝','꽉 쥐면 손목이 굳고 공이 안 나가요.','평소엔 힘 3, 치는 순간만 꽉|손가락으로 잡는 느낌','계속 꽉 쥐고 있기','grip'],
-  ['기본','치고 나면 가운데로','친 다음 한 걸음은 가운데로.','치고 멈춰서 보지 않기|가운데에서 스플릿 스텝','친 공 구경하기','footwork'],
   ['기본','셔틀을 끝까지 봐요','맞는 순간까지 눈을 떼지 않아요.','상대보다 공을 봐요|머리를 흔들지 않기','치기 전에 상대 쪽을 보기'],
   ['기본','발이 먼저, 팔은 나중','공 밑까지 가서 치면 쉽게 맞아요.','멀리서 팔만 뻗지 않기|마지막 한 발을 크게','팔만 뻗어 치기','footwork'],
   ['기본','높은 공은 몸 앞에서','머리 뒤에서 치면 힘도 방향도 사라져요.','공보다 한 발 뒤에 서요|타점은 앞쪽 위','공 밑에 들어가 버리기','clear'],
@@ -690,14 +689,11 @@ var LIB=[
   ['기본','신발은 배드민턴화','옆으로 미끄러지지 않고 발목을 지켜요.','바닥 고무가 닳으면 바꿔요|양말은 두툼하게','러닝화로 치기'],
   ['기본','셔틀 깃털 확인','깃이 부러지면 방향이 흔들려요.','깃이 빠지면 바꿔요|상대에게 넘길 땐 라켓으로 살짝','망가진 공 계속 쓰기'],
   ['기본','서브는 천천히','서두르면 실수가 늘어요.','자세 잡고 숨 한 번|같은 리듬으로','점수 잃은 뒤 급하게 서브'],
-  ['기본','오늘 목표는 하나만','한 가지만 생각하면 몸이 따라와요.','오늘 탭의 이번 주 목표를 떠올려요|끝나고 됐는지 한 줄 기록','한 번에 다 고치려 하기'],
   ['기본','준비 자세는 발 넓게','어깨보다 조금 넓게, 뒤꿈치는 살짝 들어요.','무릎 살짝 굽히기|체중은 발 앞쪽','발 붙이고 서 있기','footwork'],
-  ['기본','공 받기 전 작은 점프','상대가 치는 순간 살짝 뛰어요.','스플릿 스텝으로 첫발이 빨라져요|너무 높이 뛰지 않기','멈춰 선 채 기다리기','footwork'],
   ['기본','왼손잡이의 장점','상대는 왼손잡이 공이 낯설어요.','내 포핸드 쪽 공격을 자신 있게|파트너와 가운데 약속은 꼭','장점을 잊고 평소처럼만'],
   ['기본','상대 라켓 면을 봐요','라켓 면 방향이 공 방향이에요.','치기 직전 면을 보면 방향이 보여요|익숙해지면 첫발이 빨라져요','상대 얼굴 보기'],
   ['기본','라켓 줄 상태 확인','줄이 늘어지면 공이 덜 나가요.','소리가 둔해지면 갈 때|끊어지기 전에 미리','끊어질 때까지 쓰기'],
   ['기본','점수는 크게 말해요','서버가 점수를 말하면 다툼이 없어요.','서브 전 내 점수 먼저|헷갈리면 바로 확인','작게 중얼거리기'],
-  ['기본','경기 끝나면 한 줄 기록','기억이 생생할 때 적어야 다음이 보여요.','잘한 것 하나, 고칠 것 하나|기록 탭에서 바로','\'나중에 쓰지\' 하고 잊기'],
   ['기본','첫 게임은 70%로','몸이 덜 풀렸을 때 다치기 쉬워요.','첫 게임은 범실 줄이기|몸이 풀리면 속도 올리기','첫 공부터 전력'],
   ['기본','라켓을 던지듯 휘두르기','힘보다 빠르기가 공을 멀리 보내요.','팔 힘 빼고 회전으로|치는 순간에만 꽉','팔에 힘 주고 밀기','clear'],
   ['기본','이기는 게임보다 배우는 게임','오늘 목표 하나를 경기에서 써 봐요.','목표 동작을 세 번 이상|실수해도 계속 시도','점수만 생각하기'],
@@ -707,14 +703,11 @@ var LIB=[
   ['D','스매시는 가운데로','두 사람 사이는 서로 미루기 쉬워요.','가운데나 몸 쪽으로|옆줄은 확실할 때만','아웃될 만큼 옆줄 노리기'],
   ['D','드롭 뒤엔 앞으로','내가 드롭하면 상대는 올릴 가능성이 커요.','드롭 뒤 앞사람은 네트로|뒷사람은 한 발 앞으로','드롭 치고 그대로 서 있기'],
   ['D','수비는 낮게, 넓게','무릎을 굽히고 라켓을 앞에 둬요.','백핸드 그립으로 기다리기|몸 쪽 공은 백핸드로','서서 수비하기','defense'],
-  ['D','긴 랠리 후엔 높게','숨이 차면 높고 깊게 올려 시간을 벌어요.','자리 되찾기가 먼저|숨 고른 뒤 다시 공격','지친 채로 무리한 공격'],
-  ['D','백핸드는 엄지로 밀기','엄지를 그립 넓은 면에 대요.','짧고 빠르게 툭|몸 앞에서 치기','팔 전체로 크게 휘두르기','grip'],
   ['D','스매시 뒤 한 발 앞','스매시 후 다음 공은 짧게 오기 쉬워요.','치고 바로 앞으로 한 발|라켓은 다시 위로','친 자세로 멈추기'],
   ['D','리시브는 높은 자세로','라켓을 높이 들면 숏서브를 위에서 잡아요.','라켓 머리는 머리 높이|앞발에 무게','라켓을 허리에 두기','receive'],
   ['D','같은 자세에서 다른 공','상대가 미리 움직이지 못해요.','하이클리어와 드롭 준비를 같게|숏서브와 롱서브 자세를 같게','자세로 다 보여 주기','drop'],
   ['D','수비 뒤엔 앞으로 한 발','막은 공은 짧게 오는 경우가 많아요.','막고 바로 앞으로|라켓은 계속 위로','막고 그대로 앉아 있기'],
   ['D','하이클리어는 끝까지 깊게','뒤 라인 근처까지 보내야 공격받지 않아요.','높이보다 깊이|타점은 앞 위','중간에 떨어지는 하이클리어','clear'],
-  ['D','스매시는 70%로 정확하게','세게보다 각도와 방향이 중요해요.','가운데·몸 쪽|각도는 높은 타점에서','온 힘으로 아웃','smash'],
   ['C','네트 앞에선 손목 대신 손가락','짧은 공은 손가락으로 툭.','라켓을 미리 앞에 내밀기|휘두르지 않고 대기만','큰 스윙으로 네트 걸리기','net'],
   ['C','공 치기 전에 다음을 생각','이번 공을 어디로 보낼지 미리 정해요.','상대 자리를 먼저 보고|빈 곳 하나만 정하기','치는 순간에 고민하기'],
   ['C','헤어핀은 네트 가까이','높은 곳에서 칠수록 상대가 어려워요.','빨리 가서 높은 곳에서|라켓 면만 살짝','늦게 가서 낮은 곳에서','net'],
@@ -723,13 +716,11 @@ var LIB=[
   ['C','언더클리어는 끝까지 깊게','짧은 언더클리어는 바로 스매시를 받아요.','뒤 라인 근처까지|높이도 충분히','어중간한 높이','lift'],
   ['C','백핸드는 일찍 준비','공이 오기 전에 그립을 바꿔요.','상대 라켓 면 보고 미리|엄지 그립','공 오고 나서 바꾸기','grip'],
   ['C','공격 뒤 첫 리턴 예상','스매시 뒤엔 블록이나 드라이브가 와요.','앞사람은 짧은 공|뒷사람은 한 발 앞으로','치고 구경하기'],
-  ['B','손목보다 손가락','짧은 공은 손가락 힘으로 빠르게.','그립을 살짝 쥐었다 꽉|짧은 스윙','손목 크게 꺾기'],
   ['B','공 없을 때 더 바쁘게','친 뒤 다음 자리로 가는 게 실력이에요.','치고 바로 이동|파트너 위치 확인','친 자리에서 멈추기','footwork'],
   ['B','상대 발을 봐요','발이 묶이는 순간이 공격 타이밍이에요.','착지 직후를 노리기|뒤로 갈 때 짧게','상대 얼굴만 보기'],
   ['B','블록은 상대 앞사람 옆으로','정면 블록은 바로 공격받아요.','앞사람 라켓 반대쪽|네트 가까이 짧게','앞사람 정면','block'],
   ['B','드롭은 네트 가까이 짧게','짧을수록 상대가 아래에서 받아요.','서비스 라인 앞|빠르게 떨어지는 드롭','서비스 라인 뒤에 떨어지기','drop'],
   ['B','공격 마무리는 앞사람 몫','뜬 공은 앞사람이 끝내면 빠르고 정확해요.','앞사람은 라켓 위로 대기|뒷사람은 이어 주기','뒷사람이 다 끝내려 하기'],
-  ['A','같은 준비, 다른 결과','한 자세에서 세 가지 공을 보낼 수 있게.','하이클리어·드롭·스매시|숏서브·롱서브|푸시·헤어핀','공마다 다른 준비'],
   ['A','점수 흐름을 기록해요','어느 점수대에서 무너지는지 알면 대비할 수 있어요.','경기 후 흐름 한 줄|자주 잃는 패턴 찾기','이긴 경기만 기억'],
   ['A','휴식도 훈련','회복이 돼야 다음 날 빨라져요.','주 1~2일 쉬기|잠 충분히','매일 무리하기'],
   ['A','상대 라켓 높이로 다음 공 읽기','상대 라켓이 낮으면 올리는 공이 와요.','낮으면 뒤 준비|높으면 앞 준비|스플릿을 그 순간에','공만 보고 늦기'],
@@ -755,26 +746,31 @@ function libAll(){var a=[];LIB.forEach(function(c){c.it.forEach(function(x,i){a.
 function libGet(cid,i){var c=LIB.filter(function(x){return x.id===cid;})[0];return c?{c:c,x:c.it[i]}:null;}
 function todayCard(){var a=libAll(),d=new Date(),k=(d.getFullYear()*372+d.getMonth()*31+d.getDate()+(H.who==='wife'?7:0))%a.length;return a[k];}
 var libCat=null;
+/* 몸으로 따라 하는 묶음은 '연습' 메뉴에서 연다 */
+var PRACC=['body','stretch'];
+function libIn(id){return PRACC.indexOf(id)>=0;}
 function rLearn(){
+  var prac=view==='vPrac';if(prac&&!libCat){rPrac();return;}
+  var back='← '+(prac?'연습':'배우기');
   var h='';
   if(!libCat){
-    var tot=libAll().length;
-    h='<div class="top"><h2>배우기</h2><span class="pill">카드 '+tot+'장</span></div>';
-    h+='<div class="tiles">'+LIB.map(function(c){return '<button class="tile" data-cat="'+c.id+'"><span class="ic">'+ic(c.ic)+'</span><b>'+esc(c.n)+'</b><span>'+esc(c.d)+' · '+c.it.length+'</span></button>';}).join('')+'</div>';
-    h+='<div class="lbTools"><button id="lbFind">'+ic('eye')+'카드 찾기</button><button id="lbStar">★ 별표 '+starL().length+'</button></div><div class="lbTools lbGap"><button id="lbGap">빈 곳 찾기</button><button id="lbTxt">상황별 대응</button><button id="lbPic">그림 카드</button></div>';
+    var LL=LIB.filter(function(c){return !libIn(c.id);}),tot=LL.reduce(function(s,c){return s+c.it.length;},0);
+    h='<div class="top"><h2>배우기</h2><span class="lbTop"><button class="pill" id="lbFind">'+ic('find')+'찾기</button><button class="pill" id="lbStar">★ '+starL().length+'</button></span></div>';
+    h+='<div class="lab">그림과 영상으로</div><div class="lbTools lbGap"><button id="lbPic">그림 카드</button><button id="lbGap">빈 곳 찾기</button><button id="lbTxt">상황별 대응</button></div><div class="lbTools lbTwo"><button id="lbSec">'+ic('bulb')+'비밀 모음</button><button id="lbVid">'+ic('play')+'참고 영상</button></div><div class="lab">카드로 · '+tot+'장</div>';
+    h+='<div class="tiles">'+LL.map(function(c){return '<button class="tile" data-cat="'+c.id+'"><span class="ic">'+ic(c.ic)+'</span><b>'+esc(c.n)+'</b><span>'+esc(c.d)+' · '+c.it.length+'</span></button>';}).join('')+'</div>';
   } else if(libCat==='?'){
-    h='<div class="top"><button class="pill" id="lbBack">← 배우기</button></div><input id="lbQ" class="sbIn" style="text-align:left" placeholder="카드 찾기" value="'+esc(libQ)+'"><div id="lbRes">'+libResHtml()+'</div>';
+    h='<div class="top"><button class="pill" id="lbBack">'+back+'</button></div><input id="lbQ" class="sbIn" style="text-align:left" placeholder="카드 찾기" value="'+esc(libQ)+'"><div id="lbRes">'+libResHtml()+'</div>';
   } else if(libCat==='★'){
     var L=starL(),rows=[];L.forEach(function(k){var a=k.split('|'),c=LIB.filter(function(x){return x.id===a[0];})[0];if(!c)return;c.it.forEach(function(x,i){if(x[1]===a.slice(1).join('|'))rows.push(libRow(c.id,i));});});
-    h='<div class="top"><button class="pill" id="lbBack">← 배우기</button><span class="pill">'+rows.length+'장</span></div><h2>별표 카드</h2>'+(rows.length?'<div class="list">'+rows.join('')+'</div>':'<div class="muted">카드를 열고 ☆를 누르면 여기에 모여요. 다시 보고 싶은 카드를 모아 이미지 트레이닝해요.</div>');
+    h='<div class="top"><button class="pill" id="lbBack">'+back+'</button><span class="pill">'+rows.length+'장</span></div><h2>별표 카드</h2>'+(rows.length?'<div class="list">'+rows.join('')+'</div>':'<div class="muted">카드를 열고 ☆를 누르면 여기에 모여요. 다시 보고 싶은 카드를 모아 이미지 트레이닝해요.</div>');
   } else {
     var c=LIB.filter(function(x){return x.id===libCat;})[0],lvs=['기본','D','C','B','A'].filter(function(l){return c.it.some(function(x){return x[0]===l;});});
     if(libLv&&lvs.indexOf(libLv)<0)libLv='';var vw=libView(libCat);
-    h='<div class="top"><button class="pill" id="lbBack">← 배우기</button><span class="pill">'+vw.length+'장</span></div><h2>'+esc(c.n)+'</h2>';
+    h='<div class="top"><button class="pill" id="lbBack">'+back+'</button><span class="pill">'+vw.length+'장</span></div><h2>'+esc(c.n)+'</h2>';
     if(lvs.length>1)h+='<div class="lvf"><button data-lvf="" class="'+(libLv?'':'on')+'">전체</button>'+lvs.map(function(l){var n=c.it.filter(function(x){return x[0]===l;}).length;return '<button data-lvf="'+l+'" class="'+(libLv===l?'on':'')+'">'+l+' <small>'+n+'</small></button>';}).join('')+'</div>';
     h+='<div class="list">'+vw.map(function(i){var x=c.it[i];return '<button class="row lrow" data-card="'+i+'"><span class="lv lv'+esc(x[0])+'">'+esc(x[0])+'</span><span class="n">'+esc(x[1])+'<small>'+esc(x[2])+'</small></span></button>';}).join('')+'</div>';
   }
-  $('vLearn').innerHTML=h;
+  $(prac?'vPrac':'vLearn').innerHTML=h;
 }
 function vidFor(cid,x){var t=x[1];
   if(/푸시/.test(t))return 'push';if(/(^|에서 )언더클리어/.test(t))return 'lift';if(/백핸드 클리어/.test(t))return 'backclear';
@@ -788,7 +784,9 @@ var libLv='',libQ='';
 function starK(cid,x){return cid+'|'+x[1];}
 /* 이름을 바꾼 카드: 예전 제목으로 저장된 별표도 그대로 보이게 */
 var CARDREN={'수비: 블록과 로브 섞기':'수비: 블록과 언더클리어 섞기','헤어핀 자세에서 리프트':'헤어핀 자세에서 언더클리어','미드 코트 플랫 공격':'미드 코트 드라이브 공격','리프트':'언더클리어','클리어는 끝까지 깊게':'하이클리어는 끝까지 깊게','리프트는 끝까지 깊게':'언더클리어는 끝까지 깊게'};
-function starL(){try{return (JSON.parse(localStorage.getItem('kokStar'))||[]).map(function(k){var i=k.indexOf('|'),t=k.slice(i+1);return CARDREN[t]?k.slice(0,i+1)+CARDREN[t]:k;});}catch(e){return [];}}
+/* 겹쳐서 뺀 카드 → 남긴 카드 */
+var CARDMV={'tip|치고 나면 가운데로':'duo|치고 나면 가운데로','tip|오늘 목표는 하나만':'think|목표는 하나만','tip|공 받기 전 작은 점프':'feet|스플릿 스텝','tip|경기 끝나면 한 줄 기록':'think|끝나고 한 줄','tip|긴 랠리 후엔 높게':'scene|랠리가 길어져 숨이 차요','tip|백핸드는 엄지로 밀기':'tech|백핸드 그립','tip|스매시는 70%로 정확하게':'adv|하프 스매시','tip|손목보다 손가락':'tip|네트 앞에선 손목 대신 손가락','tip|같은 준비, 다른 결과':'tip|같은 자세에서 다른 공','scene|상대 롱서브가 자꾸 들어온다':'scene|상대가 롱서브를 섞는다','think|왜 크로스는 위험할까?':'think|왜 크로스는 위험하고, 언제는 좋을까?','tech|라운드 더 헤드':'feet|라운드 더 헤드'};
+function starL(){try{return (JSON.parse(localStorage.getItem('kokStar'))||[]).map(function(k){var i=k.indexOf('|'),t=k.slice(i+1);k=CARDREN[t]?k.slice(0,i+1)+CARDREN[t]:k;return CARDMV[k]||k;}).filter(function(k,i,a){return a.indexOf(k)===i;});}catch(e){return [];}}
 function starHas(cid,x){return starL().indexOf(starK(cid,x))>=0;}
 function starTog(cid,x){var L=starL(),k=starK(cid,x),i=L.indexOf(k);if(i>=0)L.splice(i,1);else L.unshift(k);try{localStorage.setItem('kokStar',JSON.stringify(L));}catch(e){}return i<0;}
 function libRow(cid,i){var c=LIB.filter(function(x){return x.id===cid;})[0],x=c.it[i];return '<button class="row lrow" data-card="'+cid+':'+i+'"><span class="lv lv'+esc(x[0])+'">'+esc(x[0])+'</span><span class="n">'+esc(x[1])+'<small>'+esc(c.n)+' · '+esc(x[2])+'</small></span></button>';}
@@ -804,6 +802,6 @@ function cardSheet(cid,i){var g=libGet(cid,i);if(!g)return;var x=g.x,st=String(x
   if(x[6])h+='<button class="big" data-follow="'+cid+':'+i+'">'+ic('play')+'따라 하기 '+x[6]+'분</button>';
   var vt=vidFor(cid,x);if(vt&&VD[vt])h+=vidHtml(vt,true);
   var vw=libView(cid),pos=vw.indexOf(i);if(pos<0){vw=g.c.it.map(function(_,k){return k;});pos=i;}
-  h+='<div class="two" style="gap:8px"><button data-nav="'+cid+':'+(pos>0?vw[pos-1]:0)+'"'+(pos>0?'':' disabled style="opacity:.3"')+'>← 이전</button>'+(pos<vw.length-1?'<button data-nav="'+cid+':'+vw[pos+1]+'">다음 →</button>':(function(){var k=LIB.indexOf(g.c),nc=null,fi=0;for(var t=1;t<=LIB.length;t++){var cc=LIB[(k+t)%LIB.length];fi=-1;cc.it.some(function(x,j){if(!libLv||x[0]===libLv){fi=j;return true;}});if(fi>=0){nc=cc;break;}}if(!nc){nc=LIB[(k+1)%LIB.length];fi=0;}return '<button class="nxc" data-nav="'+nc.id+':'+fi+'">'+(libLv?libLv+' · ':'')+esc(nc.n)+' →</button>';})())+'</div>';
+  h+='<div class="two" style="gap:8px"><button data-nav="'+cid+':'+(pos>0?vw[pos-1]:0)+'"'+(pos>0?'':' disabled style="opacity:.3"')+'>← 이전</button>'+(pos<vw.length-1?'<button data-nav="'+cid+':'+vw[pos+1]+'">다음 →</button>':(function(){var k=LIB.indexOf(g.c),nc=null,fi=0;for(var t=1;t<=LIB.length;t++){var cc=LIB[(k+t)%LIB.length];fi=-1;if(libIn(cc.id)!==libIn(cid))continue;cc.it.some(function(x,j){if(!libLv||x[0]===libLv){fi=j;return true;}});if(fi>=0){nc=cc;break;}}if(!nc){nc=LIB[(k+1)%LIB.length];fi=0;}return '<button class="nxc" data-nav="'+nc.id+':'+fi+'">'+(libLv?libLv+' · ':'')+esc(nc.n)+' →</button>';})())+'</div>';
   sheet(h);$('pn').scrollTop=0;}
 
