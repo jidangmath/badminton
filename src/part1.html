@@ -347,6 +347,19 @@ nav button{font-size:11.5px}
 .gtL b{width:88px;flex:none;font-size:14.5px;color:var(--ac);word-break:keep-all}.gtL span{flex:1;min-width:0;font-size:15px;font-weight:700;line-height:1.35;word-break:keep-all}
 .gtL.many>div{padding:6px 0}.gtL.many span{line-height:1.3}
 .gtL small{display:block;font-size:12.5px;font-weight:500;color:var(--sub)}
-.lbGap button{color:var(--ac)}
+.lbGap{grid-template-columns:repeat(3,minmax(0,1fr))}.lbGap button{color:var(--ac);padding:9px 2px;white-space:nowrap;letter-spacing:-.4px}
+/* 그림 카드 */
+#pc{gap:9px;padding-left:16px;padding-right:16px}
+#pc_top{display:flex;gap:8px;align-items:flex-end}#pc_top div{flex:1;min-width:0}#pc_top small{color:var(--sub);font-size:14px;font-weight:700}
+#pc_top h2{margin:0;font-size:24px;line-height:1.2;letter-spacing:-.5px;word-break:keep-all;text-wrap:balance}
+#pc_slow{flex:none;min-height:44px;padding:0 13px;border-radius:12px;background:var(--card);color:var(--sub);font-size:14px;font-weight:700}#pc_slow[aria-pressed=true]{background:var(--ac);color:var(--acTx)}
+#pc_stage{flex:1;min-height:170px;position:relative;background:var(--card);border-radius:18px;overflow:hidden}#pc_stage canvas{position:absolute;display:block}#pc_stage .half{position:absolute;top:34px;bottom:0;width:50%;overflow:hidden}
+#pc_hand{position:absolute;left:8px;bottom:8px;width:34%;max-width:140px}#pc_cap{position:absolute;left:0;right:0;top:9px;text-align:center;font-weight:800;font-size:16px;pointer-events:none}
+#pc_txt{margin:0 auto;padding:0;list-style:none;display:grid;gap:5px}#pc_txt li{display:flex;gap:9px;align-items:baseline;font-size:16px}#pc_txt span,#pc_try{word-break:keep-all;min-width:0}
+#pc_txt b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--card2);color:var(--ac);font-size:13px;line-height:22px;text-align:center}
+#pc_do{display:flex;gap:8px;align-items:stretch}#pc_try{flex:1;margin:0;background:var(--card2);border-radius:12px;padding:9px 12px;font-size:15px}#pc_try b{color:var(--ac)}
+#pc_link{flex:none;width:64px;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px;color:var(--tx);text-decoration:none;font-weight:700;font-size:15px}
+#pc_nav{display:flex;align-items:center;gap:8px}#pc_nav>button{min-height:48px;min-width:76px;border-radius:14px;background:var(--card);font-weight:800}#pc_nav #pc_next{background:var(--ac);color:var(--acTx)}
+#pc_dots{flex:1;min-width:0;display:flex;justify-content:center}#pc_dots button{flex:0 1 20px;min-width:0;height:44px;padding:0;display:grid;place-items:center}#pc_dots i{width:8px;height:8px;border-radius:9px;background:var(--line)}#pc_dots .on i{background:var(--ac);width:16px}
 </style>
 </head>
