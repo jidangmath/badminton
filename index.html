@@ -13,7 +13,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>콕이랑</title>
-<meta name="claude:search" content="콕이랑: 셔틀콕 캐릭터 콕이가 코치처럼 오늘의 배드민턴 훈련을 안내하는 앱이에요. 급수별(초심·D) 8주 계획에서 집 15분 안팎 또는 코트 1시간 훈련이 나오고, 음성과 큰 타이머로 진행해요. 스텝 연습은 코트 칸이 켜지는 랜덤 풋워크, 쉬는 시간에는 복식 상황 그림 문제를 풀어요. 끝나면 목표 점검·코치님 한마디를 기록하고, 한마디는 다음 훈련 첫 화면에 다시 나와요. 2주마다 실력을 재서 첫날과 비교하고 동작별 추천 영상을 보여 줘요. 처음에 남편·아내만 고르면 되고, 기록 보내기·받기가 있어요. 배우기 탭에 복식 약속·상황·팁·스트레칭 카드가 많고, 상대 자리를 보고 보낼 곳을 누르는 빈 곳 찾기와 상황별 대응 표가 있어요. 도구 탭에는 하나 둘 셋 넷 박자에 맞춰 스윙 따라 하기, 내 영상과 동작 그림 나란히 보기, 10개마다 역할을 바꾸는 둘이 하는 미션이 있어요. 진한 초록과 노랑의 깔끔한 화면이에요.">
+<meta name="claude:search" content="콕이랑: 셔틀콕 캐릭터 콕이가 코치처럼 오늘의 배드민턴 훈련을 안내하는 앱이에요. 급수별(초심·D) 8주 계획에서 집 15분 안팎 또는 코트 1시간 훈련이 나오고, 음성과 큰 타이머로 진행해요. 스텝 연습은 코트 칸이 켜지는 랜덤 풋워크, 쉬는 시간에는 복식 상황 그림 문제를 풀어요. 끝나면 목표 점검·코치님 한마디를 기록하고, 한마디는 다음 훈련 첫 화면에 다시 나와요. 2주마다 실력을 재서 첫날과 비교하고 동작별 추천 영상을 보여 줘요. 처음에 남편·아내만 고르면 되고, 기록 보내기·받기가 있어요. 배우기 탭에 복식 약속·상황·팁·스트레칭 카드가 많고, 상대 자리를 보고 보낼 곳을 누르는 빈 곳 찾기와 상황별 대응 표가 있어요. 도구 탭에는 하나 둘 셋 넷 박자에 맞춰 스윙 따라 하기, 내 영상과 동작 그림 나란히 보기, 10개마다 역할을 바꾸고 콤보와 난타도 고를 수 있는 둘이 하는 미션이 있어요. 진한 초록과 노랑의 깔끔한 화면이에요.">
 <style>
 :root{--bg:#0e261b;--card:#163a29;--card2:#1d4733;--line:#2a5a42;--tx:#f3f7f4;--sub:#9cc4ad;--ac:#ffd23f;--acTx:#2b2200;--warn:#ff8a6b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -271,6 +271,7 @@ nav button{font-size:11.5px}
 .cpM{text-align:center;min-height:42px}.cpM b{display:block;font-size:17px;font-weight:900}.cpM span{font-size:13.5px;color:var(--sub)}
 .cpR{display:flex;gap:8px;align-items:center}.cpR .fvG{flex:1}.cpR .fvG button{min-height:42px;padding:0}.cpR .fvG button.on{color:var(--acTx)}.cpR .chip{min-height:42px;flex:none}
 .duG{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.duG .chip{padding:10px 2px;font-size:14px;letter-spacing:-.4px;border-radius:12px;white-space:nowrap}.duG .chip:not(.on){background:var(--card)}
+.duGc{grid-template-columns:1fr 1fr}.duGc .chip{font-size:13px;letter-spacing:-.6px;min-height:38px}.duK{border-radius:8px;padding:1px 4px;margin:0 -2px}.duK.on{background:var(--acTx);color:var(--ac)}.duL div.duS4{font-size:clamp(13.5px,4vw,17px);line-height:1.65;letter-spacing:-.6px;white-space:nowrap}
 .duT{text-align:center}.duT small{display:block;font-size:15px;font-weight:700;color:var(--sub)}.duT b{font-size:clamp(46px,14vw,64px);font-weight:900;color:var(--ac);line-height:1.1;font-variant-numeric:tabular-nums}
 .duP{flex:1;min-height:170px;display:grid;grid-template:minmax(0,1fr)/repeat(2,minmax(0,1fr));gap:8px}.duP>div{background:var(--card);border:3px solid transparent;border-radius:18px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}.duP>div.on{border-color:var(--ac)}
 .duP small{font-size:13px;font-weight:700;color:var(--sub)}.duP .on small{color:var(--ac)}.duP b{font-size:20px;font-weight:900}/* 그림이 칸 크기를 밀어내면 칸과 그림이 서로 계속 커지므로, 그림은 칸 위에 띄운다 */
@@ -2343,55 +2344,101 @@ var DUM=[
  ['드라이브','drivesw','드라이브','drivesw','드라이브','네트 높이로 낮게',4,.7],
  ['리시브','ssv','숏서브','pushsw','리시브 푸시','띄우지 말고 앞으로',5,.9]
 ];
+/* 콤보: [치는 사람 샷 이름들, 한 줄 팁, 간격(초), 흐름[누가 h=치는 사람 p=받아 주는 사람, 그림, 샷, 신호부터 맞는 순간(초)]] */
+var DUK=[
+ [['숏서브','푸시'],'서브를 넣고 라켓 바로 들기',6.5,[['h','ssv','숏서브',0],['p','netlunge','헤어핀 조금 높게',1.1],['h','pushsw','푸시',2.3]]],
+ [['스매시','푸시'],'스매시 뒤 바로 앞으로',8,[['p','liftsw','언더클리어 높이',0],['h','smashsw','스매시',1.7],['p','blocksw','블록 조금 높게',2.4],['h','pushsw','푸시',3.9]]],
+ [['블록','헤어핀'],'블록 뒤 앞으로 따라가기',7,[['p','smashsw','스매시 살살',0],['h','blocksw','블록',.7],['p','netlunge','헤어핀',1.9],['h','netlunge','헤어핀',3.1]]],
+ [['드라이브','드라이브','푸시'],'라켓은 몸 앞에, 뜨면 누르기',8,[['p','drivesw','드라이브',0],['h','drivesw','드라이브',.7],['p','drivesw','드라이브',1.4],['h','drivesw','드라이브',2.1],['p','blocksw','블록 조금 높게',2.8],['h','pushsw','푸시',4.1]]],
+ [['하이클리어','드롭','헤어핀'],'치고 나면 가운데로 돌아오기',12,[['p','liftsw','언더클리어 높이',0],['h','clearsw','하이클리어',1.7],['p','clearsw','하이클리어',3.4],['h','dropsw','드롭',5.1],['p','netlunge','헤어핀',6.5],['h','netlunge','헤어핀',7.7]]],
+ [['드롭','헤어핀','언더클리어'],'마지막은 높고 깊게',10.5,[['p','liftsw','언더클리어 높이',0],['h','dropsw','드롭',1.7],['p','netlunge','헤어핀',3],['h','netlunge','헤어핀',4.2],['p','netlunge','헤어핀',5.3],['h','liftsw','언더클리어',6.5]]]
+];
+/* 난타: 끊기지 않고 되풀이된다. [버튼 이름, 샷 순서(언더클리어가 끝), 한 바퀴(초), 한 차례 바퀴 수, 흐름]
+   한 바퀴는 언더클리어에서 시작하고, 흐름은 번갈아 친다. 샷이 홀수면 바퀴마다 역할이 저절로 바뀐다 */
+var DUR=[
+ ['드롭 › 언더클리어',['드롭','언더클리어'],3,10,[['p','liftsw','언더클리어',0],['h','dropsw','드롭',1.7]]],
+ ['드롭 › 헤어핀 › 언더클리어',['드롭','헤어핀','언더클리어'],4.2,10,[['p','liftsw','언더클리어',0],['h','dropsw','드롭',1.7],['p','netlunge','헤어핀',3]]],
+ ['스매시 › 블록 › 언더클리어',['스매시','블록','언더클리어'],3.5,10,[['p','liftsw','언더클리어',0],['h','smashsw','스매시',1.7],['p','blocksw','블록',2.4]]],
+ ['스매시 › 블록 › 헤어핀…',['스매시','블록','헤어핀','언더클리어'],4.7,5,[['p','liftsw','언더클리어',0],['h','smashsw','스매시',1.7],['p','blocksw','블록',2.4],['h','netlunge','헤어핀',3.5]]],
+ ['하이클리어 › 드롭…',['하이클리어','드롭','헤어핀','언더클리어'],5.9,5,[['p','liftsw','언더클리어',0],['h','clearsw','하이클리어',1.7],['p','dropsw','드롭',3.4],['h','netlunge','헤어핀',4.7]]],
+ ['하이클리어 2번 › 드롭…',['하이클리어','하이클리어','드롭','언더클리어'],6.4,5,[['p','liftsw','언더클리어',0],['h','clearsw','하이클리어',1.7],['p','clearsw','하이클리어',3.4],['h','dropsw','드롭',5.1]]]
+];
 var DUW={me:['남편','남편이'],wife:['아내','아내가']},DUC=['하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'];
-var DU={m:0,set:2,first:'me',on:false,st:'idle'};
+var DU={kd:0,m:0,set:2,first:'me',on:false,st:'idle'};
 function duHit(){return DU.r%2?(DU.first==='me'?'wife':'me'):DU.first;}
-function duIv(){return Math.max(2.5,Math.min(9,DUM[DU.m][6]+(H.prof[duHit()].lv==='초심'?1:0)+(DU.adj||0)));}
+/* 고른 미션을 같은 모양으로 (DU.kd 0 한 가지, 1 콤보, 2 난타): n 이름, ev 흐름, iv 간격, lo·hi 간격 범위, per 한 차례 개수, u 단위,
+   ch 샷 순서, tip 한 줄, loop 되풀이, auto 바퀴마다 역할이 바뀜, turns 차례 수 */
+function duM(){var K,M;
+  if(DU.kd===2){K=DUR[DU.m];var au=K[1].length%2===1;return {n:K[1].join(', ')+' 난타',ev:K[4],iv:K[2],lo:Math.ceil(K[2]*1.5)/2,hi:Math.floor(K[2]*2),per:au?K[3]*DU.set:K[3],one:K[3],u:'바퀴',ch:K[1],tip:'난타 · 놓치면 삑 소리에 언더클리어부터',loop:true,auto:au,turns:au?1:DU.set*2};}
+  if(DU.kd===1){K=DUK[DU.m];return {n:K[0].join(', ')+' 콤보',ev:K[3],iv:K[2],lo:Math.ceil(K[2]*1.5)/2,hi:Math.floor(K[2]*1.5),per:5,one:5,u:'번',ch:K[0],tip:'콤보 · '+K[1],turns:DU.set*2};}
+  M=DUM[DU.m];return {n:M[0]+' 미션',ev:[['p',M[1],M[2],0],['h',M[3],M[4],M[7]]],iv:M[6],lo:2.5,hi:9,per:10,one:10,u:'개',turns:DU.set*2};}
+function duIv(){var M=duM();return Math.max(M.lo,Math.min(M.hi,M.iv+(M.loop?(H.prof.me.lv==='초심'||H.prof.wife.lv==='초심'?.5:0):H.prof[duHit()].lv==='초심'?1:0)+(DU.adj||0)));}
 function duOpen(){DU.on=true;DU.st='idle';DU.r=0;DU.c=0;DU.adj=0;duHtml();$('du').classList.add('on');DU.now=Date.now();clearInterval(DU.tm);DU.tm=setInterval(duTick,50);requestAnimationFrame(duLoop);}
 function duStop(st){DU.st=st;DU.r=0;DU.c=0;wake(false);if(st==='idle')try{speechSynthesis.cancel();}catch(e){}duHtml();}
-function duHtml(){var M=DUM[DU.m],id=DU.st==='idle',dn=DU.st==='done',hit=duHit(),h='<div class="sbTop">'+xBtn('duX')+'<b>둘이 하는 미션</b><span style="width:40px"></span></div>';
-  if(id)h+='<div class="duG">'+DUM.map(function(m,i){return '<button class="chip'+(i===DU.m?' on':'')+'" data-dum="'+i+'">'+m[0]+'</button>';}).join('')+'</div>';
+function duHtml(){var M=duM(),kd=DU.kd,T=[DUM,DUK,DUR][kd],id=DU.st==='idle',dn=DU.st==='done',hit=duHit(),h=id?
+  '<div class="gpTop">'+xBtn('duX')+'<div class="seg" role="group" aria-label="미션 종류">'+['한 가지','콤보','난타'].map(function(n,i){return '<button data-duc="'+i+'" class="'+(i===kd?'on':'')+'">'+n+'</button>';}).join('')+'</div></div>':
+  '<div class="sbTop">'+xBtn('duX')+'<b>둘이 하는 미션'+['',' · 콤보',' · 난타'][kd]+'</b><span style="width:40px"></span></div>';
+  if(id)h+='<div class="duG'+(kd?' duGc':'')+'">'+T.map(function(k,i){return '<button class="chip'+(i===DU.m?' on':'')+'" data-dum="'+i+'">'+(kd===1?k[0].join(' › '):k[0])+'</button>';}).join('')+'</div>';
   else h+='<div class="duT"><small id="duS"></small><b id="duN"></b></div>';
   /* 서로 마주 보게: 왼손은 오른쪽 칸에 */
-  h+='<div class="duP">'+(H.prof.me.hand==='L'?['wife','me']:['me','wife']).map(function(w){var q=w===hit;return '<div class="'+(q?'on':'')+'"><small>'+(q?'치는 사람':'보내 주는 사람')+'</small><b>'+DUW[w][0]+'</b><i><canvas data-duw="'+w+'" role="img" aria-label="'+(q?M[4]:M[2])+' 동작 그림"></canvas></i><span>'+(q?M[4]:M[2])+'</span></div>';}).join('')+'</div>';
-  h+='<div class="goal duL"><small>미션</small><div>'+M[5]+'</div></div>';
-  if(id)h+='<div class="duO"><div class="chips">'+[1,2,3].map(function(n){return '<button class="chip'+(DU.set===n?' on':'')+'" data-dus="'+n+'">'+n*10+'개씩</button>';}).join('')+'</div><button class="chip" id="duF">'+ic('rot')+'순서 바꾸기</button></div><button class="big" id="duGo">'+ic('play')+'시작</button><div class="muted">삑 소리마다 하나씩 보내요. 10개마다 역할을 바꿔요.</div>';
+  h+='<div class="duP">'+(H.prof.me.hand==='L'?['wife','me']:['me','wife']).map(function(w){var q=w===hit,L=M.ev.filter(function(v){return (v[0]==='h')===q;}).map(function(v){return v[2];}),
+    ro=M.auto?'번갈아 치기':M.loop?(q?L:L.slice(1).concat(L[0])).join(' · '):q?'치는 사람':kd?'받아 주는 사람':'보내 주는 사람';
+    return '<div class="'+(q&&!M.loop?'on':'')+'" data-dup="'+w+'"><small>'+ro+'</small><b>'+DUW[w][0]+'</b><i><canvas data-duw="'+w+'" role="img" aria-label="'+DUW[w][0]+' 동작 그림"></canvas></i><span>'+L[0]+'</span></div>';}).join('')+'</div>';
+  h+='<div class="goal duL"><small>'+(M.tip||'미션')+'</small><div'+(M.ch&&M.ch.length>3?' class="duS4"':'')+'>'+(M.ch?M.ch.map(function(n){return '<span class="duK">'+n+'</span>';}).join(M.ch.length>3?' › ':' → '):DUM[DU.m][5])+'</div></div>';DU.cur='';
+  if(id)h+='<div class="duO"><div class="chips">'+[1,2,3].map(function(n){return '<button class="chip'+(DU.set===n?' on':'')+'" data-dus="'+n+'">'+n*M.one+M.u+(M.loop?'':'씩')+'</button>';}).join('')+'</div><button class="chip" id="duF">'+ic('rot')+'순서 바꾸기</button></div><button class="big" id="duGo">'+ic('play')+'시작</button><div class="muted">'+
+    (M.auto?'끊지 말고 이어 쳐요. 한 바퀴마다 역할이 저절로 바뀌어요.':M.loop?'끊지 말고 이어 쳐요. '+M.per+'바퀴마다 역할을 바꿔요.':kd?'삑 소리에 콤보 한 번이에요. 5번마다 역할을 바꿔요.':'삑 소리마다 하나씩 보내요. 10개마다 역할을 바꿔요.')+'</div>';
   else if(dn)h+='<div class="rCtl"><button id="duEnd">다른 미션</button><button id="duGo" class="pri">'+ic('play')+'한 번 더</button></div>';
   else h+='<div class="spd"><button data-dui="1">'+ic('minus')+'느리게</button><b id="duV"></b><button data-dui="-1">'+ic('plus')+'빠르게</button></div><div class="rCtl"><button id="duPs"></button><button id="duEnd">그만</button></div>';
   $('duBody').innerHTML=h;duText();}
-function duText(){var S=$('duS');if(!S)return;var tot=DU.set*2;
-  if(DU.st==='done'){S.textContent='서로 잘된 점 하나씩 말해 줘요';$('duN').textContent=tot*10+'개 끝!';return;}
-  S.textContent=(DU.r+1)+' / '+tot+'번째 · '+(DU.st==='feed'?DUW[duHit()][0]+' 차례':DU.r?'역할을 바꿔요':'자리로 가요');
-  $('duN').textContent=DU.st==='feed'?(DU.n||0)+' / 10':Math.max(1,Math.ceil(DU.wait-DU.c));
+function duText(){var S=$('duS');if(!S)return;var M=duM(),tot=M.turns;
+  if(DU.st==='done'){S.textContent='서로 잘된 점 하나씩 말해 줘요';$('duN').textContent=tot*M.per+M.u+' 끝!';return;}
+  S.textContent=M.auto?(DU.st==='feed'?'번갈아 이어 쳐요':'자리로 가요'):(DU.r+1)+' / '+tot+'번째 · '+(DU.st==='feed'?DUW[duHit()][0]+' 차례':DU.r?'역할을 바꿔요':'자리로 가요');
+  $('duN').textContent=DU.st==='feed'?(DU.n||0)+' / '+M.per:Math.max(1,Math.ceil(DU.wait-DU.c));
   $('duV').textContent=duIv().toFixed(1).replace('.0','')+'초';$('duPs').innerHTML=DU.ps?ic('play')+'계속':ic('pause')+'잠깐';}
 function duTurn(){DU.st='wait';DU.c=0;DU.n=0;DU.wait=DU.r?10:8;DU.last=0;var h=duHit(),f=h==='me'?'wife':'me';
   if(DU.r){[0,180,360].forEach(function(t){setTimeout(function(){if(DU.on)beep(784,0,.1);},t);});vib([120,80,120]);}
-  say(DU.r?'바꿔요! 이제 '+DUW[h][1]+' 쳐요':DUM[DU.m][0]+' 미션. '+DUW[f][1]+' 보내 주고, '+DUW[h][1]+' 먼저 쳐요');duHtml();}
-/* 그림: 보내는 사람은 신호에, 치는 사람은 셔틀이 온 뒤에 맞는 순간이 오게. 둘은 같은 크기로 그린다.
-   간격이 짧으면 동작도 그만큼 빨리 해서 끊기지 않게 한다 */
+  say(DU.r?'바꿔요! 이제 '+DUW[h][1]+' 쳐요':duM().n+'. '+(DU.kd===2?DUW[f][1]+' 언더클리어로 시작해요':DUW[f][1]+(DU.kd?' 받아 주고, ':' 보내 주고, ')+DUW[h][1]+' 먼저 쳐요'));duHtml();}
+/* 흐름의 시각을 지금 간격에 맞춘다. 콤보는 간격만큼 늘이고 줄이고, 한 가지는 간격이 짧을 때만 줄인다 */
 var DUA=1.3; /* 신호 전 준비 동작(초) */
-function duDraw(){var M=DUM[DU.m],hit=duHit(),A=FIG[M[1]],Z=FIG[M[3]],st=DU.st,iv=st==='feed'?DU.iv:st==='wait'?duIv():5.5;
-  if(!A.ok)ME.compile(A);if(!Z.ok)ME.compile(Z);
-  var need=DUA+M[7]+(Z.d-Z.hits[0].t)/.85,k=Math.max(1,need/iv),x=DU.c,box=[0,Math.max(A.box[1],Z.box[1]),Math.max(A.box[2],Z.box[2])];
-  if(st==='wait')x=DU.c-DU.wait;else if(st==='feed'){if(DU.n<10&&DU.iv-DU.c<DUA/k)x=DU.c-DU.iv;}else x=DU.c%iv-DUA/k;
-  [].forEach.call($('duBody').querySelectorAll('[data-duw]'),function(cv){if(!figFit(cv))return;var w=cv.getAttribute('data-duw'),q=w===hit,F=q?Z:A;
-    ME.draw(cv,F,Math.max(0,Math.min(F.d,F.hits[0].t+(x*k-(q?M[7]:0))*.85)),cv.clientWidth,cv.clientHeight,H.prof[w].hand==='L',{box:box});});}
-function duLoop(){if(!DU.on)return;duDraw();requestAnimationFrame(duLoop);}
+function duFlow(iv){var M=duM(),k=DU.kd?iv/M.iv:Math.min(1,iv/4);return M.ev.map(function(v){return {h:v[0]==='h',F:FIG[v[1]],n:v[2],t:v[3]*k};});}
+/* 한 사람의 동작들을 잇는다: 두 샷의 가운데에서 다음 동작으로 넘어가고, 시간이 모자라면 그만큼 빨리 움직인다 */
+function duPose(L,x,a,z){var i=0;while(i<L.length-1&&x>(L[i].t+L[i+1].t)/2)i++;
+  var e=L[i],hit=e.F.hits[0].t,p=i?(L[i-1].t+e.t)/2:a,q=i<L.length-1?(e.t+L[i+1].t)/2:z;
+  return {e:e,t:x<e.t?Math.max(0,hit-(e.t-x)*Math.max(.85,hit/Math.max(.1,e.t-p))):Math.min(e.F.d,hit+(x-e.t)*Math.max(.85,(e.F.d-hit)/Math.max(.1,q-e.t)))};}
+/* 지금 바퀴에서 h·p가 누구인지 */
+function duWho(h,lap){var a=duHit(),sw=!!duM().auto&&lap%2===0;return h!==sw?a:a==='me'?'wife':'me';}
+/* 둘은 같은 크기로 그린다. 난타는 앞뒤 바퀴까지 이어 붙여 동작이 끊기지 않게 한다 */
+function duDraw(){var M=duM(),st=DU.st,iv=st==='feed'?DU.iv:duIv(),ld=Math.min(DUA,iv*.3),x=DU.c,E=duFlow(iv),box=[0,0,0],lap=st==='feed'?DU.n:st==='wait'?1:Math.floor(DU.c/iv)+1,run=st==='feed'||st==='wait',A=[];
+  E.forEach(function(e,i){e.i=i;if(!e.F.ok)ME.compile(e.F);box[1]=Math.max(box[1],e.F.box[1]);box[2]=Math.max(box[2],e.F.box[2]);});
+  if(st==='wait')x=DU.c-DU.wait;else if(M.loop)x=run?DU.c:DU.c%iv;else if(st==='feed'){if(DU.n<M.per&&DU.iv-DU.c<ld)x=DU.c-DU.iv;}else x=DU.c%iv-ld;
+  (M.loop?[-1,0,1]:[0]).forEach(function(l){if(M.loop&&run&&(lap+l<1||lap+l>M.per))return;E.forEach(function(e){A.push({F:e.F,n:e.n,i:e.i,h:e.h,t:e.t+l*iv,w:duWho(e.h,lap+l)});});});
+  [].forEach.call($('duBody').querySelectorAll('[data-duw]'),function(cv){if(!figFit(cv))return;var w=cv.getAttribute('data-duw'),L=A.filter(function(e){return e.w===w;}),t=cv.parentNode.nextSibling,o=duPose(L,x,M.loop?L[0].t-2:-ld,M.loop?L[L.length-1].t+2:iv-ld);
+    if(t.textContent!==o.e.n)t.textContent=o.e.n;
+    ME.draw(cv,o.e.F,o.t,cv.clientWidth,cv.clientHeight,H.prof[w].hand==='L',{box:box});});
+  if(M.ch){var c=null,n=M.ch.length,k=-1;A.forEach(function(e){if((M.loop||e.h)&&x>=e.t-.5){c=e;}});if(st==='wait'||st==='done')c=null;
+    if(c)k=M.loop?(c.i+n-1)%n:E.filter(function(e){return e.h&&e.i<c.i;}).length;
+    if(k+(c?c.w:'')!==DU.cur){DU.cur=k+(c?c.w:'');[].forEach.call($('duBody').querySelectorAll('.duK'),function(e,i){e.classList.toggle('on',i===k);});
+      if(M.loop)[].forEach.call($('duBody').querySelectorAll('[data-dup]'),function(e){e.classList.toggle('on',!!c&&e.getAttribute('data-dup')===c.w);});}}}
+function duLoop(){if(!DU.on)return;requestAnimationFrame(duLoop);duDraw();}
 /* 신호와 차례는 그림과 따로 센다. 화면이 꺼지거나 다른 앱으로 가도 소리가 이어지게 */
 function duTick(){var now=Date.now(),dt=Math.min(2,Math.max(0,(now-DU.now)/1000));DU.now=now;if(DU.ps)return;DU.c+=dt;
   if(DU.st==='wait'){var l=Math.ceil(DU.wait-DU.c);if(l!==DU.last){DU.last=l;if(l<=3&&l>0)beep(600,0,.07);duText();}
     if(DU.c>=DU.wait){DU.st='feed';DU.c-=DU.wait;DU.n=0;DU.iv=duIv();duSig();}}
-  else if(DU.st==='feed'&&DU.c>=DU.iv){DU.c-=DU.iv;DU.iv=duIv();if(DU.n<10)duSig();else{DU.r++;if(DU.r<DU.set*2)duTurn();else{duStop('done');beep(988);say('미션 끝! 서로 잘된 점을 하나씩 말해 줘요');}}}}
-function duSig(){DU.n++;beep(880,0,.12);vib(40);say(DUC[DU.n-1]);duText();}
+  else if(DU.st==='feed'&&DU.c>=DU.iv){DU.c-=DU.iv;DU.iv=duIv();if(DU.n<duM().per)duSig();else{DU.r++;if(DU.r<duM().turns)duTurn();else{duStop('done');beep(988);say('미션 끝! 서로 잘된 점을 하나씩 말해 줘요');}}}
+  /* 콤보와 난타는 숫자 대신 다음에 칠 샷을 조금 먼저 불러 준다 */
+  if(DU.kd&&DU.st==='feed'){var M=duM(),L=duFlow(DU.iv);if(M.loop){if(DU.n<M.per)L.push({n:L[0].n,t:DU.iv});L.shift();}else L=L.filter(function(e){return e.h;});
+    if(DU.vi<L.length&&DU.c>=L[DU.vi].t-.5){say(L[DU.vi].n);DU.vi++;}}}
+function duSig(){DU.n++;beep(880,0,.12);vib(40);DU.vi=0;if(!DU.kd)say(DUC[DU.n-1]);else if(DU.kd===2&&DU.n===1)say('언더클리어');duText();}
 $('duBody').onclick=function(e){var b=hb(e);if(!b)return;var v;
   if(b.id==='duX'){DU.on=false;clearInterval(DU.tm);DU.ps=false;$('du').classList.remove('on');duStop('idle');return;}
+  if(v=b.getAttribute('data-duc')){if(DU.kd!==+v){DU.kd=+v;DU.m=0;DU.c=0;DU.adj=0;duHtml();}return;}
   if((v=b.getAttribute('data-dum'))!==null){DU.m=+v;DU.c=0;DU.adj=0;duHtml();return;}
   if(v=b.getAttribute('data-dus')){DU.set=+v;duHtml();return;}
   if(b.id==='duF'){DU.first=DU.first==='me'?'wife':'me';duHtml();return;}
   if(b.id==='duGo'){DU.ps=false;DU.r=0;wake(true);duTurn();return;}
   if(b.id==='duEnd'){DU.ps=false;duStop('idle');return;}
   if(b.id==='duPs'){DU.ps=!DU.ps;if(DU.ps)try{speechSynthesis.cancel();}catch(x){}duText();return;}
-  if(v=b.getAttribute('data-dui')){v=duIv()+.5*v;if(v>=2.5&&v<=9)DU.adj=(DU.adj||0)+(v-duIv());duText();}};
+  if(v=b.getAttribute('data-dui')){v=duIv()+.5*v;if(v>=duM().lo&&v<=duM().hi)DU.adj=(DU.adj||0)+(v-duIv());duText();}};
 
 /* ---------- 그림 카드: 움직이는 그림 + 짧은 글 3줄 + 해 보기 + 영상 ----------
    배우기 첫 화면의 '그림 카드'에서 연다. 카드는 C 표(k 묶음, t 제목, x 글, y 해 보기, v 영상, m 그림판 만들기, d 그리기),
