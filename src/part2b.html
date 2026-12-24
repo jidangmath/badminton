@@ -109,7 +109,7 @@ function draw(cv,F,t,W,H,lefty,o){o=o||{};if(!F.ok)compile(F);c=cv.getContext('2
 /* 한 번 그릴 때마다 시간을 앞으로. 천천히에서는 중요한 순간에 멈춘다 */
 function tick(F,s,dt,slow){if(!F.ok)compile(F);if(s.hold>0){s.hold-=dt;return;}var fz=(F.sh||[]).some(function(x){return x.to&&s.t>x.hit-.6&&s.t<x.hit+.22;}),v=slow?(fz?.13:.45):F.rk&&F.S?.85:1;
   var ks=(F.S||[]).filter(function(x){return x[3];});s.t+=dt*v;if(slow&&s.nx<ks.length&&s.t>=ks[s.nx][2]){s.t=ks[s.nx][2];s.nx++;s.hold=1.5;}if(s.t>=F.d){s.t=F.S?0:s.t%F.d;s.nx=0;s.hold=F.S?.35:0;}}
-return {draw:draw,tick:tick,stepAt:stepAt,compile:compile,pose:pose};})();
+return {draw:draw,tick:tick,stepAt:stepAt,compile:compile,pose:pose,view:view};})();
 
 /* ---------- 자세 표 ---------- */
 var FIG=(function(){
