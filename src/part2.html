@@ -826,7 +826,9 @@ function rLearn(){
   if(!libCat){
     var LL=LIB.filter(function(c){return !libIn(c.id);}),tot=LL.reduce(function(s,c){return s+c.it.length;},0);
     h='<div class="top"><h2>배우기</h2><span class="lbTop"><button class="pill" id="lbFind">'+ic('find')+'찾기</button><button class="pill" id="lbStar">★ '+starL().length+'</button></span></div>';
-    h+='<div class="lab">그림과 영상으로</div><div class="lbTools lbTwo"><button id="lbPic">'+ic('eye')+'그림 카드</button><button id="lbGap">'+ic('court')+'빈 곳 찾기</button></div><div class="lbTools lbTwo"><button id="lbSec">'+ic('bulb')+'비밀 모음</button><button id="lbVid">'+ic('play')+'참고 영상</button></div><div class="lab">카드로 · '+tot+'장</div>';
+    var tc=todayCard(),tg=libGet(tc[0],tc[1]);
+    h+='<button class="tcard lbDay" data-card="'+tc[0]+':'+tc[1]+'"><span class="ic">'+ic(tg.c.ic)+'</span><span><small>오늘의 카드 · '+esc(tg.c.n)+'</small><b>'+esc(tg.x[1])+'</b><span class="t">'+esc(tg.x[2])+'</span></span></button>';
+    h+='<div class="lbTools lbTwo"><button id="lbPic">'+ic('eye')+'그림 카드</button><button id="lbGap">'+ic('court')+'빈 곳 찾기</button></div><div class="lbTools lbTwo"><button id="lbSec">'+ic('bulb')+'비밀 모음</button><button id="lbVid">'+ic('play')+'참고 영상</button></div><div class="lab">카드로 · '+tot+'장</div>';
     h+='<div class="tiles">'+LL.map(function(c){return '<button class="tile" data-cat="'+c.id+'"><span class="ic">'+ic(c.ic)+'</span><b>'+esc(c.n)+'</b><span>'+libCnt(c)+'</span></button>';}).join('')+'</div>';
   } else if(libCat==='?'){
     h='<div class="top"><button class="pill" id="lbBack">'+back+'</button></div><input id="lbQ" class="sbIn" style="text-align:left" placeholder="카드 찾기" value="'+esc(libQ)+'"><div id="lbRes">'+libResHtml()+'</div>';
