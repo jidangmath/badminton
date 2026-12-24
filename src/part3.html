@@ -12,7 +12,7 @@ function rToday(){
   h+='<div class="goal"><small>이번 주 목표 하나 · '+(mixWeek()?'섞어서 하는 주':'순서대로 하는 주')+'</small><div>'+esc(b.goal)+'</div></div>';
   h+='<div class="seg seg3"><button data-pl="stretch" class="'+(H.place==='stretch'?'on':'')+'">'+ic('shield')+'스트레칭 '+totMin('stretch')+'분</button><button data-pl="home" class="'+(H.place==='home'?'on':'')+'">'+ic('home')+'집 '+totMin('home')+'분</button><button data-pl="court" class="'+(H.place==='court'?'on':'')+'">'+ic('court')+'코트 '+totMin('court')+'분</button></div>';
   var sm=H.place==='stretch';
-  h+='<div class="list'+(sm?' l2':'')+'">'+its.map(function(x,i){return '<button class="row" data-ti="'+i+'">'+(sm?'':'<span class="ic">'+ic(x.ic)+'</span>')+'<span class="n">'+esc(x.n)+(DV[x.n]&&!sm?'<small class="see">'+ic('eye')+'보기</small>':'')+'</span><span class="m">'+x.min+'분</span></button>';}).join('')+'</div>';
+  h+='<div class="list'+(sm?' l2':'')+'">'+its.map(function(x,i){return '<button class="row" data-ti="'+i+'">'+(sm?'':'<span class="ic">'+ic(x.ic)+'</span>')+'<span class="n">'+esc(x.n)+(dvOf(x)&&!sm?'<small class="see">'+ic('eye')+'보기</small>':'')+'</span><span class="m">'+x.min+'분</span></button>';}).join('')+'</div>';
   h+='<button class="big" id="tGo">'+ic('play')+(sm?'스트레칭 시작':'콕이랑 시작')+'</button>';
   var pa=(typeof mmAlerts==='function'?mmAlerts():[]).filter(function(x){return x.indexOf('아픈')>=0;});if(pa.length)h+='<div class="mmAl"><div>'+esc(pa[0])+'</div></div>';
   var due=tsDue();if(due)h+=tsCard();
@@ -73,7 +73,7 @@ function fieldsHtml(L){return '<div class="lab">코치님 한마디</div><input 
 function readFields(L){var c=$('fC'),n=$('fN'),l=$('fL');if(c)L.coach=c.value.trim();if(n){L.next=n.value.trim();L.good='';}if(l)L.link=l.value.trim();}
 function saveLG(){var a=logs();if(LG.id)a=a.map(function(x){return x.id===LG.id?LG:x;});else{LG.id='e'+Date.now().toString(36)+Math.floor(Math.random()*1e3);LG.ts=Date.now();a.push(LG);}logsSave(a);}
 function itemSheet(x){if(!x)return;var h='<div class="pnH"><span class="pill" style="padding:5px 10px">'+x.min+'분</span><button class="chip" data-x="1">닫기</button></div>';
-  h+='<h3 style="margin:0;font-size:22px">'+esc(x.n)+'</h3>'+(DV[x.n]?visHtml(x.n):x.fig&&FIG[x.fig]?'<div class="fig">'+figSvg(x.fig)+'</div>':'');
+  h+='<h3 style="margin:0;font-size:22px">'+esc(x.n)+'</h3>'+(dvOf(x)?visHtml(x):x.fig&&FIG[x.fig]?'<div class="fig">'+figSvg(x.fig)+'</div>':'');
   h+='<div class="goal" style="padding:12px 14px"><div style="font-size:17px;margin:0">'+esc(x.cue)+'</div></div>';
   if(x.v&&VD[x.v])h+=vidHtml(x.v,true);
   sheet(h);$('pn').scrollTop=0;}

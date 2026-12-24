@@ -9,6 +9,7 @@
 ## 고치는 방법
 - `src/part1~4.html`을 이어 붙이면 앱 본문이 됩니다: `cat src/part*.html > index_artifact.html && python3 src/build_site.py`
 - 동작·그립·발·코트 그림은 `src/part2b.html`에 있습니다. 자세 표(`FIG`)의 숫자를 바꾸면 동작이 바뀝니다.
+- 오늘의 훈련 항목에 붙는 그림은 `src/part2b.html`의 `DV`(기본), `DVW`(안내 글에 따라 바뀜), `WARM`(몸풀기) 표에서 고릅니다. 안내 글의 샷과 그림을 같게 맞춥니다.
 - '빈 곳 찾기'와 '상황별 대응'은 `src/part3c.html`에 있습니다. 상황은 `SC` 표, 글은 `TX` 표를 고칩니다. 둘의 내용을 같게 맞춥니다.
 - '박자 맞춰 스윙', '그림과 나란히', '둘이 하는 미션'은 `src/part3d.html`에 있습니다. 박자는 `BTK` 표, 미션은 `DUM` 표, 콤보는 `DUK` 표, 난타는 `DUR` 표를 고칩니다.
 - '그림 카드'는 `src/part3e.html`에 있습니다. 카드는 `C` 표, 복식 코트 그림은 그 안의 `SC` 표를 고칩니다.
