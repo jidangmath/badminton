@@ -84,6 +84,7 @@ $('vLearn').onclick=function(e){var b=hb(e);if(!b)return;var c=b.getAttribute('d
   if(b.id==='lbFind'){libCat='?';rLearn();var q=$('lbQ');if(q)q.focus();return;}
   if(b.id==='lbGap'){GAP.open();return;}
   if(b.id==='lbTxt'){GAP.text();return;}
+  if(b.id==='lbPic'){PIC.open();return;}
   if(b.id==='lbStar'){libCat='★';rLearn();return;}
   if(k!==null){if(k.indexOf(':')>0){var z=k.split(':');cardSheet(z[0],+z[1]);}else cardSheet(libCat,+k);}};
 $('vLearn').addEventListener('input',function(e){if(e.target.id==='lbQ'){libQ=e.target.value;$('lbRes').innerHTML=libResHtml();}});

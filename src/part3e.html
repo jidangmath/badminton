@@ -1,0 +1,204 @@
+
+/* ---------- 그림 카드: 움직이는 그림 + 짧은 글 3줄 + 해 보기 + 영상 ----------
+   배우기 첫 화면의 '그림 카드'에서 연다. 카드는 C 표(k 묶음, t 제목, x 글, y 해 보기, v 영상, m 그림판 만들기, d 그리기),
+   복식 그림은 SC 표(d 한 바퀴 초, P 사람의 [시각,x,y], S 셔틀 [시작,끝,x1,y1,x2,y2], T 자막).
+   처음 열 때 한 번만 만든다. 사람·발·손 그림은 part2b */
+var PIC=(function(){
+let api=null;
+const make=()=>{
+$('pc').innerHTML='<div class="gpTop">'+xBtn('pc_x')+'<div class="seg" id="pc_tabs" role="group" aria-label="묶음"></div></div>'+
+ '<div id="pc_top"><div><small id="pc_kind"></small><h2 id="pc_ttl"></h2></div><button id="pc_slow" aria-pressed="false">느리게</button></div>'+
+ '<div id="pc_stage"></div><ol id="pc_txt"></ol><div id="pc_do"><p id="pc_try"></p><a id="pc_link" target="_blank" rel="noopener" aria-label="이 장면 영상으로 보기">영상</a></div>'+
+ '<div id="pc_nav"><button id="pc_prev">이전</button><div id="pc_dots"></div><button id="pc_next">다음</button></div>'+
+ '<small class="gpNote">일반 원칙이에요. 코치님 설명이 먼저예요.</small>';
+return (()=>{
+const $=i=>document.getElementById('pc_'+i),save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const grip=b=>gripHand(b).replaceAll('#gsk','#pcsk');
+let hand='L',at=0,slow=false,t=0,last=0,raf=0;
+const Y='#ffd23f',B='#7ab8ff',W='#fff',RD='#ff8a6b',INK='#0c2118';
+/* 팔로만 치는 스윙: 같은 팔 동작에서 골반과 어깨를 돌리지 않는다 */
+const ARMONLY={...FIG.clearsw,K:FIG.clearsw.K.map(([q,o])=>[q,{...o,hy:4,sy:4,ln:0,lt:0,p:[0,83,0],L:[12,0,-10],R:[-10,0,10]}]),ok:0};
+ME.compile(FIG.clearsw);ME.compile(ARMONLY);ARMONLY.box=FIG.clearsw.box;
+const cv=(css)=>{const c=document.createElement('canvas');c.style.cssText=css;$('stage').append(c);return c};
+const fit=c=>{const d=Math.min(3,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}return[w,h,c.width/w]};
+const cap=(s,col)=>{const e=$('cap');if(e.textContent!==s)e.textContent=s;e.style.color=col||W};
+const FULL='left:0;top:34px;width:100%;height:calc(100% - 34px)';
+const swingT=u=>{/* 치는 앞뒤는 천천히 */const seg=[[0,.95,1.1],[.95,2,2.6],[2,3.3,1.1]];let s=u%4.8;for(const[a,b,d]of seg){if(s<d)return a+(b-a)*s/d;s-=d}return 0};
+const lerp=(a,b,k)=>a+(b-a)*k,ease=k=>k*k*(3-2*k);
+/* 코트: 위에서 본 그림. 왼쪽이 우리, 단위 m */
+const court=(c,S,t)=>{const[w,h,k]=fit(c),x=c.getContext('2d'),m=Math.min((w-20)/13.4,(h-20)/6.1),ox=(w-13.4*m)/2,oy=(h-6.1*m)/2,X=v=>ox+v*m,Q=v=>oy+v*m;
+ x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,w,h);x.fillStyle='#2d6a4a';x.fillRect(X(-.25),Q(-.25),13.9*m,6.6*m);
+ x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=1.3;x.strokeRect(X(0),Q(0),13.4*m,6.1*m);
+ const L=(a,b,d,e)=>{x.beginPath();x.moveTo(X(a),Q(b));x.lineTo(X(d),Q(e));x.stroke()};
+ L(0,.46,13.4,.46);L(0,5.64,13.4,5.64);L(.76,0,.76,6.1);L(12.64,0,12.64,6.1);L(4.72,0,4.72,6.1);L(8.68,0,8.68,6.1);L(0,3.05,4.72,3.05);L(8.68,3.05,13.4,3.05);
+ x.strokeStyle=W;x.lineWidth=3;L(6.7,-.25,6.7,6.35);
+ const u=t%S.d,pos=K=>{let i=0;while(i<K.length-1&&u>=K[i+1][0])i++;const a=K[i],b=K[i+1]||a,q=b===a?0:ease((u-a[0])/(b[0]-a[0]));return[lerp(a[1],b[1],q),lerp(a[2],b[2],q)]};
+ const R=Math.max(11,m*.5);
+ for(const p of S.P){const[a,b]=pos(p.k),on=(p.on||[]).some(z=>u>=z[0]&&u<z[1]);
+  if(p.k.length>1){x.strokeStyle=p.c;x.globalAlpha=.45;x.lineWidth=2;x.setLineDash([4,4]);x.beginPath();p.k.forEach((q,i)=>{if(q[0]>u)return;x[i?'lineTo':'moveTo'](X(q[1]),Q(q[2]))});x.lineTo(X(a),Q(b));x.stroke();x.setLineDash([]);x.globalAlpha=1}
+  if(on){x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.arc(X(a),Q(b),R*1.6,0,7);x.fill()}
+  x.fillStyle=p.c;x.strokeStyle=INK;x.lineWidth=2;x.beginPath();x.arc(X(a),Q(b),R,0,7);x.fill();x.stroke();x.fillStyle=INK;x.font=`800 ${R*1.05}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(p.n,X(a),Q(b)+1)}
+ for(const s of S.S){if(u<s[0]||u>s[1])continue;const q=(u-s[0])/(s[1]-s[0]),a=X(lerp(s[2],s[4],q)),b=Q(lerp(s[3],s[5],q));x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=2;x.beginPath();x.moveTo(X(s[2]),Q(s[3]));x.lineTo(a,b);x.stroke();x.fillStyle=W;x.strokeStyle=INK;x.beginPath();x.arc(a,b,5,0,7);x.fill();x.stroke()}
+ let T=S.T[0];for(const z of S.T)if(u>=z[0])T=z;cap(T[1],T[2]);};
+const opp=(a,b,c,d)=>[{n:'상',c:'#d5ded9',k:[[0,a,b]]},{n:'상',c:'#d5ded9',k:[[0,c,d]]}];
+const SC={
+ front:{d:9.6,P:[{n:'나',c:Y,k:[[0,5.9,3.05],[4.6,5.9,3.05],[5.1,4.2,2.7],[6.9,4.2,2.7],[7.3,4.7,3.4],[8.6,4.7,3.4],[9.6,5.9,3.05]],on:[[2.2,3.2],[7.2,8.2]]},{n:'짝',c:B,k:[[0,1.3,1.9]]},...opp(10.2,1.5,10.2,4.5)],
+  S:[[.8,1.6,1.3,1.9,10.2,4.5],[1.6,2.4,10.2,4.5,2.2,3.9],[5.8,6.6,1.3,1.9,10.2,4.5],[6.6,7.35,10.2,4.5,4.8,3.6],[7.35,8.1,4.8,3.6,9.6,2.9]],
+  T:[[0,'네트에 붙어 서면',RD],[2.3,'공이 이미 지나가요',RD],[4.6,'반 발 뒤, 짝 쪽으로',Y],[7.2,'끊을 시간이 생겨요',Y]]},
+ rot:{d:9,P:[{n:'나',c:Y,k:[[0,4.2,3.05],[1.4,4.2,3.05],[2.1,5.5,1],[3.2,5.5,1],[4.8,1.7,2.4],[8.2,1.7,2.4],[9,4.2,3.05]],on:[[1.9,2.9]]},{n:'짝',c:B,k:[[0,1.7,3.05],[2.3,1.7,3.05],[3.5,4.2,3.3],[8.2,4.2,3.3],[9,1.7,3.05]],on:[[3.3,4.6]]},...opp(10,1.4,10,4.6)],
+  S:[[1.2,2.1,10,1.4,5.7,.9],[2.1,2.8,5.7,.9,10.6,3.2]],
+  T:[[0,'나는 앞, 짝은 뒤'],[1.4,'① 내가 끝까지 들어가기',Y],[2.6,'② 짝이 빈자리를 메우기',B],[4,'③ 나는 뒤를 메우기',Y],[5.6,'자리가 바뀌었어요']]},
+ mid:{d:8.4,P:[{n:'나',c:Y,k:[[0,3,1.5],[5.6,3,1.5],[6.2,3.2,2.6],[7.2,3.2,2.6],[7.8,3,1.5]],on:[[5.9,7.2]]},{n:'짝',c:B,k:[[0,3,4.6],[1.6,3,4.6],[2.2,3.2,3.5],[3.2,3.2,3.5],[3.8,3,4.6]],on:[[1.9,3.2]]},...opp(11.6,1.2,11.6,4.9)],
+  S:[[1.3,2.25,11.6,1.2,3.5,3.05],[2.25,3.1,3.5,3.05,9,3.1],[5.3,6.25,11.6,4.9,3.5,3.05],[6.25,7.1,3.5,3.05,9,3.1]],
+  T:[[0,'위쪽 상대가 가운데로 스매시'],[1.8,'대각선에 있는 짝이 받아요',B],[4.2,'아래쪽 상대가 가운데로 스매시'],[5.8,'대각선에 있는 내가 받아요',Y]]}};
+/* 네트 앞: 거리에 따라 라켓 기울기 */
+const net=(c,t)=>{const[w,h,k]=fit(c),x=c.getContext('2d'),u=t%7,f=u<2.4?0:u<3.4?ease(u-2.4):u<5.9?1:1-ease(Math.min(1,u-5.9)),l=hand==='L',X=v=>l?w-v:v,fl=h-22,nx=w*.72,nh=Math.min(h*.6,150),top=fl-nh;
+ x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,w,h);x.fillStyle='#1d4733';x.fillRect(0,fl,w,22);
+ x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=1;for(let i=1;i<7;i++){x.beginPath();x.moveTo(X(nx-4),top+i*nh*.075);x.lineTo(X(nx+4),top+i*nh*.075);x.stroke()}
+ x.strokeStyle='#cfe0d6';x.lineWidth=4;x.beginPath();x.moveTo(X(nx),top);x.lineTo(X(nx),fl);x.stroke();x.strokeStyle=W;x.lineWidth=7;x.beginPath();x.moveTo(X(nx),top);x.lineTo(X(nx),top+8);x.stroke();
+ const s=Math.min(w*.2,72),px=lerp(w*.36,nx-s*.45-14,f),py=lerp(top+34,top+14,f),an=lerp(1.02,.12,f),dx=Math.cos(an),dy=-Math.sin(an);
+ /* 라켓 면의 가운데가 (px,py) */
+ const P=(d)=>[X(px+dx*d),py+dy*d];x.lineCap='round';x.strokeStyle=INK;x.lineWidth=9;x.beginPath();x.moveTo(...P(-s*.45));x.lineTo(...P(-s*1.35));x.stroke();x.strokeStyle='#dfe9ff';x.lineWidth=4;x.stroke();x.strokeStyle=W;x.lineWidth=9;x.beginPath();x.moveTo(...P(-s*1.05));x.lineTo(...P(-s*1.5));x.stroke();
+ x.save();x.translate(X(px),py);x.rotate(l?an:-an);x.fillStyle='rgba(255,255,255,.2)';x.strokeStyle='#ff6b57';x.lineWidth=5;x.beginPath();x.ellipse(0,0,s*.45,s*.13,0,0,7);x.fill();x.stroke();x.restore();
+ const v=(u<2.4?u:u>=3.4&&u<5.9?u-3.4:-1);if(v>=0){const q=Math.min(1,Math.max(0,(v-.7)/1.3)),x0=px-dy*4,y0=py-12,x1=nx+w*(f>.5?.09:.13),y1=top+52,ap=top-18;const cxp=(x0+x1)/2,cy=2*ap-(y0+y1)/2,g=1-q,bx=g*g*x0+2*g*q*cxp+q*q*x1,by=g*g*y0+2*g*q*cy+q*q*y1;
+  x.strokeStyle='rgba(255,255,255,.55)';x.setLineDash([3,5]);x.lineWidth=2;x.beginPath();x.moveTo(X(x0),y0);x.quadraticCurveTo(X(cxp),cy,X(x1),y1);x.stroke();x.setLineDash([]);x.fillStyle=W;x.strokeStyle=INK;x.beginPath();x.arc(X(bx),by,7,0,7);x.fill();x.stroke()}
+ x.strokeStyle=Y;x.lineWidth=2;x.beginPath();x.moveTo(X(px),fl+9);x.lineTo(X(nx),fl+9);x.stroke();
+ cap(f<.5?'네트에서 멀면 라켓을 세우기':'네트에 가까우면 라켓을 눕히기',f<.5?B:Y)};
+
+/* ---- 비밀 시리즈에서 늘린 카드의 그림 ---- */
+const mod=(F,f)=>({...F,K:F.K.map(([q,o])=>[q,f(q,o)||o]),ok:0});
+const same=(F,G)=>{ME.compile(F);ME.compile(G);F.box=G.box;return F};
+const LOWELB=same(mod(FIG.clearsw,(q,o)=>q>.3&&q<1.2?{...o,u:[o.u[0]*.55,-.85,.25],a:o.a}:0),FIG.clearsw);
+const endK=FIG.clearsw.K.find(k=>k[0]>1.6&&k[0]<1.7)[1];
+const STOP=same(mod(FIG.clearsw,(q,o)=>q>1.6&&q<3?endK:0),FIG.clearsw);
+const BENT=same(mod(FIG.smashsw,(q,o)=>q>1.6&&q<3?{...endK,ln:14,u:[.8,.5,0],f:[.9,.3,0],r:[.15,-.99,0],n:[.99,.15,0]}:0),FIG.smashsw);
+const LOOK=(()=>{const E=[[0,[.28,0,.96]],[.3,[.28,0,.96]],[.42,[-.95,0,.3]],[1.25,[-.95,0,.3]],[1.7,[.28,0,.96]],[2,[.28,0,.96]],[2.12,[.95,0,.3]],[2.95,[.95,0,.3]],[3.4,[.28,0,.96]]];const g=q=>{let i=0;while(i<E.length-2&&q>=E[i+1][0])i++;const k=Math.min(1,(q-E[i][0])/(E[i+1][0]-E[i][0]));return E[i][1].map((v,j)=>lerp(v,E[i+1][1][j],k))};return mod(FIG.splitr,(q,o)=>({...o,g:g(q)}))})();
+ME.compile(LOOK);ME.compile(FIG.jumpsm);
+const segT=(S,u)=>{let T=0;for(const z of S)T+=z[2];u%=T;for(const[a,b,d]of S){if(u<d)return a+(b-a)*u/d;u-=d}return 0};
+const cap2=(a,b,ca,cb)=>{$('cap').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr"><span style="color:${ca||RD}">${a}</span><span style="color:${cb||Y}">${b}</span></div>`};
+const halves=(z=1,dx=0)=>[0,1].map(i=>{const d=document.createElement('div');d.className='half';d.style.left=i*50+'%';const c=document.createElement('canvas');c.style.cssText=`width:${z*100}%;height:${z*100}%;top:0;left:${(1-z)*50+(hand==='L'?-dx:dx)}%`;d.append(c);$('stage').append(d);return c});
+const me2=(c,F,s)=>{const[w,h]=fit(c);ME.draw(c,F,s,w,h,hand==='L')};
+/* 일반 그림판: 가운데가 (0,0), 짧은 쪽 반이 100 */
+const pad=(c,flip=1)=>{const[w,h,k]=fit(c),x=c.getContext('2d'),m=Math.min(w,h)/200;x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,w,h);x.translate(w/2,h/2);x.scale(m*(flip&&hand==='L'?-1:1),m);x.lineCap=x.lineJoin='round';x.hw=w/2/m;x.hh=h/2/m;return x};
+const word=(x,s,a,b,col=W,z=13)=>{x.save();x.translate(a,b);if(x.getTransform().a<0)x.scale(-1,1);x.fillStyle=col;x.font=`800 ${z}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(s,0,0);x.restore()};
+const ln=(x,P,col,w)=>{x.beginPath();P.forEach((p,i)=>x[i?'lineTo':'moveTo'](...p));x.strokeStyle=col;x.lineWidth=w;x.stroke()};
+const ol2=(x,P,col,w)=>{ln(x,P,INK,w+4);ln(x,P,col,w)};
+const ball=(x,a,b,z=6)=>{x.beginPath();x.arc(a,b,z,0,7);x.fillStyle=W;x.fill();x.strokeStyle=INK;x.lineWidth=2;x.stroke()};
+const sole=(x,a,b,g,col,z=2)=>{x.save();x.translate(a,b);x.rotate(g);x.scale((col===Y?1:-1)*z,z);x.fillStyle=col;x.strokeStyle=INK;x.lineWidth=1;x.beginPath();x.moveTo(-1,-12);x.bezierCurveTo(5,-13,6.5,-5,5,1);x.bezierCurveTo(4,5,5,10,1,11);x.bezierCurveTo(-4,12,-4.5,7,-4.2,2);x.bezierCurveTo(-4,-3,-7,-10,-1,-12);x.fill();x.stroke();x.restore()};
+/* 옆에서 본 라켓: 면 가운데(a,b), 손잡이에서 머리로 가는 각도 g, 면 두께 th */
+const rack=(x,a,b,g,z=1,th=.32)=>{x.save();x.translate(a,b);x.rotate(-g);x.scale(z,z);ol2(x,[[-26,0],[-62,0]],'#dfe9ff',3);ol2(x,[[-58,0],[-88,0]],W,7);x.fillStyle='rgba(255,255,255,.2)';x.strokeStyle='#ff6b57';x.lineWidth=4;x.beginPath();x.ellipse(0,0,26,26*th,0,0,7);x.fill();x.stroke();x.restore()};
+const arc=(x,P,q,col='rgba(255,255,255,.55)')=>{const[[a,b],[c,d],[e,f]]=P;x.setLineDash([3,5]);x.strokeStyle=col;x.lineWidth=2;x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(c,d,e,f);x.stroke();x.setLineDash([]);if(q>=0){q=Math.min(1,q);const g=1-q;ball(x,g*g*a+2*g*q*c+q*q*e,g*g*b+2*g*q*d+q*q*f)}};
+const netAt=(x,a,top,bot)=>{ln(x,[[a,top],[a,bot]],'#cfe0d6',3);ln(x,[[a,top],[a,top+7]],W,6);ln(x,[[-x.hw,bot],[x.hw,bot]],'#2d6a4a',4)};
+/* 그립: 잡는 높이 */
+const gripPos=(c,t)=>{const x=pad(c),u=t%6,f=u<2.4?0:u<3?ease((u-2.4)/.6):u<5.4?1:1-ease((u-5.4)/.6),X0=-30;
+ x.save();x.translate(X0,0);x.strokeStyle='#ff6b57';x.lineWidth=5;x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.ellipse(0,-58,27,36,0,0,7);x.fill();x.stroke();for(let i=-2;i<3;i++){ln(x,[[i*9,-58-34*Math.sqrt(1-(i*9/27)**2)],[i*9,-58+34*Math.sqrt(1-(i*9/27)**2)]],'rgba(255,255,255,.4)',1);ln(x,[[-26*Math.sqrt(1-(i*12/36)**2),-58+i*12],[26*Math.sqrt(1-(i*12/36)**2),-58+i*12]],'rgba(255,255,255,.4)',1)}
+ ol2(x,[[0,-20],[0,22]],'#dfe9ff',4);ol2(x,[[0,26],[0,88]],W,13);const y=lerp(74,40,f);for(let i=0;i<4;i++)ol2(x,[[-13,y-16+i*10],[12,y-16+i*10]],'#f1c39b',7);ol2(x,[[-16,y+12],[-15,y-14],[2,y-26]],'#f1c39b',8);x.restore();
+ word(x,f<.5?'길게':'짧게',52,-22,f<.5?Y:B,24);word(x,f<.5?'스매시':'네트 앞',52,6,W,16);word(x,f<.5?'하이클리어':'숏서브',52,28,W,16);cap(f<.5?'손잡이 끝을 잡으면 힘이 실려요':'위쪽을 잡으면 빨리 움직여요',f<.5?Y:B)};
+/* 손목 세우기 */
+const wristV=(c,ok,t)=>{const x=pad(c),b=Math.sin(t*2)*2,w=[4,28+b];ol2(x,[[-78,66+b],w],'#f1c39b',19);const g=ok?1.95:.42;x.save();const z=.95,L=72*z,a=w[0]+Math.cos(g)*L,d=w[1]-Math.sin(g)*L;rack(x,a,d,g,z,.75);x.restore();x.beginPath();x.arc(w[0],w[1],14,0,7);x.fillStyle='#f1c39b';x.fill();x.strokeStyle=INK;x.lineWidth=2;x.stroke();if(ok){x.strokeStyle=Y;x.lineWidth=3;x.beginPath();x.arc(w[0],w[1],30,-1.95+.15,-Math.PI*2+Math.PI-.44-.2+0,true);x.stroke()}};
+/* 손바닥 방향 = 코스 (위에서 본 그림) */
+const palm=(c,t)=>{const x=pad(c),u=t%7.2,i=Math.floor(u/2.4),v=u%2.4,A=[0,-.42,.42],pr=A[(i+2)%3],g=lerp(pr,A[i],ease(Math.min(1,v/.5)));ln(x,[[-x.hw,-62],[x.hw,-62]],W,4);word(x,'네트',0,-78,'#cfe0d6',12);
+ x.save();x.translate(0,38);x.rotate(g);ol2(x,[[-32,0],[32,0]],'#ff6b57',7);ln(x,[[0,-10],[0,-34]],Y,3);ln(x,[[-6,-28],[0,-35],[6,-28]],Y,3);x.fillStyle='#f1c39b';x.strokeStyle=INK;x.lineWidth=2;x.beginPath();x.ellipse(0,17,19,11,0,0,7);x.fill();x.stroke();x.restore();
+ const q=(v-.7)/1;if(q>0){const D=150*Math.min(1,q);x.globalAlpha=q>1?Math.max(0,1-(q-1)*2):1;ln(x,[[0,30],[Math.sin(g)*D,30-Math.cos(g)*D]],'rgba(255,255,255,.6)',2);ball(x,Math.sin(g)*D,30-Math.cos(g)*D);x.globalAlpha=1}const L=hand==='L';cap(i===0?'손바닥이 정면이면 직선':(i===1)!==L?'왼쪽을 보면 왼쪽으로':'오른쪽을 보면 오른쪽으로',Y)};
+/* 발을 먼저 돌리고 골반이 따라오기 */
+const pivot=(c,t)=>{const x=pad(c),u=t%4.6,a=ease(Math.min(1,Math.max(0,(u-1)/.6))),b=ease(Math.min(1,Math.max(0,(u-1.8)/.7))),o=u>4.1?ease((u-4.1)/.5):0,A=a*(1-o),H=b*(1-o);ln(x,[[-x.hw,-88],[x.hw,-88]],W,4);
+ sole(x,-24,-24,lerp(1.35,.1,A),B,2.5);sole(x,10,52,lerp(1.45,.75,H),Y,2.5);x.save();x.translate(-4,14);x.rotate(lerp(-1.35,0,H));ol2(x,[[-34,0],[34,0]],'#2b5282',22);x.fillStyle=W;x.beginPath();x.moveTo(-8,-15);x.lineTo(0,-28);x.lineTo(8,-15);x.fill();x.restore();word(x,'골반',62,lerp(0,14,H),'#a9cfba',14);
+ cap(u<1?'옆으로 서서 준비':u<1.8?'① 반대쪽 발부터 돌리기':u<4.1?'② 골반이 따라 돌기':'다시 준비',u<1?W:u<1.8?B:u<4.1?Y:W)};
+/* 발끝 방향 */
+const toes=(c,ok,t)=>{const x=pad(c,0),b=Math.abs(Math.sin(t*2.2))*3,g=ok?.12:.85;for(const k of[-1,1]){sole(x,k*30,24-b,k*g,k>0?Y:B,2.9);ln(x,[[k*30+Math.sin(k*g)*40,24-b-Math.cos(g)*40],[k*30+Math.sin(k*g)*68,24-b-Math.cos(g)*68]],ok?Y:RD,4)}};
+/* 출발은 빠르게 */
+const race=(c,t)=>{const x=pad(c,0),u=Math.min(1,(t%4.4)/2.8),e=Math.max(-90,-x.hw+34),z=Math.min(90,x.hw-34);[[-34,u**2.6,RD,'천천히 출발, 급하게 도착'],[44,1-(1-Math.min(1,u*1.35))**2.4,Y,'빠르게 출발, 여유 있게 도착']].forEach(([y,q,col,s],i)=>{word(x,s,0,y-30,col,13);ln(x,[[e,y+13],[z,y+13]],'#2d6a4a',7);const X=lerp(e,z,q);x.beginPath();x.arc(X,y-4,10,0,7);x.fillStyle=col;x.fill();x.strokeStyle=INK;x.lineWidth=2;x.stroke();ball(x,z,lerp(y-34,y-4,u),4)});cap(u<.25?'상대가 쳤어요':u<1?'가는 중':'콕이 왔어요!',u<1?W:Y)};
+SC.back={d:9.4,P:[{n:'짝',c:B,k:[[0,1.3,.9],[4.8,1.3,.9],[5.4,2.2,2.6],[6.4,2.2,2.6],[7.1,2,3.4],[8.6,2,3.4],[9.4,1.3,.9]],on:[[7,8]]},{n:'나',c:Y,k:[[0,4.2,2.6]]},...opp(10.2,1.5,10.2,4.5)],
+ S:[[.6,1.4,1.3,.9,10.2,1.5],[1.4,2.4,10.2,1.5,1.4,5],[4.8,5.6,1.3,.9,10.2,1.5],[5.6,7.1,10.2,1.5,1.9,3.9],[7.1,7.9,1.9,3.9,10.2,3.2]],
+ T:[[0,'스매시 치고 서 있으면',RD],[2.2,'빈 곳으로 와요',RD],[4.6,'치고 바로 가운데로',B],[6.9,'다음 공도 칠 수 있어요',Y]]};
+const op2=(...k)=>k.map(z=>({n:'상',c:'#d5ded9',k:z}));
+SC.form={d:9.2,P:[{n:'나',c:Y,k:[[0,4.2,3.05],[2.2,4.2,3.05],[2.9,4.7,1.6],[3.3,4.7,1.6],[4.3,3,1.5],[7,3,1.5],[8.2,4.2,3.05]],on:[[2.8,3.4]]},{n:'짝',c:B,k:[[0,1.7,3.05],[3.1,1.7,3.05],[4.2,3,4.6],[7,3,4.6],[8.2,1.7,3.05]],on:[[1.3,1.9],[5.4,6]]},...op2([[0,11,1.5]],[[0,11,4.5],[5.6,11,4.5],[6.6,8.3,4],[8.4,8.3,4],[9.2,11,4.5]])],
+ S:[[.4,1.5,11,1.5,2.1,3.1],[1.5,2.2,2.1,3.1,10.6,4.5],[2.2,3,10.6,4.5,5.1,1.6],[3,4.4,5.1,1.6,11,1.5],[4.8,5.6,11,1.5,3.4,4.5],[5.6,6.6,3.4,4.5,7.9,4],[6.8,8.2,7.9,4,1.9,3.05]],
+ T:[[0,'공격할 때는 앞뒤로',Y],[3,'내가 언더클리어를 치면'],[4,'수비로, 좌우로',B],[6.7,'상대가 띄우면 다시 앞뒤로',Y]]};
+SC.help={d:8.4,P:[{n:'나',c:Y,k:[[0,4.2,3.05],[1.5,4.2,3.05],[2.7,3,1.6],[7.4,3,1.6],[8.4,4.2,3.05]],on:[[4.9,5.7]]},{n:'짝',c:B,k:[[0,1.7,3.05],[1.1,1.7,3.05],[2.2,.7,5.2],[2.7,.7,5.2],[3.9,2.8,4.6],[7.4,2.8,4.6],[8.4,1.7,3.05]],on:[[2,2.7]]},...opp(11,1.5,11,4.5)],
+ S:[[.8,2.3,11,1.5,1.1,5.2],[2.3,3.9,1.1,5.2,11,4.5],[4.4,5.2,11,4.5,3.4,1.7],[5.2,6.2,3.4,1.7,8.4,2.6]],
+ T:[[0,'우리는 앞뒤로 있어요'],[1.1,'짝이 뒤 구석으로 밀리면',B],[2.3,'나도 뒤로 물러나기',Y],[4.2,'빈 곳 없이 막을 수 있어요',Y]]};
+SC.turn={d:10.4,P:[{n:'나',c:Y,k:[[0,3,1.6],[7.2,3,1.6],[8.4,4.2,3.05],[9.6,4.2,3.05],[10.4,3,1.6]],on:[[1.1,1.7],[4.9,5.6]]},{n:'짝',c:B,k:[[0,3,4.6],[7.2,3,4.6],[8.5,1.7,3.05],[9.6,1.7,3.05],[10.4,3,4.6]],on:[[8.3,9]]},...op2([[0,11,1.5]],[[0,10,4],[5.3,10,4],[6.4,7.9,1.9],[9.2,7.9,1.9],[10.4,10,4]])],
+ S:[[.6,1.4,11,1.5,3.4,1.7],[1.4,2.8,3.4,1.7,11,1.5],[2.8,3.6,11,1.5,3.4,4.5],[4.4,5.2,11,1.5,3.4,1.7],[5.2,6.4,3.4,1.7,7.5,1.8],[6.8,8.4,7.5,1.8,2.1,3.1],[8.5,9.2,2.1,3.1,10.8,4.6]],
+ T:[[0,'스매시를 띄워 주면',RD],[2.6,'또 스매시가 와요',RD],[4.1,'블록으로 짧게 떨구면',Y],[6.6,'상대가 띄울 수밖에 없어요',B],[8.4,'이제 우리가 공격',Y]]};
+SC.recv={d:9.6,P:[{n:'나',c:Y,k:[[0,4,4],[1,4,4],[1.6,4.4,3.8],[2.2,4,4],[5.6,4,4],[6.1,4.6,3.8],[8.6,4.6,3.8],[9.6,4,4]],on:[[1.4,2],[5.9,6.6]]},{n:'짝',c:B,k:[[0,1.6,2.8]]},...opp(9.1,2.6,11.2,3.1)],
+ S:[[.8,1.7,8.8,2.6,4.8,3.7],[1.7,3.1,4.8,3.7,11,3.1],[3.1,3.9,11,3.1,2,5],[5.3,6.2,8.8,2.6,5,3.7],[6.2,7.1,5,3.7,9.6,5.6]],
+ T:[[0,'숏서브를 띄우면',RD],[2.8,'바로 스매시가 와요',RD],[4.8,'앞에서 일찍 잡아'],[6.1,'두 사람 사이 옆으로 낮게',Y]]};
+SC.dist={d:9,P:[{n:'나',c:Y,k:[[0,4.4,3.05],[1.4,4.4,3.05],[2.1,5.7,2],[3.2,5.7,2],[4.2,4.4,3.05],[5.4,4.4,3.05],[6.1,3.7,3.4],[7.4,3.7,3.4],[8.4,4.4,3.05]],on:[[1.9,3.1],[6.1,7.3]]},{n:'짝',c:B,k:[[0,1.4,3.05]]},...opp(10,1.7,10,4.5)],
+ S:[[1.2,2.1,10,1.7,6,1.9],[2.1,2.7,6,1.9,9,4],[5.4,6.1,10,4.5,3.9,3.5],[6.1,6.8,3.9,3.5,9.6,2.6]],
+ T:[[0,'상대가 블록을 하면'],[1.6,'앞으로 붙어서 누르기',Y],[4.2,'상대가 드라이브를 하면'],[5.7,'물러서서 끊기',Y]]};
+const V=(id,s)=>`https://www.youtube.com/watch?v=${id}&t=${s}s`;
+const C=[
+ {k:'그립',t:'맞는 순간에만 꽉',x:['평소에는 달걀 쥐듯 살살','손바닥은 조금 비우기','맞는 순간에 꽉, 바로 풀기'],y:'라켓을 살살 쥐고 “꽉, 풀고” 20번',v:V('6DFNK8gRpJY',107),
+  m(){this.a=cv('left:24%;top:34px;width:76%;height:calc(100% - 34px)');const d=document.createElement('div');d.id='pc_hand';d.innerHTML='<svg viewBox="0 0 170 170" width="100%" role="img" aria-label="라켓을 쥔 손"><defs><linearGradient id="pcsk" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#fbd6b3"/><stop offset="1" stop-color="#eab48a"/></linearGradient></defs><g id="pc_hg"><g transform="'+(hand==='L'?'translate(170 0) scale(-1 1)':'')+'">'+grip(0)+'</g></g></svg><div style="font-size:14px;font-weight:800">손 힘</div><div style="height:14px;border-radius:9px;background:#0e261b;overflow:hidden"><div id="pc_pw" style="height:100%;border-radius:9px"></div></div>';$('stage').append(d)},
+  d(t){const s=swingT(t),[w,h]=fit(this.a);ME.draw(this.a,FIG.clearsw,s,w,h,hand==='L');const e=Math.abs(s-1.54),p=.16+.84*Math.max(0,Math.min(1,(.15-e)/.07));$('pw').style.cssText=`height:100%;border-radius:9px;width:${p*100}%;background:${p>.5?Y:B}`;$('hg').setAttribute('transform',`translate(85 85) scale(${1-.07*(p-.16)}) translate(-85 -85)`);cap(p>.35?'지금 꽉!':s<1.45?'살살 쥐기':'다시 풀기',p>.35?Y:W)}},
+ {k:'그립',t:'샷에 따라 잡는 높이 바꾸기',x:['스매시는 손잡이 끝을 길게', '네트 앞과 숏서브는 짧게', '랠리 중에도 손안에서 옮기기'],y:'길게, 짧게 손안에서 옮기기 20번',v:V('6DFNK8gRpJY',20),
+  m(){this.a=cv(FULL)},d(t){gripPos(this.a,t)}},
+ {k:'그립',t:'손목은 눕히지 말고 세우기',x:['팔과 라켓이 꺾인 모양 만들기', '라켓 머리를 손보다 높이 두기', '준비할 때부터 세워 두기'],y:'라켓 머리 세우고 30초 버티기',v:V('6DFNK8gRpJY',144),
+  m(){[this.a,this.b]=halves();cap2('✕ 눕힌 손목','○ 세운 손목')},d(t){wristV(this.a,0,t);wristV(this.b,1,t)}},
+ {k:'그립',t:'손목은 꺾지 말고 돌리기',x:['손목만 접으면 힘이 약해져요', '아래팔을 안으로 돌리기', '라켓은 저절로 따라 돌아요'],y:'물병 들고 아래팔 돌리기 20번',v:V('6DFNK8gRpJY',437),
+  m(){[this.a,this.b]=halves();cap2('✕ 꺾기','○ 돌리기')},d(t){const s=segT([[1.1,1.5,1],[1.5,1.72,1.6],[1.72,1.9,.9]],t);me2(this.a,BENT,s);me2(this.b,FIG.smashsw,s)}},
+ {k:'그립',t:'손바닥이 보는 곳으로 가요',x:['손바닥과 라켓 면은 같은 방향', '손바닥만 살짝 돌려 코스 바꾸기', '스윙은 똑같이 하기'],y:'벽에 왼쪽, 가운데, 오른쪽 10번씩',v:V('6DFNK8gRpJY',252),
+  m(){this.a=cv(FULL)},d(t){palm(this.a,t)}},
+ {k:'그립',t:'백핸드는 엄지를 세우기',x:['포핸드는 엄지를 비스듬히', '백핸드는 엄지를 넓은 면에', '살살 쥐어야 빨리 바뀌어요'],y:'포핸드, 백핸드 바꿔 잡기 30번',v:V('6DFNK8gRpJY',319),
+  m(){this.p=-1;const d=document.createElement('div');d.id='pc_hand';d.style.cssText='left:50%;top:38px;bottom:4px;width:auto;height:calc(100% - 42px);max-width:none;aspect-ratio:1;transform:translateX(-50%)';$('stage').append(d);this.e=d},
+  d(t){const p=Math.floor(t/2)%2;if(p!==this.p){this.p=p;this.e.innerHTML='<svg viewBox="0 0 170 170" width="100%" height="100%" role="img" aria-label="'+(p?'백핸드':'포핸드')+' 그립"><defs><linearGradient id="pcsk" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#fbd6b3"/><stop offset="1" stop-color="#eab48a"/></linearGradient></defs><g transform="'+(hand==='L'?'translate(170 0) scale(-1 1)':'')+'">'+grip(p)+'</g></svg>'}cap(p?'백핸드: 엄지를 곧게':'포핸드: 엄지를 비스듬히',p?B:Y)}},
+ {k:'스윙',t:'몸이 먼저, 팔은 나중',x:['옆으로 서서 시작하기','골반과 어깨가 먼저 돌기','팔꿈치, 라켓 순서로 따라오기'],y:'거울 앞에서 하이클리어 빈 스윙 20번',v:V('jKCTS3RQB3w',365),
+  m(){this.a=cv('left:0;top:34px;width:50%;height:calc(100% - 34px)');this.b=cv('left:50%;top:34px;width:50%;height:calc(100% - 34px)');$('cap').innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr"><span style="color:#ff8a6b">✕ 팔로만</span><span style="color:#ffd23f">○ 몸 먼저</span></div>'},
+  d(t){const s=swingT(t);for(const[c,F]of[[this.a,ARMONLY],[this.b,FIG.clearsw]]){const[w,h]=fit(c);ME.draw(c,F,s,w,h,hand==='L')}}},
+ {k:'스윙',t:'팔꿈치는 어깨 높이까지',x:['어깨를 먼저 돌리기', '그러면 팔꿈치가 따라 올라와요', '처진 팔꿈치는 콕을 짧게 만들어요'],y:'벽 옆에서 팔꿈치 높이 확인 10번',v:V('jKCTS3RQB3w',102),
+  m(){[this.a,this.b]=halves();cap2('✕ 처진 팔꿈치','○ 어깨 높이')},d(t){const s=segT([[0,.95,1.3],[.95,1.0,1.8],[1,0,.8]],t);me2(this.a,LOWELB,s);me2(this.b,FIG.clearsw,s)}},
+ {k:'스윙',t:'치고 나서 끝까지 보내기',x:['맞았다고 바로 멈추지 않기', '친 쪽 어깨를 앞으로 보내기', '라켓은 반대쪽 아래에서 끝내기'],y:'끝 자세로 2초 멈추기 10번',v:V('jKCTS3RQB3w',143),
+  m(){[this.a,this.b]=halves();cap2('✕ 멈추기','○ 끝까지')},d(t){const s=segT([[.95,1.54,1.3],[1.54,2,1.5],[2,2.4,1.2]],t);me2(this.a,STOP,s);me2(this.b,FIG.clearsw,s)}},
+ {k:'스윙',t:'허리 말고 발부터 돌리기',x:['허리를 억지로 비틀지 않기', '라켓 반대쪽 발을 먼저 돌리기', '골반은 발을 따라 돌아요'],y:'라켓 없이 “발, 골반” 20번',v:V('jKCTS3RQB3w',288),
+  m(){this.a=cv(FULL)},d(t){pivot(this.a,t)}},
+ {k:'스윙',t:'빠른 공은 팔부터 뻗기',x:['몸보다 라켓이 먼저 나가기', '크게 휘두르지 않기', '몸 앞에서 짧게 맞히기'],y:'짝이 빠르게 던지면 막기 20번',v:V('jKCTS3RQB3w',404),
+  m(){this.a=cv(FULL)},d(t){const F=FIG.blocksw,s=(t*.55)%F.d;me2(this.a,F,s);const h=F.sh.find(z=>z.to).hit;cap(s<h-.12?'팔을 앞으로 뻗기':s<h+.2?'몸 앞에서 짧게':'다시 준비',s>=h-.12&&s<h+.2?Y:W)}},
+ {k:'스윙',t:'거리를 보고 라켓 각도 정하기',x:['가까우면 눕히고, 멀면 세우기','헤어핀은 튕기지 말고 옆으로 깎기','손목보다 손가락으로'],y:'콕을 네트 가까이, 멀리 던져 10번씩',v:V('5785XGFyHMY',128),m(){this.a=cv(FULL)},d(t){net(this.a,t)}},
+ {k:'스텝',t:'상대가 칠 때 스플릿 스텝',x:['상대가 치기 직전에 살짝 뜨기','낮고 짧게, 높이 뛰지 않기','내려오면서 바로 바닥 차기'],y:'제자리에서 “톡, 가기” 좌우 10번씩',v:V('Qj0YJNzqS_s',19),
+  m(){this.a=cv(FULL)},d(t){const s=(t*.62)%3.4,[w,h]=fit(this.a),u=s%1.7;ME.draw(this.a,FIG.splitr,s,w,h,hand==='L');cap(u<.14?'준비':u<.42?'살짝 뜨기':u<.7?'상대가 탁! 착지':u<1.3?'바로 차고 나가기':'돌아오기',u>=.42&&u<.7?Y:W)}},
+ {k:'스텝',t:'출발은 눈이 먼저',x:['상대 라켓을 보기', '눈으로 먼저 방향 잡기', '그다음 발이 나가기'],y:'짝이 가리키는 쪽 보고 출발 10번',v:V('Qj0YJNzqS_s',58),
+  m(){this.a=cv(FULL)},d(t){const s=(t*.5)%3.4,u=s%1.7;me2(this.a,LOOK,s);cap(u<.3?'상대 라켓 보기':u<.62?'① 눈이 먼저':u<1.3?'② 발이 나가기':'돌아오기',u>=.3&&u<.62?B:u>=.62&&u<1.3?Y:W)}},
+ {k:'스텝',t:'앞으로는 반대쪽 발로 차기',x:['라켓 반대쪽 발이 먼저','그 발로 바닥을 차기','라켓 쪽 발을 길게 뻗기'],y:'네트 앞 좌우로 10번씩, 천천히',v:V('Qj0YJNzqS_s',136),
+  m(){this.a=cv(FULL)},d(t){const c=this.a,s=Math.min($('stage').clientWidth/200,($('stage').clientHeight-40)/178),w=200*s,h=178*s;c.style.cssText=`left:${($('stage').clientWidth-w)/2}px;top:36px;width:${w}px;height:${h}px`;fit(c);const q=t*.8,u=q%3.1;footDraw(c,{c:[0,2]},q,hand==='L');cap(u<.6?'스플릿 스텝':u<1?'① 반대쪽 발로 차기':'② 라켓 쪽 발 뻗기',u<.6?W:u<1?B:Y)}},
+ {k:'스텝',t:'뒤로 갈 때도 반대쪽 발이 같이',x:['라켓 쪽 발만 끌고 가지 않기', '반대쪽 발이 바로 따라붙기', '마지막에 라켓 쪽 발로 버티기'],y:'뒤 좌우로 10번씩, 천천히',v:V('Qj0YJNzqS_s',175),
+  m(){this.a=cv(FULL)},d(t){const c=this.a,s=Math.min($('stage').clientWidth/200,($('stage').clientHeight-40)/178),w=200*s,h=178*s;c.style.cssText=`left:${($('stage').clientWidth-w)/2}px;top:36px;width:${w}px;height:${h}px`;fit(c);const q=t*.7,u=q%3.1;footDraw(c,{c:[6,8]},q,hand==='L');cap(u<.6?'스플릿 스텝':u<1?'① 라켓 쪽 발 빼기':u<1.4?'② 반대쪽 발이 같이':'③ 라켓 쪽 발로 버티기',u<.6?W:u>=1&&u<1.4?B:Y)}},
+ {k:'스텝',t:'출발은 확, 이동은 슬슬',x:['첫발을 가장 빠르게', '가는 동안 콕에 맞춰 속도 줄이기', '먼저 도착해서 기다리기'],y:'첫 두 걸음만 빠르게 10번',v:V('Qj0YJNzqS_s',329),
+  m(){this.a=cv(FULL)},d(t){race(this.a,t)}},
+ {k:'스텝',t:'여유 있으면 뛰고, 쫓기면 딛고',x:['여유 있으면 뛰어올라 치기', '쫓기면 발을 딛고 치기', '무리한 점프는 다음 공이 늦어요'],y:'짝이 높게, 빠르게 섞어 주기 10번',v:V('Qj0YJNzqS_s',288),
+  m(){[this.a,this.b]=halves();cap2('여유 있을 때','쫓길 때',Y,B)},d(t){const s=swingT(t);me2(this.a,FIG.jumpsm,s);me2(this.b,FIG.clearsw,s)}},
+ {k:'스텝',t:'발끝을 바깥으로 벌리지 않기',x:['발끝이 벌어지면 허벅지만 힘들어요', '발끝은 거의 앞을 보게', '무릎도 발끝과 같은 방향'],y:'준비 자세에서 발끝 확인 10번',v:V('QiJOOvf2mKE',0),
+  m(){[this.a,this.b]=halves();cap2('✕ 벌어진 발끝','○ 앞을 보는 발끝')},d(t){toes(this.a,0,t);toes(this.b,1,t)}},
+ {k:'복식',t:'앞사람은 반 발 뒤에',x:['네트에 붙으면 볼 시간이 없어요','반 발 뒤, 짝이 있는 쪽으로 서기','짝이 치는 소리에 라켓 들기'],y:'짝이 스매시할 때 내 자리 확인하기',v:V('37lPlnciFTQ',74),m(){this.a=cv(FULL)},d(t){court(this.a,SC.front,t)}},
+ {k:'복식',t:'들어가고, 메우고, 메우고',x:['한 사람이 끝까지 들어가기','짝은 빈자리로 바로 가기','들어갈 때 “마이!” 외치기'],y:'콕 없이 둘이 천천히 5번 돌기',v:V('v8LLFHwxU7A',116),m(){this.a=cv(FULL)},d(t){court(this.a,SC.rot,t)}},
+ {k:'복식',t:'가운데 공은 대각선 사람이',x:['좌우로 나란히 서서 수비하기','치는 상대의 대각선 사람이 받기','헷갈리면 먼저 말하기'],y:'짝과 “가운데는 누구?” 먼저 정하기',v:V('1R9ZIjcw_8E',188),m(){this.a=cv(FULL)},d(t){court(this.a,SC.mid,t)}},
+ {k:'복식',t:'스매시 치고 가운데로',x:['친 자리에 서 있지 않기', '바로 가운데 쪽으로 움직이기', '라켓을 들고 다음 공 기다리기'],y:'스매시 뒤 두 걸음 가운데로 10번',v:V('HIVR8mFXwnI',0),
+  m(){this.a=cv(FULL)},d(t){court(this.a,SC.back,t)}},
+ {k:'복식',t:'앞사람은 상대 수비를 보기',x:['블록이 많으면 앞으로 붙기', '드라이브가 많으면 물러서기', '틀리면 짝이 뒤에서 메우기'],y:'상대가 블록인지 드라이브인지 말하기',v:V('HIVR8mFXwnI',0),
+  m(){this.a=cv(FULL)},d(t){court(this.a,SC.dist,t)}},
+ {k:'복식',t:'공격은 앞뒤, 수비는 좌우',x:['우리가 공격이면 앞뒤로 서기', '콕을 띄웠으면 바로 좌우로', '상대가 띄우면 다시 앞뒤로'],y:'짝이 “공격, 수비” 부르면 자리 바꾸기',v:V('1R9ZIjcw_8E',394),
+  m(){this.a=cv(FULL)},d(t){court(this.a,SC.form,t)}},
+ {k:'복식',t:'짝이 밀리면 나도 물러나기',x:['짝이 뒤 구석에서 쫓기는지 보기', '앞에 서 있지 말고 바로 물러나기', '좌우로 서서 수비 준비'],y:'짝이 뒤로 밀리면 물러나기 10번',v:V('1R9ZIjcw_8E',440),
+  m(){this.a=cv(FULL)},d(t){court(this.a,SC.help,t)}},
+ {k:'복식',t:'수비는 블록으로 뒤집기',x:['계속 띄우면 계속 맞아요', '블록으로 네트 앞에 떨구기', '상대가 띄우면 우리 공격'],y:'짝이 스매시, 나는 블록 20번',v:V('_4JqVQBhrr0',211),
+  m(){this.a=cv(FULL)},d(t){court(this.a,SC.turn,t)}},
+ {k:'복식',t:'숏서브는 띄우지 않고 받기',x:['띄우면 바로 스매시가 와요', '앞에서 일찍 낮게 보내기', '치고 나서 라켓 다시 들기'],y:'짝 숏서브를 낮게 받기 20번',v:V('1R9ZIjcw_8E',107),
+  m(){this.a=cv(FULL)},d(t){court(this.a,SC.recv,t)}}];
+const GR=[...new Set(C.map(c=>c.k))];
+{let v='';try{v=localStorage.getItem('kokPic')||''}catch(e){}const n=C.findIndex(c=>c.t===v);if(n>0)at=n}
+const show=i=>{at=(i+C.length)%C.length;t=0;const c=C[at],mine=C.map((q,j)=>j).filter(j=>C[j].k===c.k);save('kokPic',c.t);$('stage').innerHTML='<div id="pc_cap"></div>';c.m();$('kind').textContent=`${c.k} ${mine.indexOf(at)+1}/${mine.length}`;$('ttl').textContent=c.t;
+ $('txt').innerHTML=c.x.map((s,j)=>`<li><b>${j+1}</b><span>${s}</span></li>`).join('');$('try').innerHTML=`<b>해 보기</b> ${c.y}`;$('link').href=c.v;
+ $('dots').innerHTML=mine.map((j,n)=>`<button data-i="${j}" aria-label="${n+1}. ${C[j].t}" class="${j===at?'on':''}"><i></i></button>`).join('');
+ $('tabs').innerHTML=GR.map(g=>`<button data-i="${C.findIndex(q=>q.k===g)}" class="${g===c.k?'on':''}" aria-pressed="${g===c.k}">${g}</button>`).join('');c.d(0)};
+$('prev').onclick=()=>show(at-1);$('next').onclick=()=>show(at+1);$('tabs').onclick=$('dots').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};
+const setSlow=v=>{slow=v;$('slow').setAttribute('aria-pressed',v)};$('slow').onclick=()=>setSlow(!slow);
+let sx=0,sy=0;$('stage').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$('stage').addEventListener('touchend',e=>{const p=e.changedTouches[0],d=p.clientX-sx;if(Math.abs(d)>50&&Math.abs(d)>2*Math.abs(p.clientY-sy))show(at+(d<0?1:-1))},{passive:true});
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)setSlow(true);
+const loop=n=>{t+=Math.min(.05,(n-last)/1000||0)*(slow?.4:1);last=n;C[at].d(t);raf=requestAnimationFrame(loop)};
+return {n:C.length,show,stop(){cancelAnimationFrame(raf);raf=0},seek(v){t=v;C[at].d(v)},
+ start(){hand=me().hand==='L'?'L':'R';show(at);cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}};
+})()};
+return {open(){$('pc').classList.add('on');if(!api){api=make();PIC.api=api;$('pc_x').onclick=()=>{$('pc').classList.remove('on');api.stop()}}api.start()}};
+})();
+
