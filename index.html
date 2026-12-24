@@ -2001,8 +2001,8 @@ const SVB=(x,y)=>x>3.05?'서브는 대각선 칸에 넣어야 해요.':y>4.72?'�
 const SV=(z,w,f)=>({mine:1,ms:1,face:'net',...f,h:[[2.1,2.9],[2.1,2.9],[2.1,2.9]],p:[[3.5,1.5],[3.5,1.5],[3.5,1.5]],me:[[3.6,9.1],[3.6,9.1],[3.6,9.1]],pt:[[3.05,11.3],[3.05,11.3],[3.05,11.3]],
   pre:[3.5,8.8],hit:[3.5,8.8],to:[3.5,8.8],ph:.8,inn:[.8,.8,.8],where:w,z,bad:SVB});
 const SVS={fig:'ssv',ft:'숏서브',cue:['네트 쪽','엄지로 짧게 밀기','움직이지 않기']},SVL={fig:'lserve',ft:'롱서브',cue:['네트 쪽','숏서브와 똑같이','움직이지 않기']};
-const svs=k=>SV([['best',1.7,3.75,3.05,4.72,'가운데','가운데 앞은 상대가 각을 만들기 어려워요.',1.1],['ok',0,3.75,1.2,4.72,'바깥','가끔 섞어요. 옆으로 빠르게 올 수 있어요.',1.1]],'짧고 낮게, 네트에 붙여서',{...SVS,nx:{'가운데':k,'바깥':k}});
-const svl=()=>SV([['best',1.6,.76,3.05,1.9,'가운데','가운데 뒤는 상대가 각을 만들기 어려워요.',3.4],['ok',0,.76,1.3,1.9,'바깥','멀지만 옆줄을 넘기 쉬워요.',3.4]],'상대가 앞으로 붙었어요. 가끔 길게',{...SVL,nx:{'가운데':'sx','바깥':'sx'}});
+const svs=k=>SV([['best',1.7,3.75,3.05,4.72,'가운데','가운데 앞은 상대가 각을 만들기 어려워요.',1.1],['ok',0,3.75,1.2,4.72,'바깥','가끔 섞어요. 옆으로 빠르게 올 수 있어요.',1.1]],'A가 받아요. 짧고 낮게',{...SVS,nx:{'가운데':k,'바깥':k}});
+const svl=()=>SV([['best',1.6,.76,3.05,1.9,'가운데','가운데 뒤는 상대가 각을 만들기 어려워요.',3.4],['ok',0,.76,1.3,1.9,'바깥','멀지만 옆줄을 넘기 쉬워요.',3.4]],'A가 받아요. 앞으로 붙었으니 길게',{...SVL,nx:{'가운데':'sx','바깥':'sx'}});
 /* 짝이 서브 */
 const SVP=k=>({...SV([],'',{}),by:1,shot:'숏서브',why:'짝이 서브했어요. 나는 뒤를 맡아요.',at:[2.4,4.35],ah:1.1,go:k,me:[[3.05,11.3],[3.05,11.3],[3.05,11.3]],pt:[[3.6,9.1],[3.6,9.1],[3.6,9.1]]});
 /* 짝이 리시브: 짝이 보낸 곳에 따라 내가 뒤에서 준비 */
@@ -2103,7 +2103,7 @@ function frame(now){
       const f=ph==='fly'?t:1;under=zones();
       q=lerp(S.to,ans.at,f);h=hgt([S.inn[2],ans.h,ans.k==='bad'?.8:ans.to?ST[STP(ans.to,true)].inn[0]:0],f);{const w=f<.3?70-130*f/.3:-60*(1-f);if(S.by)st=w;else sm=w;}
       /* 가까운 상대가 따라간다: 빈 곳이면 늦고, 아니면 닿는다 */
-      const a=ans.who==='h'?H:P,d=Math.hypot(a[0]-ans.at[0],a[1]-ans.at[1])||1,go=ans.k==='bad'?Math.max(0,d-.75):Math.min(1.1,Math.max(0,d-1.3)),n=lerp(a,ans.at,go/d*ease(f));
+      const a=ans.who==='h'?H:P,d=Math.hypot(a[0]-ans.at[0],a[1]-ans.at[1])||1,go=S.mine&&ans.k!=='bad'?Math.max(0,d-.35):ans.k==='bad'?Math.max(0,d-.75):Math.min(1.1,Math.max(0,d-1.3)),n=lerp(a,ans.at,go/d*ease(f));
       if(ans.who==='h')H=n;else P=n;
       over=`<path d="M${X(S.to[0])} ${Y(S.to[1])}L${X(q[0])} ${Y(q[1])}" stroke="${ans.k==='bad'?'#ff8a6b':'#fff'}" stroke-width="2.5" stroke-dasharray="6 5"/>`;
       ans.H=H;ans.P=P;
@@ -2111,7 +2111,8 @@ function frame(now){
     }
   }
   {const k=ph==='pre'||ph==='link'?0:ph==='in'?ease(t):1,f=S.face==='side'?[M[0]+((hand==='R')!==mir?3:-3),M[1]+.6]:S.face==='net'?[M[0]+.3,M[1]-3]:H;under+=facing(M,lerp(H,f,k),S.face==='side'&&k>.3);}
-  svg.innerHTML=court()+under+man(T,'#5aa2ff','#fff','짝',-1,st)+man(M,'#ffd23f','#2b2200','나',-1,sm,hand==='L')+man(P,'#a9b4bb','#1a2420','상',1)+man(H,'#fff','#1a2420','친',1,sh)+over+shuttle(q,h,ph==='wait');
+  const r=S.g==='r'; /* 이어서에서는 상대를 A, B로 고정하고 치는 사람만 흰색 */
+  svg.innerHTML=court()+under+man(T,'#5aa2ff','#fff','짝',-1,st)+man(M,'#ffd23f','#2b2200','나',-1,sm,hand==='L')+man(P,'#a9b4bb','#1a2420',r?(S.sw?'A':'B'):'상',1)+man(H,'#fff','#1a2420',r?(S.sw?'B':'A'):'친',1,sh)+over+shuttle(q,h,ph==='wait');
   if(t>=1){
     if(ph==='pre'||ph==='link'){if(ph==='link')panel('준비','ready',RDC);if(S.mine){if(S.by)mate();else toWait();}else{ph='in';t0=now;say('',(S.g==='r'?'상대 ':'')+(S.n1||S.n),S.by?S.where:'');if(S.g==='r')sq.push(['상대',S.n1||S.n]);}}
     else if(ph==='in'){if(S.by)mate();else toWait();}
@@ -2128,7 +2129,7 @@ function run(){cancelAnimationFrame(raf);t0=performance.now();raf=requestAnimati
 function link(){
   const S=cur,c=ans.at,same=(c[0]-W/2)*(S.me[2][0]-W/2)>0,N=ST[STP(ans.to,same,c[0]>W/2)],w=ans.who==='h',A=w?ans.H:ans.P,B=w?ans.P:ans.H,g=N.own?S.me[2][0]<W/2:null,fl=N.sym&&(Math.abs(c[0]-W/2)<.8?A[0]:c[0])<W/2,f=q=>fl?[W-q[0],q[1]]:q,fm=q=>(g===null?fl:g)?[W-q[0],q[1]]:q;
   zs=S.by?'':zones();
-  cur={...N,g:'r',fast:S.by,hit:c,to:fm(N.to),at:N.at&&f(N.at),z:(N.z||[]).map(z=>fl?[z[0],W-z[3],z[2],W-z[1],...z.slice(4)]:z),
+  cur={...N,g:'r',sw:w?S.sw:!S.sw,fast:S.by,hit:c,to:fm(N.to),at:N.at&&f(N.at),z:(N.z||[]).map(z=>fl?[z[0],W-z[3],z[2],W-z[1],...z.slice(4)]:z),
     h:[A,[c[0],Math.max(.4,c[1]-.35)],N.h?f(N.h):[cl(c[0],1.2,W-1.2),cl(c[1],2.6,4.4)]],p:[B,...N.p.map(f)],me:[S.me[2],...N.me.map(fm)],pt:[S.pt[2],...N.pt.map(fm)]};
   ph='link';
 }
@@ -2140,7 +2141,7 @@ function toWait(){
   if(auto)at0=setTimeout(()=>{const z=S.z[0];shoot((z[1]+z[3])/2,(z[2]+z[4])/2);},still?1500:1100);
 }
 /* 짝 차례: 정해진 곳으로 친다 */
-function mate(){const S=cur;ans={at:S.at,k:'best',to:S.go,h:S.ah,ms:850,who:near(...S.at)};say('best','짝 '+S.shot,S.why);ph='fly';t0=performance.now();}
+function mate(){const S=cur;ans={at:S.at,k:'best',to:S.go,h:S.ah,ms:850,who:S.mine?'h':near(...S.at)};say('best','짝 '+S.shot,S.why);ph='fly';t0=performance.now();}
 /* 다 치고 나면 오간 샷을 차례대로 */
 function flow(){
   say('best','득점! 끝까지 이었어요',ans.why);
@@ -2166,7 +2167,7 @@ svg.addEventListener('click',e=>{
 function shoot(x,y){
   clearTimeout(at0);
   const S=cur,z=S.z.find(z=>x>=z[1]&&x<=z[3]&&y>=z[2]&&y<=z[4]),hh=z?z[7]:(y<2?3:1);
-  ans={at:[x,y],k:z?z[0]:'bad',alt:z&&S.alt&&S.alt[z[5]],to:z&&S.nx?S.nx[z[5]]:'',why:(z?z[6]:S.bad(x,y)),h:hh,ms:hh>2?1500:850,who:near(x,y)};
+  ans={at:[x,y],k:z?z[0]:'bad',alt:z&&S.alt&&S.alt[z[5]],to:z&&S.nx?S.nx[z[5]]:'',why:(z?z[6]:S.bad(x,y)),h:hh,ms:hh>2?1500:850,who:S.mine?'h':near(x,y)};
   ph='fly';run();
 }
 $('gpOE').onclick=()=>play(si,!mir);
