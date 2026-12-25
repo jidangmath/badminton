@@ -1,0 +1,40 @@
+/* ---------- 콕: 모든 그림이 같이 쓰는 모양, 길, 빠르기 ----------
+   그림 카드(part3e), 빈 곳 찾기(part3c), 코트 읽기(part3h)가 여기 것을 쓴다.
+   모양: 높을수록 크게, 그림자는 멀리. 길: 중력과 공기 저항(종단속도 6.8m/s). 빠르기: 보통·천천히·아주 천천히, 폰에 기억(kokSpd) */
+var KOK=(function(){
+var SP=[1,2,4],NM=['보통','천천히','아주 천천히'],G=9.8,K=G/6.8/6.8,DT=.01,hear=[],memo={};
+var s=lsGet('kokSpd');if(!(s===0||s===1||s===2))s=matchMedia('(prefers-reduced-motion:reduce)').matches?1:0;
+/* 샷마다 치는 높이와 시도할 처음 속도(v, m/s) 또는 각도(a, 도). 네트를 넘는 첫 번째 것을 쓴다 */
+var SHOT={스매시:[2.6,'v45','v30','v22','v16','a5'],드롭:[2.5,'v16','v11','a25','a45'],하이클리어:[2.5,'a45','a58'],언더클리어:[.7,'a48','a55','a65'],드라이브:[1.3,'v28','v20','v15','a12','a15','a18','a22','a28'],푸시:[2,'v24','v18','v13','a5','a10','a15','a25'],
+ 블록:[1,'v14','v11','a18','a24','a30','a45','a60'],헤어핀:[.8,'a55','a66','a75'],숏서브:[1.05,'a10','a13','a16','a20','a26','a30','a35','a40'],롱서브:[1,'a50','a60'],'서브 밀기':[1.5,'a10','a20']};
+function fly(z0,v,a){var r=0,z=z0,vr=v*Math.cos(a),vz=v*Math.sin(a),t=0,p=[[0,z0,0]],q,d;while(z>0&&t<4){q=Math.hypot(vr,vz);d=1/(1+K*q*DT);vr*=d;vz=vz*d-G*DT;r+=vr*DT;z+=vz*DT;t+=DT;p.push([r,Math.max(z,0),t]);}return p;}
+function hAt(p,r){var i=1;while(i<p.length-1&&p[i][0]<r)i++;var a=p[i-1],b=p[i],f=(r-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*Math.max(0,Math.min(1,f));}
+/* 샷 이름 n, 거리 R, 네트까지 거리 N(없으면 0), 치는 높이 z0, 받는 높이 z1 → {T 실제 시간, at(0~1) → [간 비율, 높이]} */
+function path(n,R,N,z0,z1){
+  n=n.replace('백핸드 ','');if(n==='클리어')n='하이클리어';
+  var o=SHOT[n]||SHOT['드라이브'],key=[n,R.toFixed(2),N.toFixed(2),z0,z1].join();if(memo[key])return memo[key];if(z0==null)z0=o[0];z1=z1||(o===SHOT['드라이브']?.6:0);/* 드라이브는 바닥에 닿기 전에 받는다 */
+  if(R<.2)return memo[key]={T:.3,at:function(){return[1,z1];}};
+  var best=null,bh=-9;
+  for(var k=1;k<o.length;k++){var ang=o[k][0]==='a',x=+o[k].slice(1),lo=ang?1:-1.3,hi=ang?110:.8,p,m,i;
+    for(i=0;i<18;i++){m=(lo+hi)/2;p=ang?fly(z0,m,x*Math.PI/180):fly(z0,x,m);if(p[p.length-1][0]<R||hAt(p,R)<z1)lo=m;else hi=m;}
+    p=ang?fly(z0,hi,x*Math.PI/180):fly(z0,x,hi);if(p[p.length-1][0]<R-.05)continue;
+    var h=N>0&&N<R?hAt(p,N):9;if(h>bh){best=p;bh=h;}if(h>1.58)break;}
+  if(!best)best=[[0,z0,0],[R,z1,.6]];
+  p=best.filter(function(q){return q[0]<=R;});p.push([R,z1,p[p.length-1][2]+.01]);var T=p[p.length-1][2];
+  return memo[key]={T:T,at:function(u){var t=u*T,i=1;while(i<p.length-1&&p[i][2]<t)i++;var a=p[i-1],b=p[i],f=Math.max(0,Math.min(1,(t-a[2])/((b[2]-a[2])||1)));return[(a[0]+(b[0]-a[0])*f)/R,a[1]+(b[1]-a[1])*f];}};
+}
+/* 실제로는 너무 빨라 눈으로 못 따라가므로 늘려서 보여 준다: 실제 0.5초 → 1.1초, 1.6초 → 2.3초 */
+function show(T){return 1.15*T+.5;}
+function rad(z){return Math.min(18,3.5+z*2.9);}
+function label(){return'<small>빠르기</small>'+NM[s];}
+function mark(b){b.innerHTML=label();b.setAttribute('aria-label','빠르기 '+NM[s]+'. 누르면 바꾸기');b.classList.toggle('slow',s>0);}
+return{SHOT:SHOT,path:path,show:show,f:function(){return SP[s];},
+ next:function(){var a=SP[s];s=(s+1)%3;lsSet('kokSpd',s);hear.forEach(function(h){h(a,SP[s]);});},
+ /* 빠르기 버튼 b를 잇는다. fn(전 배수, 새 배수)은 어느 화면에서 바꾸든 불린다 */
+ btn:function(b,fn){b.classList.add('kokSp');mark(b);hear.push(function(x,y){mark(b);if(fn)fn(x,y);});b.addEventListener('click',KOK.next);},
+ /* 위에서 본 콕(캔버스). x,y는 화면 자리, z는 높이(m) */
+ draw:function(c,x,y,z,left){var r=rad(z);c.save();c.setLineDash([]);c.fillStyle='rgba(0,0,0,.4)';c.beginPath();c.ellipse(x+z*3.2,y+z*3.6+2,4+z*.7,3+z*.6,0,0,7);c.fill();KOK.ball(c,x,y,r);
+  c.font='800 12px sans-serif';c.textAlign=left?'right':'left';c.textBaseline='middle';var tx=x+(left?-1:1)*(r+6),t=z.toFixed(1)+'m';c.lineWidth=3.5;c.strokeStyle='#0e261b';c.strokeText(t,tx,y-r);c.fillStyle='#fff';c.fillText(t,tx,y-r);c.restore();},
+ ball:function(c,x,y,r){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle='#10271c';c.lineWidth=1.5;c.stroke();c.beginPath();c.arc(x,y,r*.42,0,7);c.fillStyle='#ff4f2e';c.fill();},
+ svg:function(x,y,z,left,cls){var r=rad(z);return'<ellipse cx="'+(x+z*3.2)+'" cy="'+(y+z*3.6+2)+'" rx="'+(4+z*.7)+'" ry="'+(3+z*.6)+'" fill="rgba(0,0,0,.4)"/><g'+(cls?' class="'+cls+'"':'')+'><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#fff" stroke="#10271c" stroke-width="1.5"/><circle cx="'+x+'" cy="'+y+'" r="'+r*.42+'" fill="#ff4f2e"/></g><text x="'+(x+(left?-1:1)*(r+6))+'" y="'+(y-r+4)+'" style="text-anchor:'+(left?'end':'start')+'" font-size="12" fill="#fff" stroke="#0e261b" stroke-width="3.5" paint-order="stroke">'+z.toFixed(1)+'m</text>';}};
+})();

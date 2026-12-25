@@ -387,7 +387,9 @@ nav button{font-size:11.5px}
 #pc{gap:9px;padding-left:16px;padding-right:16px}
 #pc_top{display:flex;gap:8px;align-items:flex-end}#pc_top div{flex:1;min-width:0}#pc_top small{color:var(--sub);font-size:14px;font-weight:700}
 #pc_top h2{margin:0;font-size:24px;line-height:1.2;letter-spacing:-.5px;word-break:keep-all;text-wrap:balance}
-#pc_slow{flex:none;min-height:44px;padding:0 13px;border-radius:12px;background:var(--card);color:var(--sub);font-size:14px;font-weight:700}#pc_slow[aria-pressed=true]{background:var(--ac);color:var(--acTx)}
+#pc_slow{flex:none;width:86px;min-height:48px;padding:0;border-radius:12px;background:var(--card);color:var(--tx)}
+/* 빠르기 버튼: 세 화면이 같은 모양 */
+button.kokSp{font-size:14.5px;font-weight:800;letter-spacing:-.6px;line-height:1.2;white-space:nowrap}.kokSp small,#pc_top .kokSp small{display:block;font-size:12px;font-weight:600;color:var(--sub);letter-spacing:-.2px}.kokSp.slow{color:var(--ac)}
 #pc_stage{flex:1;min-height:170px;position:relative;background:var(--card);border-radius:18px;overflow:hidden}#pc_stage canvas{position:absolute;display:block}#pc_stage .half{position:absolute;top:34px;bottom:0;width:50%;overflow:hidden}
 #pc_hand{position:absolute;left:8px;bottom:8px;width:34%;max-width:140px}#pc_cap{position:absolute;left:0;right:0;top:9px;text-align:center;font-weight:800;font-size:16px;pointer-events:none}
 #pc_txt{margin:0 auto;padding:0;list-style:none;display:grid;gap:5px}#pc_txt li{display:flex;gap:9px;align-items:baseline;font-size:16px}#pc_txt span,#pc_try{word-break:keep-all;min-width:0}

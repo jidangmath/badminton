@@ -5,7 +5,7 @@ $('gp').innerHTML='<div><div class="gpTop">'+xBtn('gpX')+'<div class="seg" id="g
  '<div id="gpMsg" aria-live="polite"></div>'+
  '<div class="gpRow"><div id="gpBox"><svg id="gpCt" role="img" aria-label="위에서 본 복식 코트. 위쪽이 상대, 아래쪽이 우리"></svg></div>'+
  '<div id="gpPan"><b id="gpPt"></b><canvas id="gpFig" role="img" aria-label="자세 그림"></canvas><dl id="gpCue"></dl><ol id="gpFlow"></ol></div></div>'+
- '<div class="gpCtl"><button id="gpOE"></button><button id="gpAuto">정석 보기</button><button id="gpAgain">다시 보기</button><button id="gpNext" class="pri">다음</button></div>'+
+ '<div class="gpCtl"><button id="gpOE"></button><button id="gpAuto">정석 보기</button><button id="gpSp"></button><button id="gpAgain">다시 보기</button><button id="gpNext" class="pri">다음</button></div>'+
  '<small class="gpNote">일반 원칙이에요. 코치님 설명이 먼저예요.</small>';
 var GAP=(function(){
 /* 코트 좌표(m): 가로 0~6.1, 세로 0(상대 뒤 라인)~6.7(네트)~13.4(우리 뒤 라인).
@@ -330,8 +330,14 @@ function facing(q,to,side){const a=Math.atan2(Y(to[1])-Y(q[1]),X(to[0])-X(q[0]))
 /* cur=지금 상황, sq=이어서에서 오간 샷 [누가, 샷], auto=정석 보기, zs=앞에서 고른 화면의 빈 곳 */
 let si=0,cur=SC[0],sq=[],zs='',auto=false,at0=0,mir=false,ph='pre',t0=0,raf=0,ans=null,sx=1,sy=1,ox=0,oy=0,cw=0,ch=0;
 const mx=x=>mir?W-x:x,X=x=>ox+mx(x)*sx,Y=y=>oy+y*sy;
-/* 두 번 꺾인 높이: 출발, 가운데, 도착 */
-const hgt=(h,t)=>(1-t)*(1-t)*h[0]+2*t*(1-t)*(2*h[1]-(h[0]+h[2])/2)+t*t*h[2];
+/* 콕이 a에서 b로 가는 길(KOK). z0에서 쳐서 z1에서 받는다 */
+const way=(n,a,b,z0,z1)=>{const R=Math.hypot(b[0]-a[0],b[1]-a[1]);return KOK.path(n,R,(a[1]-NET)*(b[1]-NET)<0?R*(NET-a[1])/(b[1]-a[1]):0,z0,z1);};
+/* 상황 이름 → 상대가 친 샷 */
+const SHN={'몸쪽':'스매시','옆구리':'스매시','대각 스매시':'스매시','가운데 스매시':'스매시','뜬 블록':'블록','뜬 서브':'숏서브','대각 헤어핀':'헤어핀','뒤로 밀림':'언더클리어','뒤 구석 푸시':'푸시','몸쪽 푸시':'푸시','뜬 콕':'언더클리어'},shn=S=>SHN[S.n1||S.n]||S.n1||S.n;
+/* 상대에게 가는 첫 콕: ph(높이)를 보고 샷을 정한다 */
+const first=S=>S.ph>2.5?['언더클리어',.9]:S.ph>1.5?['스매시',2.5]:S.ph>=1?['드라이브',1.2]:['헤어핀',.8];
+/* 지금 날아가는 콕의 길. 없으면 null */
+const flight=()=>{const S=cur;return ph==='pre'&&!S.serve&&!S.mine?way(first(S)[0],S.pre,S.hit,first(S)[1],S.inn[0]):ph==='in'?way(shn(S),S.hit,S.to,S.inn[0],S.inn[2]):ph==='fly'?way(ans.shot,S.to,ans.at,S.inn[2],ans.k==='bad'?.8:ans.to?ST[STP(ans.to,true)].inn[0]:0):null;};
 
 function size(){
   const r=$('gpBox').getBoundingClientRect();cw=r.width;ch=r.height;
@@ -351,10 +357,7 @@ function trail(a,b){
   const r=cl(sy*.5,13,20);
   return `<circle cx="${X(a[0])}" cy="${Y(a[1])}" r="${r*.8}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M${X(a[0])} ${Y(a[1])}L${X(b[0])} ${Y(b[1])}" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="2 6" stroke-linecap="round"/>`;
 }
-function shuttle(q,h,pulse){
-  const x=X(q[0]),y=Y(q[1]),r=4.5+h*1.7;
-  return `<ellipse cx="${x}" cy="${y+3}" rx="4.5" ry="3" fill="rgba(0,0,0,.45)"/><g${pulse?' class="pulse"':''}><circle cx="${x}" cy="${y-h*7}" r="${r}" fill="#fff" stroke="#10271c" stroke-width="1.5"/><circle cx="${x}" cy="${y-h*7}" r="${r*.42}" fill="#ffd23f"/></g>`;
-}
+const shuttle=(q,h,pulse)=>KOK.svg(X(q[0]),Y(q[1]),h,mx(q[0])>4.6,pulse?'pulse':'');
 function zones(){
   return cur.z.map(z=>{const b=z[0]==='best',x=Math.min(X(z[1]),X(z[3])),w=(z[3]-z[1])*sx,y=Y(z[2]),h=(z[4]-z[2])*sy,fs=Math.min(14,(w-4)/z[5].length*1.05);
     return `<rect x="${x+2}" y="${y+2}" width="${w-4}" height="${h-4}" rx="8" fill="#ffd23f" fill-opacity="${b?.62:.2}" stroke="#ffd23f" stroke-width="${b?2:1.5}" ${b?'':'stroke-dasharray="4 3"'}/><text x="${x+w/2}" y="${h>60?y+20:y+h/2+5}" font-size="${fs}" fill="${b?'#2b2200':'#ffe58a'}">${z[5]}</text>`;}).join('');
@@ -362,28 +365,28 @@ function zones(){
 function say(k,b,s){const m=$('gpMsg');m.className=k;m.innerHTML='<b>'+b+'</b>'+(s?'<span>'+s+'</span>':'');}
 
 function frame(now){
-  const S=cur,D={link:S.fast?1500:2300,pre:S.mine?500:S.serve?700:900,in:S.ms,fly:ans?ans.ms:1}[ph];
+  const S=cur,F=flight(),D=F?KOK.show(F.T)*1000*KOK.f():{link:S.fast?1500:2300,pre:S.mine?500:700}[ph];
   let t=D?cl((now-t0)/D,0,1):1;if(still&&ph!=='link')t=1;
   let H,P,M,T,q,h,sh=0,sm=0,st=0,under='',over='';
-  if(ph==='pre'){const e=ease(t);H=lerp(S.h[0],S.h[1],e);P=lerp(S.p[0],S.p[1],e);M=lerp(S.me[0],S.me[1],e);T=lerp(S.pt[0],S.pt[1],e);q=lerp(S.pre,S.hit,t);h=S.serve?S.inn[0]:hgt([.9,S.ph,S.inn[0]],t);sh=t>.75?-70*(t-.75)*4:0;}
+  if(ph==='pre'){const e=ease(t);H=lerp(S.h[0],S.h[1],e);P=lerp(S.p[0],S.p[1],e);M=lerp(S.me[0],S.me[1],e);T=lerp(S.pt[0],S.pt[1],e);const w=F?F.at(t):[t,S.inn[0]];q=lerp(S.pre,S.hit,w[0]);h=w[1];sh=t>.75?-70*(t-.75)*4:0;}
   else if(ph==='link'){ /* 설명을 읽는 동안 멈췄다가 다음 자리로 */
     const e=still?+(t>.9):ease(cl((t-.5)/.5,0,1));H=lerp(S.h[0],S.h[1],e);P=lerp(S.p[0],S.p[1],e);M=lerp(S.me[0],S.me[1],e);T=lerp(S.pt[0],S.pt[1],e);q=S.hit;h=S.inn[0];if(t<.5)under=zs;}
   else{
     const e=ph==='in'?ease(t):1;H=lerp(S.h[1],S.h[2],e);P=lerp(S.p[1],S.p[2],e);M=lerp(S.me[1],S.me[2],e);T=lerp(S.pt[1],S.pt[2],e);
     under=trail(S.h[1],H)+trail(S.p[1],P);
-    q=lerp(S.hit,S.to,ph==='in'?t:1);h=hgt(S.inn,ph==='in'?t:1);
+    {const w=F&&ph==='in'?F.at(t):[1,S.inn[2]];q=lerp(S.hit,S.to,w[0]);h=w[1];}
     if(ph==='in'){sh=t<.25?60*(1-t*4):0;sm=t>.7?70*(t-.7)/.3:0;}
     if(ph==='wait')sm=S.mine?0:70;
     if(S.by){st=sm;sm=0;}
     if(ph==='fly'||ph==='done'){
       const f=ph==='fly'?t:1;under=zones();
-      q=lerp(S.to,ans.at,f);h=hgt([S.inn[2],ans.h,ans.k==='bad'?.8:ans.to?ST[STP(ans.to,true)].inn[0]:0],f);{const w=f<.3?70-130*f/.3:-60*(1-f);if(S.by)st=w;else sm=w;}
+      {const v=(F||ans.F).at(f);if(F)ans.F=F;q=lerp(S.to,ans.at,v[0]);h=v[1];}{const w=f<.3?70-130*f/.3:-60*(1-f);if(S.by)st=w;else sm=w;}
       /* 가까운 상대가 따라간다: 빈 곳이면 늦고, 아니면 닿는다 */
       const a=ans.who==='h'?H:P,d=Math.hypot(a[0]-ans.at[0],a[1]-ans.at[1])||1,go=S.mine&&ans.k!=='bad'?Math.max(0,d-.35):ans.k==='bad'?Math.max(0,d-.75):Math.min(1.1,Math.max(0,d-1.3)),n=lerp(a,ans.at,go/d*ease(f));
       if(ans.who==='h')H=n;else P=n;
       over=`<path d="M${X(S.to[0])} ${Y(S.to[1])}L${X(q[0])} ${Y(q[1])}" stroke="${ans.k==='bad'?'#ff8a6b':'#fff'}" stroke-width="2.5" stroke-dasharray="6 5"/>`;
       ans.H=H;ans.P=P;
-      if(f===1)over+=`<circle cx="${X(q[0])}" cy="${Y(q[1])-(ans.k==='bad'?5:0)}" r="15" fill="none" stroke="${ans.k==='bad'?'#ff8a6b':'#fff'}" stroke-width="3"/>`;
+      if(f===1)over+=`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="15" fill="none" stroke="${ans.k==='bad'?'#ff8a6b':'#fff'}" stroke-width="3"/>`;
     }
   }
   {const k=ph==='pre'||ph==='link'?0:ph==='in'?ease(t):1,f=S.face==='side'?[M[0]+((hand==='R')!==mir?3:-3),M[1]+.6]:S.face==='net'?[M[0]+.3,M[1]-3]:H;under+=facing(M,lerp(H,f,k),S.face==='side'&&k>.3);}
@@ -394,7 +397,7 @@ function frame(now){
     else if(ph==='in'){if(S.by)mate();else toWait();}
     else if(ph==='fly'){ph='done';
       if(S.by){sq.push(['짝',S.shot]);link();t0=now;}
-      else{const v=ans.alt||[],shot=v[1]||S.ft;say(ans.k,ans.k==='best'?'좋아요! '+shot:ans.k==='ok'?'괜찮아요, '+shot:'상대가 받아요',ans.why);panel(shot,v[0]||S.fig,v[2]||S.cue);
+      else{const v=ans.alt||[],shot=ans.shot;say(ans.k,ans.k==='best'?'좋아요! '+shot:ans.k==='ok'?'괜찮아요, '+shot:'상대가 받아요',ans.why);panel(shot,v[0]||S.fig,v[2]||S.cue);
       if(S.g==='r'){if(ans.k==='bad')say('bad','상대가 받아요',ans.why+' 코트를 누르면 다시 골라요.');
         else{sq.push(['나',shot]);if(ans.to){link();t0=now;}else flow();}}}}
   }
@@ -417,7 +420,7 @@ function toWait(){
   if(auto)at0=setTimeout(()=>{const z=S.z[0];shoot((z[1]+z[3])/2,(z[2]+z[4])/2);},still?1500:1100);
 }
 /* 짝 차례: 정해진 곳으로 친다 */
-function mate(){const S=cur;ans={at:S.at,k:'best',to:S.go,h:S.ah,ms:850,who:S.mine?'h':near(...S.at)};say('best','짝 '+S.shot,S.why);ph='fly';t0=performance.now();}
+function mate(){const S=cur;ans={at:S.at,k:'best',to:S.go,shot:S.shot,who:S.mine?'h':near(...S.at)};say('best','짝 '+S.shot,S.why);ph='fly';t0=performance.now();}
 /* 다 치고 나면 오간 샷을 차례대로 */
 function flow(){
   say('best','득점! 끝까지 이었어요',ans.why);
@@ -427,7 +430,7 @@ function flow(){
 function play(i,m,au){const u=SC[i].g==='u';si=i;cur=SC[i];sq=[];clearTimeout(at0);auto=!!au;mir=u?hand==='L':m;panel('준비','ready',SC[i].g==='a'?RDA:RDC);size();ans=null;ph='pre';
   const g=SC[i].g;
   $('gpGrp').innerHTML=[['a','공격'],['d','수비'],['u','급할 때'],['r','이어서']].map(x=>`<button data-g="${x[0]}" class="${x[0]===g?'on':''}" aria-pressed="${x[0]===g}">${x[1]}</button>`).join('');
-  const c=SC[i].c,L4=['서버','리시버','서버 짝','리시버 짝','공격','수비'],oe=mir?'홀수':'짝수';$('gpOE').hidden=!ROLE[c];$('gpOE').innerHTML=oe+' 칸 <span aria-hidden="true">⇄</span>';$('gpOE').setAttribute('aria-label','지금 '+oe+' 칸. 누르면 바꾸기');$('gpSub').hidden=$('gpAuto').hidden=g!=='r';$('gpAgain').textContent=g==='r'?'다시':'다시 보기';
+  const c=SC[i].c,L4=['서버','리시버','서버 짝','리시버 짝','공격','수비'],oe=mir?'홀수':'짝수';$('gpOE').hidden=!ROLE[c];$('gpOE').innerHTML=oe+' 칸 <span aria-hidden="true">⇄</span>';$('gpOE').setAttribute('aria-label','지금 '+oe+' 칸. 누르면 바꾸기');$('gpSub').hidden=$('gpAuto').hidden=g!=='r';$('gpAgain').textContent='다시';
   $('gpSub').innerHTML=c?L4.map(x=>`<button data-c="${x}" class="${x===c?'on':''}" aria-pressed="${x===c}">${x}</button>`).join(''):'';
   $('gpTabs').innerHTML=SC.map((s,k)=>s.g!==g||s.c!==c?'':`<button data-i="${k}" class="${k===i?'on':''}" aria-pressed="${k===i}">${s.n}</button>`).join('');
   $('gpTabs').classList.toggle('dbl',ORD[g].length>6);$('gpTabs').classList.toggle('six',ORD[g].length===6);
@@ -442,10 +445,11 @@ svg.addEventListener('click',e=>{
 });
 function shoot(x,y){
   clearTimeout(at0);
-  const S=cur,z=S.z.find(z=>x>=z[1]&&x<=z[3]&&y>=z[2]&&y<=z[4]),hh=z?z[7]:(y<2?3:1);
-  ans={at:[x,y],k:z?z[0]:'bad',alt:z&&S.alt&&S.alt[z[5]],to:z&&S.nx?S.nx[z[5]]:'',why:(z?z[6]:S.bad(x,y)),h:hh,ms:hh>2?1500:850,who:S.mine?'h':near(x,y)};
+  const S=cur,z=S.z.find(z=>x>=z[1]&&x<=z[3]&&y>=z[2]&&y<=z[4]),v=z&&S.alt&&S.alt[z[5]];
+  ans={at:[x,y],k:z?z[0]:'bad',alt:v,shot:v?v[1]:S.ft,to:z&&S.nx?S.nx[z[5]]:'',why:(z?z[6]:S.bad(x,y)),who:S.mine?'h':near(x,y)};
   ph='fly';run();
 }
+KOK.btn($('gpSp'),(a,b)=>{if(ph==='pre'&&!cur.serve&&!cur.mine||ph==='in'||ph==='fly'){const n=performance.now();t0=n-(n-t0)*b/a;}});
 $('gpOE').onclick=()=>play(si,!mir);
 $('gpSub').onclick=e=>{const b=e.target.closest('button');if(b)play(SC.findIndex(s=>s.c===b.dataset.c),false);};
 $('gpAuto').onclick=()=>play(si,mir,true);
