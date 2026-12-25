@@ -67,11 +67,11 @@ const net=(c,t)=>{const[w,h,k]=fit(c),x=c.getContext('2d'),u=t%7,f=u<2.4?0:u<3.4
  x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,w,h);x.fillStyle='#1d4733';x.fillRect(0,fl,w,22);
  x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=1;for(let i=1;i<7;i++){x.beginPath();x.moveTo(X(nx-4),top+i*nh*.075);x.lineTo(X(nx+4),top+i*nh*.075);x.stroke()}
  x.strokeStyle='#cfe0d6';x.lineWidth=4;x.beginPath();x.moveTo(X(nx),top);x.lineTo(X(nx),fl);x.stroke();x.strokeStyle=W;x.lineWidth=7;x.beginPath();x.moveTo(X(nx),top);x.lineTo(X(nx),top+8);x.stroke();
- const s=Math.min(w*.2,72),px=lerp(w*.36,nx-s*.45-14,f),py=lerp(top+34,top+14,f),an=lerp(1.02,.12,f),dx=Math.cos(an),dy=-Math.sin(an);
+ const s=Math.min(w*.2,72),px=lerp(w*.36,nx-s*.45-14,f),py=lerp(top+34,top+14,f),an=lerp(-.85,-.16,f),dx=Math.cos(an),dy=-Math.sin(an);
  /* 라켓 면의 가운데가 (px,py) */
  const P=(d)=>[X(px+dx*d),py+dy*d];x.lineCap='round';x.strokeStyle=INK;x.lineWidth=9;x.beginPath();x.moveTo(...P(-s*.45));x.lineTo(...P(-s*1.35));x.stroke();x.strokeStyle='#dfe9ff';x.lineWidth=4;x.stroke();x.strokeStyle=W;x.lineWidth=9;x.beginPath();x.moveTo(...P(-s*1.05));x.lineTo(...P(-s*1.5));x.stroke();
  x.save();x.translate(X(px),py);x.rotate(l?an:-an);x.fillStyle='rgba(255,255,255,.2)';x.strokeStyle='#ff6b57';x.lineWidth=5;x.beginPath();x.ellipse(0,0,s*.45,s*.13,0,0,7);x.fill();x.stroke();x.restore();
- const v=(u<2.4?u:u>=3.4&&u<5.9?u-3.4:-1);if(v>=0){const q=Math.min(1,Math.max(0,(v-.7)/1.3)),x0=px-dy*4,y0=py-12,x1=nx+w*(f>.5?.09:.13),y1=top+52,ap=top-18;const cxp=(x0+x1)/2,cy=2*ap-(y0+y1)/2,g=1-q,bx=g*g*x0+2*g*q*cxp+q*q*x1,by=g*g*y0+2*g*q*cy+q*q*y1;
+ const v=(u<2.4?u:u>=3.4&&u<5.9?u-3.4:-1);if(v>=0){const q=Math.min(1,Math.max(0,(v-.7)/1.3)),x0=px+dy*-10,y0=py-dx*10,x1=nx+w*(f>.5?.09:.13),y1=top+52,ap=top-30;const cxp=(x0+x1)/2,cy=2*ap-(y0+y1)/2,g=1-q,bx=g*g*x0+2*g*q*cxp+q*q*x1,by=g*g*y0+2*g*q*cy+q*q*y1;
   x.strokeStyle='rgba(255,255,255,.55)';x.setLineDash([3,5]);x.lineWidth=2;x.beginPath();x.moveTo(X(x0),y0);x.quadraticCurveTo(X(cxp),cy,X(x1),y1);x.stroke();x.setLineDash([]);SHUT.ball(x,X(bx),by,7)}
  x.strokeStyle=Y;x.lineWidth=2;x.beginPath();x.moveTo(X(px),fl+9);x.lineTo(X(nx),fl+9);x.stroke();
  cap(f<.5?'네트에서 멀면 라켓을 세우기':'네트에 가까우면 라켓을 눕히기',f<.5?B:Y)};
