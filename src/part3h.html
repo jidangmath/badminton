@@ -268,7 +268,7 @@ function draw(){
 }
 function star(c,x,y,r){if(!r){c.beginPath();c.arc(x,y,10,0,tau);c.strokeStyle='#fff';c.lineWidth=3;c.stroke();return;}c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,k=i%2?r*.45:r;c.lineTo(x+Math.cos(a)*k,y+Math.sin(a)*k);}c.closePath();c.fillStyle='#ff4f2e';c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();}
 /* 위에서 본 콕: 높을수록 크게, 그림자는 멀리. 높이도 숫자로 */
-const cock=(c,q)=>KOK.draw(c,X(q[0]),Y(q[1]),q[2],q[0]>4.6);
+const cock=(c,q)=>SHUT.draw(c,X(q[0]),Y(q[1]),q[2],q[0]>4.6);
 /* 움직인 자취와, 상대가 돌려보낼 만한 곳 */
 function moves(c,U){const go=(a,b,k)=>{if(Math.hypot(a[0]-b[0],a[1]-b[1])<.35)return;c.strokeStyle=k;c.lineWidth=2;c.setLineDash([2,5]);c.beginPath();c.moveTo(X(a[0]),Y(a[1]));c.lineTo(X(b[0]),Y(b[1]));c.stroke();c.setLineDash([]);c.beginPath();c.arc(X(a[0]),Y(a[1]),11,0,tau);c.lineWidth=1.3;c.stroke();};
   if(vis&&ph!=='in'){go(A,U.A,'rgba(255,255,255,.6)');go(B,U.B,'rgba(255,255,255,.6)');const b=ph==='ret'?run.W:{me:ME,pt:PT};go(b.me,U.M,'#ffd23f');go(b.pt,U.C,'#8fc0ff');}
@@ -285,10 +285,10 @@ function incoming(o){
   return null;
 }
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],slow=T=>KOK.show(T)/T;
+const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],slow=T=>SHUT.show(T)/T;
 const onpath=(p,t,from,to)=>{const q=p[Math.min(p.length-1,Math.round(t/DT))],R=Math.hypot(to[0]-from[0],to[1]-from[1]);const w=lerp(from,to,q[0]/R);return[w[0],w[1],q[1]];};
 /* 빠르기 */
-function anim(T,fn,done){let last=0,t=0;const g=now=>{if(last)t+=Math.min(60,now-last)/1000/(slow(T)*KOK.f());last=now;if(still||t>T)t=T;fn(t);if(t<T)raf=requestAnimationFrame(g);else done();};raf=requestAnimationFrame(g);}
+function anim(T,fn,done){let last=0,t=0;const g=now=>{if(last)t+=Math.min(60,now-last)/1000/(slow(T)*SHUT.f());last=now;if(still||t>T)t=T;fn(t);if(t<T)raf=requestAnimationFrame(g);else done();};raf=requestAnimationFrame(g);}
 let tm=0;function stop(){cancelAnimationFrame(raf);clearTimeout(tm);raf=0;}
 /* 1 위치 → 2 오는 콕 → 3 내 샷 → 4 우리 자리 */
 function reset(i){stop();stp=i===1?1:0;sel=null;run=null;vis=null;inc=null;ph='edit';draw();info();}
@@ -393,7 +393,7 @@ const MAN=[
 let pi=0;
 function page(){const r=MAN[pi];$('pg').innerHTML=`<h2>${r[1]}</h2>${r[2]}<p><small>일반적인 원칙으로 만들었어요. 코치님 설명이 먼저예요.</small></p>`;$('dots').textContent=(pi+1)+' / '+MAN.length;$('pv').style.visibility=pi?'':'hidden';$('nx').textContent=pi<MAN.length-1?'다음':'닫기';for(const b of $('shT').children){const o=b.dataset.t===r[0];b.className=o?'on':'';b.setAttribute('aria-pressed',o);}}
 const mpage=m=>{pi=MAN.findIndex(r=>r[0]===m);page();};
-$('bR').onclick=()=>{if(mode==='game')gmain();else reset(ph==='edit'?1:0);};KOK.btn($('bV'));
+$('bR').onclick=()=>{if(mode==='game')gmain();else reset(ph==='edit'?1:0);};SHUT.btn($('bV'));
 $('bM').onclick=()=>{$('sh').classList.add('on');mpage(mode);};$('shX').onclick=()=>$('sh').classList.remove('on');
 $('shT').onclick=e=>{const b=e.target.closest('button');if(b)mpage(b.dataset.t);};
 $('pv').onclick=()=>{pi--;page();};$('nx').onclick=()=>{if(pi<MAN.length-1){pi++;page();}else $('sh').classList.remove('on');};
@@ -411,7 +411,7 @@ function gturn(){
   const {t,who,c,S}=gm,P2=gm.pos[t].map(q=>vw(t,q)),D=gm.pos[1-t].map(q=>vw(t,q)),from=c?[c.x,c.y]:P2[who];if(c)from[1]=Math.max(NET+.2,from[1]);
   const L=gcands([from[0],from[1]],c?c.z:1,gm.serve?[D[S.rc],D[S.rc]]:D,gm.serve,gm.q&&gm.q.o.n);gm.L=L;gm.P=P2;gm.D=D;gm.from=from;gm.tops=gtops(L);
   if(t===0&&who===0){ph='gpick';info();draw();return;}
-  ph='gfly';info();draw();tm=setTimeout(()=>gsend(gauto(L,!!gm.serve,t?.1:.05)),gm.serve?900*KOK.f()**.5:120*KOK.f());
+  ph='gfly';info();draw();tm=setTimeout(()=>gsend(gauto(L,!!gm.serve,t?.1:.05)),gm.serve?900*SHUT.f()**.5:120*SHUT.f());
 }
 function gsend(q){
   stop();const {t,who,S}=gm,r=gplay(q,gm.P,gm.D,gm.serve?S.rc:null);ph='gfly';gm.q=q;gm.res=r;gm.log.push({t,who,n:q.o.n});

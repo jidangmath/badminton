@@ -1652,9 +1652,10 @@ var CARDFIG={tech:{'포핸드 그립':'grip','백핸드 그립':'grip','준비 �
  feet:{'스플릿 스텝':'split','앞으로 런지':'ffront','뒤로 가는 스텝':'fback','사이드 스텝':'fside','체이스 스텝':'shuffle','앱 랜덤 스텝 활용':'fall','라운드 더 헤드':'rth','시저스 점프':'scissor','쉐도우 6방향':'fall','점프 착지 후 첫발':'splitr'}};
 LIB.forEach(function(c){var m=CARDFIG[c.id];if(m)c.it.forEach(function(x){if(!x[7]&&m[x[1]])x[7]=m[x[1]];});});
 /* ---------- 콕: 모든 그림이 같이 쓰는 모양, 길, 빠르기 ----------
+   이름 SHUT: 마스코트 콕이 그림이 KOK을 쓰므로 겹치지 않게.
    그림 카드(part3e), 빈 곳 찾기(part3c), 코트 읽기(part3h)가 여기 것을 쓴다.
    모양: 높을수록 크게, 그림자는 멀리. 길: 중력과 공기 저항(종단속도 6.8m/s). 빠르기: 보통·천천히·아주 천천히, 폰에 기억(kokSpd) */
-var KOK=(function(){
+var SHUT=(function(){
 var SP=[1,2,4],NM=['보통','천천히','아주 천천히'],G=9.8,K=G/6.8/6.8,DT=.01,hear=[],memo={};
 var s=lsGet('kokSpd');if(!(s===0||s===1||s===2))s=matchMedia('(prefers-reduced-motion:reduce)').matches?1:0;
 /* 샷마다 치는 높이와 시도할 처음 속도(v, m/s) 또는 각도(a, 도). 네트를 넘는 첫 번째 것을 쓴다 */
@@ -1684,9 +1685,9 @@ function mark(b){b.innerHTML=label();b.setAttribute('aria-label','빠르기 '+NM
 return{SHOT:SHOT,path:path,show:show,f:function(){return SP[s];},
  next:function(){var a=SP[s];s=(s+1)%3;lsSet('kokSpd',s);hear.forEach(function(h){h(a,SP[s]);});},
  /* 빠르기 버튼 b를 잇는다. fn(전 배수, 새 배수)은 어느 화면에서 바꾸든 불린다 */
- btn:function(b,fn){b.classList.add('kokSp');mark(b);hear.push(function(x,y){mark(b);if(fn)fn(x,y);});b.addEventListener('click',KOK.next);},
+ btn:function(b,fn){b.classList.add('kokSp');mark(b);hear.push(function(x,y){mark(b);if(fn)fn(x,y);});b.addEventListener('click',SHUT.next);},
  /* 위에서 본 콕(캔버스). x,y는 화면 자리, z는 높이(m) */
- draw:function(c,x,y,z,left){var r=rad(z);c.save();c.setLineDash([]);c.fillStyle='rgba(0,0,0,.4)';c.beginPath();c.ellipse(x+z*3.2,y+z*3.6+2,4+z*.7,3+z*.6,0,0,7);c.fill();KOK.ball(c,x,y,r);
+ draw:function(c,x,y,z,left){var r=rad(z);c.save();c.setLineDash([]);c.fillStyle='rgba(0,0,0,.4)';c.beginPath();c.ellipse(x+z*3.2,y+z*3.6+2,4+z*.7,3+z*.6,0,0,7);c.fill();SHUT.ball(c,x,y,r);
   c.font='800 12px sans-serif';c.textAlign=left?'right':'left';c.textBaseline='middle';var tx=x+(left?-1:1)*(r+6),t=z.toFixed(1)+'m';c.lineWidth=3.5;c.strokeStyle='#0e261b';c.strokeText(t,tx,y-r);c.fillStyle='#fff';c.fillText(t,tx,y-r);c.restore();},
  ball:function(c,x,y,r){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle='#10271c';c.lineWidth=1.5;c.stroke();c.beginPath();c.arc(x,y,r*.42,0,7);c.fillStyle='#ff4f2e';c.fill();},
  svg:function(x,y,z,left,cls){var r=rad(z);return'<ellipse cx="'+(x+z*3.2)+'" cy="'+(y+z*3.6+2)+'" rx="'+(4+z*.7)+'" ry="'+(3+z*.6)+'" fill="rgba(0,0,0,.4)"/><g'+(cls?' class="'+cls+'"':'')+'><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#fff" stroke="#10271c" stroke-width="1.5"/><circle cx="'+x+'" cy="'+y+'" r="'+r*.42+'" fill="#ff4f2e"/></g><text x="'+(x+(left?-1:1)*(r+6))+'" y="'+(y-r+4)+'" style="text-anchor:'+(left?'end':'start')+'" font-size="12" fill="#fff" stroke="#0e261b" stroke-width="3.5" paint-order="stroke">'+z.toFixed(1)+'m</text>';}};
@@ -2294,8 +2295,8 @@ function facing(q,to,side){const a=Math.atan2(Y(to[1])-Y(q[1]),X(to[0])-X(q[0]))
 /* cur=지금 상황, sq=이어서에서 오간 샷 [누가, 샷], auto=정석 보기, zs=앞에서 고른 화면의 빈 곳 */
 let si=0,cur=SC[0],sq=[],zs='',auto=false,at0=0,mir=false,ph='pre',t0=0,raf=0,ans=null,sx=1,sy=1,ox=0,oy=0,cw=0,ch=0;
 const mx=x=>mir?W-x:x,X=x=>ox+mx(x)*sx,Y=y=>oy+y*sy;
-/* 콕이 a에서 b로 가는 길(KOK). z0에서 쳐서 z1에서 받는다 */
-const way=(n,a,b,z0,z1)=>{const R=Math.hypot(b[0]-a[0],b[1]-a[1]);return KOK.path(n,R,(a[1]-NET)*(b[1]-NET)<0?R*(NET-a[1])/(b[1]-a[1]):0,z0,z1);};
+/* 콕이 a에서 b로 가는 길(SHUT). z0에서 쳐서 z1에서 받는다 */
+const way=(n,a,b,z0,z1)=>{const R=Math.hypot(b[0]-a[0],b[1]-a[1]);return SHUT.path(n,R,(a[1]-NET)*(b[1]-NET)<0?R*(NET-a[1])/(b[1]-a[1]):0,z0,z1);};
 /* 상황 이름 → 상대가 친 샷 */
 const SHN={'몸쪽':'스매시','옆구리':'스매시','대각 스매시':'스매시','가운데 스매시':'스매시','뜬 블록':'블록','뜬 서브':'숏서브','대각 헤어핀':'헤어핀','뒤로 밀림':'언더클리어','뒤 구석 푸시':'푸시','몸쪽 푸시':'푸시','뜬 콕':'언더클리어'},shn=S=>SHN[S.n1||S.n]||S.n1||S.n;
 /* 상대에게 가는 첫 콕: ph(높이)를 보고 샷을 정한다 */
@@ -2321,7 +2322,7 @@ function trail(a,b){
   const r=cl(sy*.5,13,20);
   return `<circle cx="${X(a[0])}" cy="${Y(a[1])}" r="${r*.8}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M${X(a[0])} ${Y(a[1])}L${X(b[0])} ${Y(b[1])}" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="2 6" stroke-linecap="round"/>`;
 }
-const shuttle=(q,h,pulse)=>KOK.svg(X(q[0]),Y(q[1]),h,mx(q[0])>4.6,pulse?'pulse':'');
+const shuttle=(q,h,pulse)=>SHUT.svg(X(q[0]),Y(q[1]),h,mx(q[0])>4.6,pulse?'pulse':'');
 function zones(){
   return cur.z.map(z=>{const b=z[0]==='best',x=Math.min(X(z[1]),X(z[3])),w=(z[3]-z[1])*sx,y=Y(z[2]),h=(z[4]-z[2])*sy,fs=Math.min(14,(w-4)/z[5].length*1.05);
     return `<rect x="${x+2}" y="${y+2}" width="${w-4}" height="${h-4}" rx="8" fill="#ffd23f" fill-opacity="${b?.62:.2}" stroke="#ffd23f" stroke-width="${b?2:1.5}" ${b?'':'stroke-dasharray="4 3"'}/><text x="${x+w/2}" y="${h>60?y+20:y+h/2+5}" font-size="${fs}" fill="${b?'#2b2200':'#ffe58a'}">${z[5]}</text>`;}).join('');
@@ -2329,7 +2330,7 @@ function zones(){
 function say(k,b,s){const m=$('gpMsg');m.className=k;m.innerHTML='<b>'+b+'</b>'+(s?'<span>'+s+'</span>':'');}
 
 function frame(now){
-  const S=cur,F=flight(),D=F?KOK.show(F.T)*1000*KOK.f():{link:S.fast?1500:2300,pre:S.mine?500:700}[ph];
+  const S=cur,F=flight(),D=F?SHUT.show(F.T)*1000*SHUT.f():{link:S.fast?1500:2300,pre:S.mine?500:700}[ph];
   let t=D?cl((now-t0)/D,0,1):1;if(still&&ph!=='link')t=1;
   let H,P,M,T,q,h,sh=0,sm=0,st=0,under='',over='';
   if(ph==='pre'){const e=ease(t);H=lerp(S.h[0],S.h[1],e);P=lerp(S.p[0],S.p[1],e);M=lerp(S.me[0],S.me[1],e);T=lerp(S.pt[0],S.pt[1],e);const w=F?F.at(t):[t,S.inn[0]];q=lerp(S.pre,S.hit,w[0]);h=w[1];sh=t>.75?-70*(t-.75)*4:0;}
@@ -2413,7 +2414,7 @@ function shoot(x,y){
   ans={at:[x,y],k:z?z[0]:'bad',alt:v,shot:v?v[1]:S.ft,to:z&&S.nx?S.nx[z[5]]:'',why:(z?z[6]:S.bad(x,y)),who:S.mine?'h':near(x,y)};
   ph='fly';run();
 }
-KOK.btn($('gpSp'),(a,b)=>{if(ph==='pre'&&!cur.serve&&!cur.mine||ph==='in'||ph==='fly'){const n=performance.now();t0=n-(n-t0)*b/a;}});
+SHUT.btn($('gpSp'),(a,b)=>{if(ph==='pre'&&!cur.serve&&!cur.mine||ph==='in'||ph==='fly'){const n=performance.now();t0=n-(n-t0)*b/a;}});
 $('gpOE').onclick=()=>play(si,!mir);
 $('gpSub').onclick=e=>{const b=e.target.closest('button');if(b)play(SC.findIndex(s=>s.c===b.dataset.c),false);};
 $('gpAuto').onclick=()=>play(si,mir,true);
@@ -2671,7 +2672,7 @@ $('duBody').onclick=function(e){var b=hb(e);if(!b)return;var v;
 
 /* ---------- 그림 카드: 움직이는 그림 + 짧은 글 3줄 + 해 보기 + 영상 ----------
    배우기 첫 화면의 '그림 카드'에서 연다. 카드는 C 표(k 묶음, t 제목, x 글, y 해 보기, v 영상, m 그림판 만들기, d 그리기),
-   복식 그림은 SC 표(d 한 바퀴 초, P 사람의 [시각,x,y], S 셔틀 [시작,끝,x1,y1,x2,y2], N 그 셔틀마다의 샷 이름(빠르기와 높이는 KOK이 정하고, 사람과 자막도 거기에 맞춰 늘고 준다), T 자막, Z 색칠할 곳 [시작,끝,x,y,가로,세로,색]).
+   복식 그림은 SC 표(d 한 바퀴 초, P 사람의 [시각,x,y], S 셔틀 [시작,끝,x1,y1,x2,y2], N 그 셔틀마다의 샷 이름(빠르기와 높이는 SHUT이 정하고, 사람과 자막도 거기에 맞춰 늘고 준다), T 자막, Z 색칠할 곳 [시작,끝,x,y,가로,세로,색]).
    복식 카드의 '왜'와 '짝에게' 할 말은 WY 표(제목이 이름)
    처음 열 때 한 번만 만든다. 사람·발·손 그림은 part2b */
 var PIC=(function(){
@@ -2699,8 +2700,8 @@ const lerp=(a,b,k)=>a+(b-a)*k,ease=k=>k*k*(3-2*k);
 /* 셔틀마다 길(w)을 구하고, 표의 시각과 실제로 보여 줄 시각을 잇는다: S.M=[보일 시각, 표의 시각], S.dur=한 바퀴 */
 const plan=S=>{if(S.M)return S;const nm=S.N.split(' ').map(n=>n==='서브밀기'?'서브 밀기':n);
  S.w=S.S.map((s,i)=>{const R=Math.hypot(s[4]-s[2],s[5]-s[3]),n=S.S[i+1],hit=n&&Math.abs(n[2]-s[4])+Math.abs(n[3]-s[5])<.02&&Math.hypot(n[4]-n[2],n[5]-n[3])>.2;
-  return R<.2?null:KOK.path(nm[i],R,(s[2]-6.7)*(s[4]-6.7)<0?R*(6.7-s[2])/(s[4]-s[2]):0,null,hit?KOK.SHOT[nm[i+1]][0]:0)});
- let v=0,u=0;S.M=[[0,0]];S.S.forEach((s,i)=>{if(s[0]>u){v+=s[0]-u;S.M.push([v,s[0]])}v+=S.w[i]?KOK.show(S.w[i].T):s[1]-s[0];u=s[1];S.M.push([v,u])});v+=S.d-u;S.M.push([v,S.d]);S.dur=v;return S};
+  return R<.2?null:SHUT.path(nm[i],R,(s[2]-6.7)*(s[4]-6.7)<0?R*(6.7-s[2])/(s[4]-s[2]):0,null,hit?SHUT.SHOT[nm[i+1]][0]:0)});
+ let v=0,u=0;S.M=[[0,0]];S.S.forEach((s,i)=>{if(s[0]>u){v+=s[0]-u;S.M.push([v,s[0]])}v+=S.w[i]?SHUT.show(S.w[i].T):s[1]-s[0];u=s[1];S.M.push([v,u])});v+=S.d-u;S.M.push([v,S.d]);S.dur=v;return S};
 const inT=(S,v)=>{const M=plan(S).M;let i=1;while(i<M.length-1&&M[i][0]<v)i++;const a=M[i-1],b=M[i];return lerp(a[1],b[1],Math.max(0,Math.min(1,(v-a[0])/((b[0]-a[0])||1))))};
 /* 코트: 위에서 본 그림. 왼쪽이 우리, 단위 m */
 const court=(c,S,t)=>{const[w,h,k]=fit(c),x=c.getContext('2d'),m=Math.min((w-20)/13.4,(h-20)/6.1),ox=(w-13.4*m)/2,oy=(h-6.1*m)/2,X=v=>ox+v*m,Q=v=>oy+v*m;
@@ -2716,7 +2717,7 @@ const court=(c,S,t)=>{const[w,h,k]=fit(c),x=c.getContext('2d'),m=Math.min((w-20)
   if(p.k.length>1){x.strokeStyle=p.c;x.globalAlpha=.45;x.lineWidth=2;x.setLineDash([4,4]);x.beginPath();p.k.forEach((q,i)=>{if(q[0]>u)return;x[i?'lineTo':'moveTo'](X(q[1]),Q(q[2]))});x.lineTo(X(a),Q(b));x.stroke();x.setLineDash([]);x.globalAlpha=1}
   if(on){x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.arc(X(a),Q(b),R*1.6,0,7);x.fill()}
   x.fillStyle=p.c;x.strokeStyle=INK;x.lineWidth=2;x.beginPath();x.arc(X(a),Q(b),R,0,7);x.fill();x.stroke();x.fillStyle=INK;x.font=`800 ${R*1.05}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(p.n,X(a),Q(b)+1)}
- S.S.forEach((s,i)=>{if(u<s[0]||u>s[1])return;const w=S.w[i],[q,z]=w?w.at((u-s[0])/(s[1]-s[0])):[1,0],a=X(lerp(s[2],s[4],q)),b=Q(lerp(s[3],s[5],q));x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=2;x.beginPath();x.moveTo(X(s[2]),Q(s[3]));x.lineTo(a,b);x.stroke();if(!S.S[i+1]||u<S.S[i+1][0])KOK.draw(x,a,b,z,a>X(12))});
+ S.S.forEach((s,i)=>{if(u<s[0]||u>s[1])return;const w=S.w[i],[q,z]=w?w.at((u-s[0])/(s[1]-s[0])):[1,0],a=X(lerp(s[2],s[4],q)),b=Q(lerp(s[3],s[5],q));x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=2;x.beginPath();x.moveTo(X(s[2]),Q(s[3]));x.lineTo(a,b);x.stroke();if(!S.S[i+1]||u<S.S[i+1][0])SHUT.draw(x,a,b,z,a>X(12))});
  let T=S.T[0];for(const z of S.T)if(u>=z[0])T=z;cap(T[1],T[2]);};
 const opp=(a,b,c,d)=>[{n:'상',c:'#d5ded9',k:[[0,a,b]]},{n:'상',c:'#d5ded9',k:[[0,c,d]]}];
 const SC={
@@ -2742,7 +2743,7 @@ const net=(c,t)=>{const[w,h,k]=fit(c),x=c.getContext('2d'),u=t%7,f=u<2.4?0:u<3.4
  const P=(d)=>[X(px+dx*d),py+dy*d];x.lineCap='round';x.strokeStyle=INK;x.lineWidth=9;x.beginPath();x.moveTo(...P(-s*.45));x.lineTo(...P(-s*1.35));x.stroke();x.strokeStyle='#dfe9ff';x.lineWidth=4;x.stroke();x.strokeStyle=W;x.lineWidth=9;x.beginPath();x.moveTo(...P(-s*1.05));x.lineTo(...P(-s*1.5));x.stroke();
  x.save();x.translate(X(px),py);x.rotate(l?an:-an);x.fillStyle='rgba(255,255,255,.2)';x.strokeStyle='#ff6b57';x.lineWidth=5;x.beginPath();x.ellipse(0,0,s*.45,s*.13,0,0,7);x.fill();x.stroke();x.restore();
  const v=(u<2.4?u:u>=3.4&&u<5.9?u-3.4:-1);if(v>=0){const q=Math.min(1,Math.max(0,(v-.7)/1.3)),x0=px-dy*4,y0=py-12,x1=nx+w*(f>.5?.09:.13),y1=top+52,ap=top-18;const cxp=(x0+x1)/2,cy=2*ap-(y0+y1)/2,g=1-q,bx=g*g*x0+2*g*q*cxp+q*q*x1,by=g*g*y0+2*g*q*cy+q*q*y1;
-  x.strokeStyle='rgba(255,255,255,.55)';x.setLineDash([3,5]);x.lineWidth=2;x.beginPath();x.moveTo(X(x0),y0);x.quadraticCurveTo(X(cxp),cy,X(x1),y1);x.stroke();x.setLineDash([]);KOK.ball(x,X(bx),by,7)}
+  x.strokeStyle='rgba(255,255,255,.55)';x.setLineDash([3,5]);x.lineWidth=2;x.beginPath();x.moveTo(X(x0),y0);x.quadraticCurveTo(X(cxp),cy,X(x1),y1);x.stroke();x.setLineDash([]);SHUT.ball(x,X(bx),by,7)}
  x.strokeStyle=Y;x.lineWidth=2;x.beginPath();x.moveTo(X(px),fl+9);x.lineTo(X(nx),fl+9);x.stroke();
  cap(f<.5?'네트에서 멀면 라켓을 세우기':'네트에 가까우면 라켓을 눕히기',f<.5?B:Y)};
 
@@ -2764,7 +2765,7 @@ const pad=(c,flip=1)=>{const[w,h,k]=fit(c),x=c.getContext('2d'),m=Math.min(w,h)/
 const word=(x,s,a,b,col=W,z=13)=>{x.save();x.translate(a,b);if(x.getTransform().a<0)x.scale(-1,1);x.fillStyle=col;x.font=`800 ${z}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(s,0,0);x.restore()};
 const ln=(x,P,col,w)=>{x.beginPath();P.forEach((p,i)=>x[i?'lineTo':'moveTo'](...p));x.strokeStyle=col;x.lineWidth=w;x.stroke()};
 const ol2=(x,P,col,w)=>{ln(x,P,INK,w+4);ln(x,P,col,w)};
-const ball=(x,a,b,z=7)=>KOK.ball(x,a,b,z);
+const ball=(x,a,b,z=7)=>SHUT.ball(x,a,b,z);
 const sole=(x,a,b,g,col,z=2)=>{x.save();x.translate(a,b);x.rotate(g);x.scale((col===Y?1:-1)*z,z);x.fillStyle=col;x.strokeStyle=INK;x.lineWidth=1;x.beginPath();x.moveTo(-1,-12);x.bezierCurveTo(5,-13,6.5,-5,5,1);x.bezierCurveTo(4,5,5,10,1,11);x.bezierCurveTo(-4,12,-4.5,7,-4.2,2);x.bezierCurveTo(-4,-3,-7,-10,-1,-12);x.fill();x.stroke();x.restore()};
 /* 옆에서 본 라켓: 면 가운데(a,b), 손잡이에서 머리로 가는 각도 g, 면 두께 th */
 const rack=(x,a,b,g,z=1,th=.32)=>{x.save();x.translate(a,b);x.rotate(-g);x.scale(z,z);ol2(x,[[-26,0],[-62,0]],'#dfe9ff',3);ol2(x,[[-58,0],[-88,0]],W,7);x.fillStyle='rgba(255,255,255,.2)';x.strokeStyle='#ff6b57';x.lineWidth=4;x.beginPath();x.ellipse(0,0,26,26*th,0,0,7);x.fill();x.stroke();x.restore()};
@@ -3015,8 +3016,8 @@ const show=i=>{at=(i+C.length)%C.length;t=0;const c=C[at],mine=C.map((q,j)=>j).f
  $('dots').innerHTML=mine.map((j,n)=>`<button data-i="${j}" aria-label="${n+1}. ${C[j].t}" class="${j===at?'on':''}"><i></i></button>`).join('');
  $('tabs').innerHTML=GR.map(g=>`<button data-i="${C.findIndex(q=>q.k===g)}" class="${g===c.k?'on':''}" aria-pressed="${g===c.k}">${g.replace(' ','<br>')}</button>`).join('');c.d(0)};
 $('prev').onclick=()=>show(at-1);$('next').onclick=()=>show(at+1);$('tabs').onclick=$('dots').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};
-KOK.btn($('slow'));
-const loop=n=>{t+=Math.min(.05,(n-last)/1000||0)/KOK.f();last=n;C[at].d(t);raf=requestAnimationFrame(loop)};
+SHUT.btn($('slow'));
+const loop=n=>{t+=Math.min(.05,(n-last)/1000||0)/SHUT.f();last=n;C[at].d(t);raf=requestAnimationFrame(loop)};
 return {n:C.length,show,step:d=>show(at+d),at(n){const k=C.findIndex(c=>c.t===n);if(k>=0)at=k},has:n=>C.some(c=>c.t===n),stop(){cancelAnimationFrame(raf);raf=0},seek(v){t=v;C[at].d(v)},
  start(){hand=me().hand==='L'?'L':'R';show(at);cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}};
 })()};
@@ -3469,7 +3470,7 @@ function draw(){
 }
 function star(c,x,y,r){if(!r){c.beginPath();c.arc(x,y,10,0,tau);c.strokeStyle='#fff';c.lineWidth=3;c.stroke();return;}c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,k=i%2?r*.45:r;c.lineTo(x+Math.cos(a)*k,y+Math.sin(a)*k);}c.closePath();c.fillStyle='#ff4f2e';c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();}
 /* 위에서 본 콕: 높을수록 크게, 그림자는 멀리. 높이도 숫자로 */
-const cock=(c,q)=>KOK.draw(c,X(q[0]),Y(q[1]),q[2],q[0]>4.6);
+const cock=(c,q)=>SHUT.draw(c,X(q[0]),Y(q[1]),q[2],q[0]>4.6);
 /* 움직인 자취와, 상대가 돌려보낼 만한 곳 */
 function moves(c,U){const go=(a,b,k)=>{if(Math.hypot(a[0]-b[0],a[1]-b[1])<.35)return;c.strokeStyle=k;c.lineWidth=2;c.setLineDash([2,5]);c.beginPath();c.moveTo(X(a[0]),Y(a[1]));c.lineTo(X(b[0]),Y(b[1]));c.stroke();c.setLineDash([]);c.beginPath();c.arc(X(a[0]),Y(a[1]),11,0,tau);c.lineWidth=1.3;c.stroke();};
   if(vis&&ph!=='in'){go(A,U.A,'rgba(255,255,255,.6)');go(B,U.B,'rgba(255,255,255,.6)');const b=ph==='ret'?run.W:{me:ME,pt:PT};go(b.me,U.M,'#ffd23f');go(b.pt,U.C,'#8fc0ff');}
@@ -3486,10 +3487,10 @@ function incoming(o){
   return null;
 }
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],slow=T=>KOK.show(T)/T;
+const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],slow=T=>SHUT.show(T)/T;
 const onpath=(p,t,from,to)=>{const q=p[Math.min(p.length-1,Math.round(t/DT))],R=Math.hypot(to[0]-from[0],to[1]-from[1]);const w=lerp(from,to,q[0]/R);return[w[0],w[1],q[1]];};
 /* 빠르기 */
-function anim(T,fn,done){let last=0,t=0;const g=now=>{if(last)t+=Math.min(60,now-last)/1000/(slow(T)*KOK.f());last=now;if(still||t>T)t=T;fn(t);if(t<T)raf=requestAnimationFrame(g);else done();};raf=requestAnimationFrame(g);}
+function anim(T,fn,done){let last=0,t=0;const g=now=>{if(last)t+=Math.min(60,now-last)/1000/(slow(T)*SHUT.f());last=now;if(still||t>T)t=T;fn(t);if(t<T)raf=requestAnimationFrame(g);else done();};raf=requestAnimationFrame(g);}
 let tm=0;function stop(){cancelAnimationFrame(raf);clearTimeout(tm);raf=0;}
 /* 1 위치 → 2 오는 콕 → 3 내 샷 → 4 우리 자리 */
 function reset(i){stop();stp=i===1?1:0;sel=null;run=null;vis=null;inc=null;ph='edit';draw();info();}
@@ -3594,7 +3595,7 @@ const MAN=[
 let pi=0;
 function page(){const r=MAN[pi];$('pg').innerHTML=`<h2>${r[1]}</h2>${r[2]}<p><small>일반적인 원칙으로 만들었어요. 코치님 설명이 먼저예요.</small></p>`;$('dots').textContent=(pi+1)+' / '+MAN.length;$('pv').style.visibility=pi?'':'hidden';$('nx').textContent=pi<MAN.length-1?'다음':'닫기';for(const b of $('shT').children){const o=b.dataset.t===r[0];b.className=o?'on':'';b.setAttribute('aria-pressed',o);}}
 const mpage=m=>{pi=MAN.findIndex(r=>r[0]===m);page();};
-$('bR').onclick=()=>{if(mode==='game')gmain();else reset(ph==='edit'?1:0);};KOK.btn($('bV'));
+$('bR').onclick=()=>{if(mode==='game')gmain();else reset(ph==='edit'?1:0);};SHUT.btn($('bV'));
 $('bM').onclick=()=>{$('sh').classList.add('on');mpage(mode);};$('shX').onclick=()=>$('sh').classList.remove('on');
 $('shT').onclick=e=>{const b=e.target.closest('button');if(b)mpage(b.dataset.t);};
 $('pv').onclick=()=>{pi--;page();};$('nx').onclick=()=>{if(pi<MAN.length-1){pi++;page();}else $('sh').classList.remove('on');};
@@ -3612,7 +3613,7 @@ function gturn(){
   const {t,who,c,S}=gm,P2=gm.pos[t].map(q=>vw(t,q)),D=gm.pos[1-t].map(q=>vw(t,q)),from=c?[c.x,c.y]:P2[who];if(c)from[1]=Math.max(NET+.2,from[1]);
   const L=gcands([from[0],from[1]],c?c.z:1,gm.serve?[D[S.rc],D[S.rc]]:D,gm.serve,gm.q&&gm.q.o.n);gm.L=L;gm.P=P2;gm.D=D;gm.from=from;gm.tops=gtops(L);
   if(t===0&&who===0){ph='gpick';info();draw();return;}
-  ph='gfly';info();draw();tm=setTimeout(()=>gsend(gauto(L,!!gm.serve,t?.1:.05)),gm.serve?900*KOK.f()**.5:120*KOK.f());
+  ph='gfly';info();draw();tm=setTimeout(()=>gsend(gauto(L,!!gm.serve,t?.1:.05)),gm.serve?900*SHUT.f()**.5:120*SHUT.f());
 }
 function gsend(q){
   stop();const {t,who,S}=gm,r=gplay(q,gm.P,gm.D,gm.serve?S.rc:null);ph='gfly';gm.q=q;gm.res=r;gm.log.push({t,who,n:q.o.n});
