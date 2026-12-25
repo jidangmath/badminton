@@ -274,15 +274,18 @@ function ctPaint(cv,C,t,W){var c=cv.getContext('2d'),k=cv.width/200,H=C.h,n=H.le
   if(H[i][3]!==null){var q=P(i,s);[[q[0],q[1],2.6],[q[0],zy(q[2]),2.4]].forEach(function(b){c.beginPath();c.arc(b[0],b[1],b[2],0,7);c.fillStyle='#fff';c.fill();c.strokeStyle='#17301f';c.lineWidth=.7;c.stroke();});}
   c.font='700 8px sans-serif';c.fillStyle=C.tt?'#ffd23f':'#9cc4ad';c.fillText(C.tt?C.tt[C.tk[i]]:C.t,100,147.5);}
 
+/* 칸마다 딛는 발: [발, 거리, 각도]. 오른손 기준이고 왼손은 좌우로 뒤집는다. R = 라켓 쪽 발.
+   앞·옆은 두 발(따닥), 뒤는 세 발(따다닥). 발 그림과 스텝 연습 박자가 같이 쓴다 */
+function footSeq(cell){var row=Math.floor(cell/3),dx=cell%3-1,ang=Math.atan2(dx*64,52);
+  if(row===0)return [['L',.45,ang],['R',.92,ang]];if(row===2)return [['R',.32,1.35],['L',.58,1.35],['R',.94,1.35]];
+  return dx>0?[['L',.34,.5],['R',.92,1.2]]:[['R',.34,-.5],['L',.92,-1.2]];}
 /* 발 그림: 위에서 본 발 딛는 순서. 노랑 = 라켓 쪽 발 */
 function footDraw(cv,F,t,lefty){var six=me().shape===6,L=F.c.filter(function(x){return !six||(x!==1&&x!==7&&x!==4);}),c=cv.getContext('2d'),k=cv.width/200,A=3.1,i=Math.floor(t/A)%L.length,u=t%A,cell=L[i],
-  X=[36,100,164],Y=[34,84,134],cx=X[cell%3],cy=Y[Math.floor(cell/3)],row=Math.floor(cell/3),dx=cx-100,dy=cy-86,st;
+  X=[36,100,164],Y=[34,84,134],cx=X[cell%3],cy=Y[Math.floor(cell/3)],row=Math.floor(cell/3),dx=cx-100,dy=cy-86,st=footSeq(cell);
   c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,200,178);
   var mx=function(x){return lefty?200-x:x;};
   c.fillStyle='#2d6a4a';c.fillRect(6,10,188,148);c.fillStyle='#fff';c.fillRect(2,7,196,3);
   for(var j=0;j<9;j++){if(j===4||(six&&(j===1||j===7)))continue;c.fillStyle=j===cell?'rgba(255,210,63,.3)':'rgba(12,33,24,.22)';var bx=mx(X[j%3])-28,by=Y[Math.floor(j/3)]-21;c.beginPath();if(c.roundRect)c.roundRect(bx,by,56,42,8);else c.rect(bx,by,56,42);c.fill();}
-  var ang=Math.atan2(dx,-dy);
-  if(row===0)st=[['L',.45,ang],['R',.92,ang]];else if(row===2)st=[['R',.32,1.35],['L',.58,1.35],['R',.94,1.35]];else st=dx>0?[['L',.34,.5],['R',.92,1.2]]:[['R',.34,-.5],['L',.92,-1.2]];
   var foot=function(s,x,y,a,al,n,big){var r=s==='R';if(lefty){x=200-x;a=-a;}c.save();c.globalAlpha=al;c.translate(x,y);c.save();c.rotate(a);var m=big?1.25:1,f=(r?1:-1)*(lefty?-1:1);c.scale(m*f,m);c.fillStyle=r?'#ffd23f':'#7ab8ff';c.strokeStyle='#0c2118';c.lineWidth=1;c.beginPath();c.moveTo(-1,-12);c.bezierCurveTo(5,-13,6.5,-5,5,1);c.bezierCurveTo(4,5,5,10,1,11);c.bezierCurveTo(-4,12,-4.5,7,-4.2,2);c.bezierCurveTo(-4,-3,-7,-10,-1,-12);c.fill();c.stroke();c.restore();if(n){c.fillStyle='#17301f';c.font='900 9px sans-serif';c.textAlign='center';c.fillText(n,0,3);}c.restore();};
   var out=u>2.5?Math.max(0,1-(u-2.5)/.4):1,sp=u<.5?Math.sin(Math.min(1,u/.35)*Math.PI):0,w=u>.2?12:9;
   if(u<.6){c.strokeStyle='rgba(255,255,255,'+(.8-u)+')';c.lineWidth=2;c.beginPath();c.arc(100,86,14+u*22,0,7);c.stroke();}
