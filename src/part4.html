@@ -385,10 +385,11 @@ function mmSheet(){var m=mmGet(),s=daysSince(m.str),g=daysSince(m.grip);
   sheet(h);}
 document.addEventListener('change',function(e){var id=e.target&&e.target.id;if(id!=='mmStr'&&id!=='mmGrip')return;var m=mmGet();m[id==='mmStr'?'str':'grip']=e.target.value;lsSet('kokMemo',m);mmSheet();rTool();});
 
-/* 연습 탭: 몸으로 하는 것 */
+/* 연습 탭: 몸으로 하는 것. 맨 위 큰 버튼은 코트 읽기(part3h) */
+var CRPIC='<svg viewBox="0 0 132 68" aria-hidden="true"><rect x="2" y="2" width="128" height="64" rx="5" fill="#1a5c3c"/><path d="M8 8h116v52H8zM8 34h38M86 34h38M46 8v52M86 8v52" fill="none" stroke="#e9f5ee" stroke-opacity=".5"/><path d="M66 5v58" stroke="#fff" stroke-width="2" stroke-dasharray="3 2"/><path d="M30 46Q70 2 112 17" fill="none" stroke="#fff" stroke-width="1.8" stroke-dasharray="4 3"/><circle cx="52" cy="22" r="6" fill="#5aa2ff"/><circle cx="26" cy="49" r="6" fill="#ffd23f"/><circle cx="82" cy="26" r="6" fill="#fff"/><circle cx="104" cy="46" r="6" fill="#fff"/><circle cx="113" cy="17" r="4" fill="#ff4f2e" stroke="#fff" stroke-width="1.5"/></svg>';
 function rPrac(){var t=function(id,i,n,d){return '<button class="tile" id="'+id+'"><span class="ic">'+ic(i)+'</span><b>'+n+'</b><span>'+d+'</span></button>';},
   c=function(id){var x=LIB.filter(function(y){return y.id===id;})[0];return '<button class="tile" data-cat="'+id+'"><span class="ic">'+ic(x.ic)+'</span><b>'+esc(x.n)+'</b><span>'+libCnt(x)+'</span></button>';},L=LV[me().lv]||LV.D;
-  $('vPrac').innerHTML='<div class="top"><h2>연습</h2></div><div class="lab">혼자, 집에서</div><div class="tiles">'+
+  $('vPrac').innerHTML='<div class="top"><h2>연습</h2></div><div class="lab">머리로, 휴대폰에서</div><button class="crTile" id="tlCr"><span><b>코트 읽기</b><span>서브부터 점수까지, 어디로 칠지 골라 봐요</span></span>'+CRPIC+'</button><div class="lab">혼자, 집에서</div><div class="tiles">'+
    t('tlSt','step','랜덤 스텝',L.work+'초씩 '+L.sets+'번 · '+stepIv()+'초 간격')+t('tlBt','racket','박자 맞춰 스윙','하나 둘 셋 넷 따라 하기')+c('body')+c('stretch')+
    '</div><div class="lab">코트에서, 둘이</div><div class="tiles">'+
    t('tlDu','shuttle','둘이 하는 미션','10개마다 역할 바꾸기')+t('tlCt','check','연습 카운터','성공률 그래프')+
@@ -398,6 +399,7 @@ function pracClick(b){if(tsClick(b))return true;
   if(b.id==='tlCt'){ctDraw();$('ct').classList.add('on');return true;}
   if(b.id==='tlSv'){svDraw();$('sv').classList.add('on');return true;}
   if(b.id==='tlBt'){btOpen('clearsw');return true;}
+  if(b.id==='tlCr'){COURT.open();return true;}
   if(b.id==='tlDu'){duOpen();return true;}
   return false;}
 
