@@ -161,7 +161,7 @@ function muStep(k,i,t,e){const T=TUNE[k],s=i%64,b=s>>3,q=s%8,r=T.ch[b%4],up=k===
   muV(muF(T,r+[0,2,4,2,7,4,2,4][q],0)*Z,t,e*.8,.026,'sawtooth',1300);
   if(q===0||q===4||T.dr>1&&q===3||T.dr>2&&q===6)muKick(t,T.dr>1?.24:.15);if(q===2||q===6)muN(t,.13,T.dr>1?.075:.035,1500);muN(t,.035,q%2?.022:.034,6500);if(s===0&&i)muN(t,.28,.05,5000);}
 function muTick(){if(!AC||AC.state!=='running')return;if(!MU.g){MU.g=AC.createGain();MU.g.gain.value=0;MU.g.connect(AC.destination);}const k=muK(),n=AC.currentTime,vol=!k?0:G1.pause||M&&G1.cut?.25:.8;MU.g.gain.setTargetAtTime(vol,n,.12);if(!k){MU.k='';return;}
-  if(k!==MU.k){MU.k=k;MU.i=0;MU.t=n+.08;}if(MU.t<n)MU.t=n+.03;while(MU.t<n+.28){const b=TUNE[k].b+(MO&&MO.k==='rally'?Math.min(44,MO.n*.7):MO&&MO.big&&MO.ang()?14:0),e=30/b;muStep(k,MU.i++,MU.t,e);MU.t+=e;}}
+  if(k!==MU.k){MU.k=k;MU.i=0;MU.t=n+.08;if(k==='step'){while(MU.i<RN&&RT[MU.i]<Q.st+.05)MU.i++;MU.t=n+(RT[MU.i]-Q.st)*SP[D.spd];}}if(MU.t<n)MU.t=n+.03;while(MU.t<n+.28){const b=k==='step'?RB(MU.i)/SP[D.spd]:TUNE[k].b+(MO&&MO.k==='rally'?Math.min(44,MO.n*.7):MO&&MO.big&&MO.ang()?14:0),e=30/b;muStep(k,MU.i++,MU.t,e);MU.t+=e;}}
 setInterval(muTick,90);document.addEventListener('visibilitychange',()=>{if(document.hidden&&MU.g)MU.g.gain.setTargetAtTime(0,AC.currentTime,.02);});
 
 
