@@ -350,7 +350,7 @@ function psReady(){const t=V.sv,e=V.sc[t]%2,s=t*2+V.ct[t][e],r=(1-t)*2+V.ct[1-t]
 const psNR=p=>!!(V.S&&V.S.sv&&p.tm!==V.S.tm&&p!==V.rcv),psRW=()=>V.S&&PSVC[V.S.n]?.18:.25;
 function psFltS(p){const S=V.S,q=psAt(S,V.n),P=[];for(let t=0;t<2;t+=DT){const z=q[1]+.5*t-4.9*t*t;P.push([.5*t,Math.max(0,z),t]);if(z<=0)break;}const R=P[P.length-1][2];V.S={...S,p:P,x0:q[0],d:p.d,t0:V.n,T:R*1.5,R,kr:1/1.5,x1:q[0]+p.d*.5*R,h:0,fast:0,flt:1};}
 function psFault(p){if(V.nt&&!V.nt.host){ntSend({k:'flt',ix:IX(p)});return;}if(V.st!=='ral'||!psNR(p))return;psFltS(p);psOver(1-p.tm,'리시버가 아니에요',0);if(V.nt)ntSend({k:'pt',w:1-p.tm,why:'리시버가 아니에요',sc:V.sc,fx:IX(p)});}
-function psRdy(s,r){V.st='rdy';V.s0=V.n;V.S=null;V.mp=V.id=null;V.rl=0;V.cut=null;V.who=-1;V.srv=V.p[s];V.rcv=V.p[r];V.sv=V.srv.tm;for(const p of V.p){if(p.sw)psDrop(p);p.J=0;p.mood=0;p.lock=0;p.pl=null;}V.srv.to=2.25;V.p[s^1].to=4.5;V.rcv.to=2.75;V.p[r^1].to=4.7;V.fm=['A','A'];V.wait=.9+rnd()*.5;}
+function psRdy(s,r){V.st='rdy';V.s0=V.n;psZNew();V.S=null;V.mp=V.id=null;V.rl=0;V.cut=null;V.who=-1;V.srv=V.p[s];V.rcv=V.p[r];V.sv=V.srv.tm;for(const p of V.p){if(p.sw)psDrop(p);p.J=0;p.mood=0;p.lock=0;p.pl=null;}V.srv.to=2.25;V.p[s^1].to=4.5;V.rcv.to=2.75;V.p[r^1].to=4.7;V.fm=['A','A'];V.wait=.9+rnd()*.5;}
 const psTxt=(s,x,z,sz,col,dur)=>V.fx.push({k:'t',s,x,z,sz,col,t:0,T:dur||.9});
 
 function psHit(p,c){const S0=V.S,n=V.n,tm=p.tm,me0=!!p.h,H=p.h;let name=c.n,o={u:c.u},q=c.q,h=SHT[name];
@@ -480,7 +480,8 @@ function psFlag(c,k,x,y,H){const W=H*(k==='dk'?37/28:k==='my'?2:1.5),L=x-W/2,T=y
 
 Object.assign(SHT,{'물결 서브':{u:2.3,a:26,c:.16,h:[1.1,1.25],at:1},'번개 서브':{u:5.2,a:12,c:.1,h:[1.15,1.35],at:1},'하늘 서브':{u:6.05,a:74,c:1,h:[1.05,1.2]}});
 const PSVT={'물결 서브':.86,'번개 서브':.64,'하늘 서브':.8},PSVC={'물결 서브':'#6fe3ff','번개 서브':'#ffe14a','하늘 서브':'#c7a6ff'},psSvQ=q=>[2,3,4].includes(q)?['하늘 서브','롱서브']:q===1?['번개 서브','롱서브']:['물결 서브','숏서브'];
-const psBar=()=>{const t=((V.n-V.s0)*(.78+.05*(V.lv||0)))%2;return t<1?t:2-t;},PSZ=[.42,.58];
+
+const psBar=()=>{const e=V.n-V.s0,k=Math.min(e,6),t=((1+.05*(V.lv||0))*(e+.05*k*k+(e-k)*.6))%2;return t<1?t:2-t;},PSZ=[.45,.54],psZNew=()=>{PSZ[0]=.16+rnd()*.59;PSZ[1]=PSZ[0]+.09;};
 
 const psWave=(P,rn)=>{const E=P[P.length-1][0];return P.map(([r,z,t])=>{const k=Math.sin(Math.PI*cl(r/E,0,1)),w=Math.sin(r*3.3)*.42*k;return[r,Math.max(0,z+(Math.abs(r-rn)<.9?Math.abs(w)*.6:w)),t];});};
 
