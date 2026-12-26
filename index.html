@@ -4092,10 +4092,12 @@ function pracClick(b){if(tsClick(b))return true;
   if(b.id==='tlDu'){duOpen();return true;}
   return false;}
 
-/* 경기 탭(vTool): 경기할 때 쓰는 것 */
+/* 경기 탭(vTool): 경기할 때 쓰는 것. 맨 위 큰 버튼은 게임(play/) */
+var GMPIC='<svg viewBox="0 0 132 68" aria-hidden="true"><rect x="2" y="2" width="128" height="64" rx="5" fill="#141c44"/><path d="M2 24h128v22H2z" fill="#26306b"/><path d="M8 24c4-6 8-6 12 0c4-6 8-6 12 0c4-6 8-6 12 0c4-6 8-6 12 0c4-6 8-6 12 0c4-6 8-6 12 0c4-6 8-6 12 0c4-6 8-6 12 0c4-6 8-6 12 0" fill="#3a4690"/><path d="M2 50h128v11a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5z" fill="#1f9c74"/><path d="M8 53h116" stroke="#fff" stroke-opacity=".8" stroke-width="1.5"/><path d="M66 32v22" stroke="#fff" stroke-width="2.5"/><path d="M45 14L106 47" stroke="#ff7a2a" stroke-width="7" stroke-linecap="round" stroke-opacity=".55"/><path d="M58 21L106 47" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/><circle cx="107" cy="48" r="4.500" fill="#fff"/><g stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M31 21L29 34" stroke="#4f86ff" stroke-width="8"/><path d="M29 36L23 44L15 43M30 36L35 44L30 50" stroke="#f2c9a5" stroke-width="4"/><path d="M33 20L40 13" stroke="#f2c9a5" stroke-width="3.500"/><path d="M40 13L44 9" stroke="#fff" stroke-width="1.500"/></g><circle cx="32" cy="13" r="5" fill="#f2c9a5"/><path d="M27 13a5 5 0 0 1 9.500-2z" fill="#2a1c1c"/><ellipse cx="47" cy="7" rx="4.500" ry="3.500" transform="rotate(-45 47 7)" fill="none" stroke="#ffd23f" stroke-width="1.800"/></svg>';
+function gmGo(){if(onSite())location.href='play/?k=1';else window.open(SITE+'play/','_blank','noopener');}
 function rTool(){var G=lsGet('kokGames',[]);
   var h='<div class="top"><h2>경기</h2></div>';
-  h+='<div class="tiles"><button class="tile" id="tlSb"><span class="ic">'+ic('game')+'</span><b>점수판</b><span>'+SBS.to+'점 · '+SBS.ch+' 체인지 · '+SBS.du+' 듀스</span></button><button class="tile" id="tlPr"><span class="ic">'+ic('rot')+'</span><b>짝 · 대진 뽑기</b><span>'+(PR?PR.round+'번째 판 진행 중':'클럽에서 여럿이')+'</span></button><button class="tile" id="tlTb"><span class="ic">'+ic('court')+'</span><b>작전판</b><span>옮기고 그리며 작전</span></button><button class="tile" id="tlMm"><span class="ic">'+ic('pen')+'</span><b>운동 메모</b><span>셔틀 · 줄 · 아픈 곳</span></button></div>';
+  h+='<button class="crTile" id="tlGm" style="margin-bottom:12px"><span><b>환상의 복식조</b><span>배드민턴 게임, 혼자서도 둘이서도</span></span>'+GMPIC+'</button><div class="tiles"><button class="tile" id="tlSb"><span class="ic">'+ic('game')+'</span><b>점수판</b><span>'+SBS.to+'점 · '+SBS.ch+' 체인지 · '+SBS.du+' 듀스</span></button><button class="tile" id="tlPr"><span class="ic">'+ic('rot')+'</span><b>짝 · 대진 뽑기</b><span>'+(PR?PR.round+'번째 판 진행 중':'클럽에서 여럿이')+'</span></button><button class="tile" id="tlTb"><span class="ic">'+ic('court')+'</span><b>작전판</b><span>옮기고 그리며 작전</span></button><button class="tile" id="tlMm"><span class="ic">'+ic('pen')+'</span><b>운동 메모</b><span>셔틀 · 줄 · 아픈 곳</span></button></div>';
   var al=mmAlerts();if(al.length)h=h.replace('<div class="tiles">','<div class="mmAl">'+al.map(function(x){return '<div>'+esc(x)+'</div>';}).join('')+'</div><div class="tiles">');
   if(G.length){var win=G.filter(function(g){return g.a>g.b;}).length;
     h+='<div class="lab">최근 경기 · '+G.length+'경기 '+win+'승</div><div class="list">'+G.slice(0,8).map(function(g,i){return '<button class="row" data-gm="'+i+'"><span class="lv '+(g.a>g.b?'lvD':'')+'">'+(g.a>g.b?'승':'패')+'</span><span class="n">'+g.a+' : '+g.b+'<small>'+esc(g.d.slice(5).replace('-','/'))+' · '+esc(g.na.join('·'))+' vs '+esc(g.nb.join('·'))+(g.why&&g.why.length?' · 이유 '+g.why.length:'')+'</small></span></button>';}).join('')+'</div>';
@@ -4103,6 +4105,7 @@ function rTool(){var G=lsGet('kokGames',[]);
   else h+='<div class="muted" style="margin-top:14px">점수판으로 경기하면 여기에 쌓여요.</div>';
   $('vTool').innerHTML=h;}
 $('vTool').onclick=function(e){var b=hb(e);if(!b)return;
+  if(b.id==='tlGm'){gmGo();return;}
   if(b.id==='tlSb'){sbOpen();return;}
   if(b.id==='tlPr'){prDraw();$('pr').classList.add('on');return;}
   if(b.id==='tlTb'){tbDraw();$('tb').classList.add('on');return;}
