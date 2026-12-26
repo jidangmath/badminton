@@ -63,7 +63,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;touch-actio
 <div class="ov" id="hw"><div class="bx"><h2 id="wT"></h2><canvas id="wc"></canvas><p id="wP"></p><div class="dots" id="wD"></div><div class="row"><button class="btn" id="wB">이전</button><button class="btn pri" id="wN">다음</button></div></div></div>
 <div class="ov" id="rkv"><div class="bx"><div id="rkT"><button id="rkT0">라켓</button><button id="rkT1">유니폼</button></div><p id="rkC"></p><div id="rkG"></div><p id="rkM" aria-live="polite"></p><button class="btn pri" id="rkX">닫기</button></div></div>
 <div id="ttl" role="button" aria-label="동네 배드민턴 국가대표. 눌러서 시작"><canvas id="tc"></canvas></div>
-<div class="ov" id="qt"><div class="bx"><h2>그만할까요?</h2><div class="ls">지금까지 키운 만큼은 저장돼요.</div><div class="row"><button class="btn" id="qN">계속하기</button><button class="btn pri" id="qY">그만하기</button></div></div></div>
+<div class="ov" id="qt"><div class="bx"><h2>잠깐 멈췄어요</h2><div class="ls">지금까지 키운 만큼은 저장돼요.</div><div class="row"><button class="btn" id="qY">그만하기</button><button class="btn" id="qR">처음부터</button></div><button class="btn pri" id="qN">계속하기</button></div></div>
 <script>
 /* ---------- 규칙: 콕의 길, 사람의 움직임, 상대의 생각 (화면 없음) ----------
    좌표(m): x 0~6.1, y 0(상대 뒤 라인)~6.7(네트)~13.4(우리 뒤 라인), z 높이. 팀 0=우리, 1=상대. 시간은 실제 초 */
@@ -791,7 +791,11 @@ $('bSpd').onclick=$('bSpd2').onclick=spdN;
 $('bHand').onclick=()=>{me(D.main).left=hand(D.main)<0?0:1;show();};
 $('pkO').onclick=map;
 $('go').onclick=()=>{audio();if(!D.seen){how(0,1);return;}setNext();D.stg>9?cup():go2();};$('mC').onclick=()=>{audio();cup();};
-$('bX').onclick=()=>{$('qt').querySelector('.ls').textContent=DU?'그만하면 대결이 끝나요.':MO||Q?'이번 판 기록은 남지 않아요.':'지금까지 키운 만큼은 저장돼요.';G1.pause=1;$('qt').classList.add('on');};$('qN').onclick=()=>{$('qt').classList.remove('on');G1.pause=0;last=0;ql=0;};$('qY').onclick=()=>Q?qend(1):finish(1);
+/* 둘이 대결은 한 번씩 겨루는 판이라 처음부터가 없다 */
+function qtR(){$('qR').style.display=DU?'none':'';}
+$('bX').onclick=()=>{qtR();$('qt').querySelector('.ls').textContent=DU?'그만하면 대결이 끝나요.':MO||Q?'이번 판 기록은 남지 않아요.':'지금까지 키운 만큼은 저장돼요.';G1.pause=1;$('qt').classList.add('on');};$('qN').onclick=()=>{$('qt').classList.remove('on');G1.pause=0;last=0;ql=0;};$('qY').onclick=()=>Q?qend(1):finish(1);
+/* 처음부터: 하던 판을 버리고 같은 판을 새로 시작한다. 모은 것과 기록은 그대로 */
+$('qR').onclick=()=>{$('qt').classList.remove('on');G1.pause=0;if(Q){const k=Q.k,f=QF,x=Q.next;Q=null;quest(k,x);QF=f;}else if(MO)MO.k==='boss'?boss(MO.i):rally();else begin();};
 /* ---------- 하는 법 ---------- */
 const HOW=[['톡','상대가 치는 순간 화면을 한 번 눌러요. 파란 동그라미가 닫힐 때예요. 박자가 맞으면 더 빨리 뛰어요.'],['쓱','노란 동그라미가 닫힐 때 보낼 쪽으로 밀어요. 뛰는 건 저절로 해요.'],['짧게, 길게, 빠르게','짧게 밀면 네트 앞, 길게 밀면 뒤로 높이, 휙 빠르게 밀면 스매시예요. 콕 높이에 맞는 샷이 나가요.'],['기세와 필살기','톡과 딱 맞은 샷이 기세를 채워요. 가득 찬 뒤 딱 맞게 치면 필살기! 짧게, 길게, 빠르게마다 달라요.']];
 let swT=0,wi=0,wgo=0,wr=0;function how(i,g){wi=i;if(g!==undefined)wgo=g;$('hw').classList.add('on');$('wT').textContent=HOW[i][0];$('wP').textContent=HOW[i][1];$('wD').innerHTML=HOW.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');$('wB').textContent=i?'이전':'닫기';$('wN').textContent=i<3?'다음':wgo?'시작하기':'닫기';if(!wr)wr=requestAnimationFrame(wloop);}
@@ -802,7 +806,7 @@ function wloop(n){wr=0;if(!$('hw').classList.contains('on'))return;wr=requestAni
   else if(wi===1){const hx=w*.38+hd*22;chr(x,C,w*.38,h-12,1.2,{...o,back:1,sw:q>1.2?{k:'over',t:(q-1.2)/.4,q:2}:null});if(q<1.25){ring(x,hx,52,1.25-q,'#ffd23f','쓱');bird(x,hx,52-(1.25-q)*70,1.2,1.5);}else{const p=go(hx,52,w*.82,20,Math.min(1,(q-1.25)/.5));bird(x,p[0],p[1],1.1,-.3,1);}const k=cl((q-1)/.3,0,1);if(q>.7&&q<1.6)fin(w*.68+k*44,h-34-k*74);}
   else if(wi===2){[['짧게','헤어핀, 드롭',34,.9],['길게','하이클리어',104,.9],['빠르게','스매시',104,.22]].forEach(([a,b,l,d],i)=>{const X=w*(i*2+1)/6,k=cl((q-.3)/d,0,1),y0=h-62;x.strokeStyle='#ffd23f';x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(X,y0);x.lineTo(X,y0-l*k);x.stroke();fin(X,y0-l*k);txt(x,a,X,h-30,17,'#ffd23f');txt(x,b,X,h-11,12,'#fff');});}
   else{const u=[0,3,6,12][Math.floor(t/1.3)%4];chr(x,C,w*.5,h-14,1.15,{run:t*6,hand:hd,up:u,mood:1});txt(x,['처음','머리띠','새 신발','금색 라켓'][Math.floor(t/1.3)%4],w*.17,h*.5,16,'#ffd23f');}}
-addEventListener('resize',()=>{if($('play').classList.contains('on'))size();});document.addEventListener('visibilitychange',()=>{if(document.hidden&&Q){G1.pause=1;$('qt').classList.add('on');}if(document.hidden&&M&&!$('res').classList.contains('on')&&$('play').classList.contains('on')&&M.ph){G1.pause=1;$('qt').classList.add('on');}});
+addEventListener('resize',()=>{if($('play').classList.contains('on'))size();});document.addEventListener('visibilitychange',()=>{qtR();if(document.hidden&&Q){G1.pause=1;$('qt').classList.add('on');}if(document.hidden&&M&&!$('res').classList.contains('on')&&$('play').classList.contains('on')&&M.ph){G1.pause=1;$('qt').classList.add('on');}});
 /* ---------- 도장깨기: 다섯 클럽, 이야기, 도장 수첩 ---------- */
 /* 말하는 사람: 0~3은 우리 선수, 'c' 주장, 'm' 회원 */
 const CLUB=[
@@ -1613,7 +1617,7 @@ function psHud(c,w,h,T){const S=V.S;c.save();if(V.st==='lob'){ntLob(c,w,h,T);c.r
 function psCut(c,w,h){const C=V.cut,t=C.t-.35;if(t<=0||t>1.6)return;const e=t<.14?1-(1-t/.14)**3:t>1.42?1-(t-1.42)/.18:1,L=C.p.L,rt=C.p.tm,H=Math.min(150,h*.4)*e,y=h*.42-H/2,sl=16;c.save();const P=new Path2D();P.moveTo(-9,y+sl);P.lineTo(w+9,y-sl);P.lineTo(w+9,y+H-sl);P.lineTo(-9,y+H+sl);P.closePath();c.save();c.clip(P);c.fillStyle=lg(c,0,0,w,0,...(rt?['#8c1022','#e0354a','#8c1022']:C.sad?['#1b2340','#46557f','#1b2340']:['#12307c','#3f7bf0','#12307c']));c.fillRect(0,y-sl,w,H+sl*2);rays(c,w*(rt?.68:.32),y+H/2,w,t,C.sad?'rgba(255,255,255,.05)':'rgba(255,255,255,.12)');const Z=Math.min(150,h*.4)/200,X=w*(rt?.7:.3)+(rt?-1:1)*(t*12-(1-e)*120);porO(c,L,X,h*.42-Z*138,Z,{mood:C.sad?3:1,hand:C.p.hand},'#fff',3);c.restore();c.strokeStyle='#ffd23f';c.lineWidth=3;c.stroke(P);slam(c,C.s,w*(rt?.36:.64),h*.42,fitZ(c,C.s,46,w*.4),t-.08,'#fff6c8','#ffb21f');c.restore();}
 const psBtn=(c,x,y,w,s,pri)=>{c.fillStyle=pri?'#ffd23f':'#24344f';c.beginPath();c.roundRect(x-w/2,y-23,w,46,14);c.fill();psT(c,s,x,y+1,17,pri?'#2b2200':'#fff','center',0);};
 const psPan=(c,w,h,W,H)=>{c.fillStyle='rgba(5,9,20,.72)';c.fillRect(0,0,w,h);c.fillStyle='#13203a';c.beginPath();c.roundRect(w/2-W/2,h/2-H/2,W,H,22);c.fill();};
-function psAsk(c,w,h){psPan(c,w,h,340,150);psT(c,V.nt?'그만할까요?':'잠깐 멈췄어요',w/2,h/2-36,20,'#fff','center',0);psBtn(c,w/2-80,h/2+28,140,'그만하기');psBtn(c,w/2+80,h/2+28,140,'계속하기',1);}
+function psAsk(c,w,h){psPan(c,w,h,470,150);psT(c,V.nt?'메뉴':'잠깐 멈췄어요',w/2,h/2-36,20,'#fff','center',0);psBtn(c,w/2-150,h/2+28,138,'그만하기');psBtn(c,w/2,h/2+28,138,'처음부터');psBtn(c,w/2+150,h/2+28,138,'계속하기',1);}
 function psRes(c,w,h){const t=V.n-V.s0;if(t<.9)return;const W=Math.min(460,w-60),H=Math.min(250,h-50),x=w/2,y=h/2-H/2,win=V.win===0;psPan(c,w,h,W,H);psT(c,V.nt&&V.nt.op?win?'내가 이겼어요!':'상대가 이겼어요':V.ch?V.un?'세계 챔피언! 국가대표 유니폼 선물!':'세계 챔피언!':win?'대한민국 승리!':'다음엔 이겨요!',x,y+38,V.un?20:28,win?'#ffd23f':'#fff');psT(c,`${V.sc[0]} : ${V.sc[1]}`,x,y+78,24,'#fff','center',0);const A=[['딱 맞춘 샷',`${V.s.red} / ${V.s.hit}`],['가장 긴 랠리',V.s.lg+'번'],['가장 빠른 샷',V.s.km?V.s.km+'km':'-'],['얻은 콕','+'+V.co]];A.forEach((a,i)=>{const X=x-W/2+W*(i+.5)/A.length;psT(c,a[0],X,y+116,13,'#9fb6d8','center',0);psT(c,a[1],X,y+138,18,'#fff','center',0);});psBtn(c,x-W/4+6,y+H-40,W/2-34,V.nt?'나가기':'나라 고르기');psBtn(c,x+W/4-6,y+H-40,W/2-34,V.nt?'한 번 더':V.up&&V.lv<4?'다음 상대':'한 번 더',1);}
 /* 하는 법 3장 */
 const PHW=[['움직이기','노란 동그라미로 가요. 상대가 칠 때 엄지를 떼면 첫발이 빨라져요.'],['치기','콕이 빨개질 때 누르면 가장 세요. 방향이 곧 샷이에요.'],['점프와 몸 던지기','콕이 파랄 때 누르면 점프 스매시! 멀면 저절로 몸을 던져요.']];
@@ -1632,7 +1636,7 @@ PWC.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});/* 뒤�
 PWC.addEventListener('pointerdown',e=>{e.preventDefault();if(!V)return;const[X,Y]=psPt(e),w=pW,h=pH;audio();if(V.tl){V.tl.x=X;return;}
   if(V.how>=0){const i=V.how,W=Math.min(560,w-40);if(Y<h/2+60||X>w/2-W/2+140&&X<w/2+W/2-140){V.sx=X;return;}psHowGo(X<w/2&&i?-1:X<w/2?0:1);return;}
   if(V.st==='lob'){ntLobTap(X,Y);return;}if(V.st==='sel'){psSelTap(X,Y);return;}
-  if(V.ask){if(Math.abs(Y-h/2-28)<34){if(X<w/2)psQuit();else V.ask=0;}return;}
+  if(V.ask){if(Math.abs(Y-h/2-28)<34){if(X<w/2-75)psQuit();else if(X<w/2+75)psRe();else V.ask=0;}return;}
   if(V.st==='end'){if(V.n-V.s0<1)return;const H=Math.min(250,h-50);if(Math.abs(Y-(h/2+H/2-40))<34){if(V.nt){if(X<w/2)psQuit();else ntAgain();}else if(X<w/2)psPick0();else{psNew(V.up&&V.lv<4?V.lv+1:V.lv);psTell(V.lv);psSize();}}return;}
   if(Y<52&&X<74){V.ask=1;return;}if(Y<52&&X>w-74){V.how=0;return;}
   const M=V.p[0],H=M.h,p=PAD();if(X<w*.45){if(Y>h*.3){H.ptr={id:e.pointerId,cx:p.x,cy:p.y};if(Math.hypot(X-p.x,Y-p.y)>=p.r+8){H.ptr.cx=cl(X,p.r+6,w*.3);H.ptr.cy=cl(Y,h-90,h-p.r-4);}psPad(H,X,Y);try{PWC.setPointerCapture(e.pointerId);}catch(_){}}}
@@ -1659,6 +1663,9 @@ function power(){for(const i of ['menu','home','map','md','rec'])$(i).classList.
 function psQuit(){if(V&&V.nt)ntBye();V=null;PW.style.display='none';menu();}
 /* 선수 고르기: 손을 뗄 때 고르고, 옆으로 밀면 다음 선수 */
 PWC.addEventListener('pointerup',e=>{if(!V||V.st!=='sel'||!PK.on||PK.x===undefined)return;const[X,Y]=psPt(e),x=PK.x,y=PK.y;PK.x=undefined;if(Math.abs(X-x)>36){const d=X<x?1:3,o=PK.t?D.main:D.pal;let i=PK.t?D.pal:D.main;do i=(i+d)%4;while(i===o);psPkSet(i);return;}const b=PK.b.find(([a,q,W,H])=>X>=a&&X<=a+W&&Y>=q&&Y<=q+H&&x>=a&&x<=a+W);if(b)b[4]();});
+/* 처음부터: 같은 상대와 처음 점수로. 두 휴대폰이면 방을 연 쪽이 함께 다시 시작한다 */
+const psReT=()=>psTxt('처음부터 다시!',U0,4,22,'#ffd23f',1.6);
+function psRe(){if(!V.nt){psNew(V.lv);psSize();psReT();return;}V.ask=0;if(NT.host)ntRe();else ntSend({k:'re'});}
 /* ---------- 시나리오: 맨 처음 한 번, 그림 다섯 장 ----------
    동네 체육관 → 닫는다는 종이 → 다섯 클럽의 도장 → 전국 대회 → 국가대표 */
 const INT=[['저녁 일곱 시, 우리 동네 체육관.','넷이 모이면 콕이 날아요.'],['그런데 어느 날,','문 앞에 종이 한 장이 붙었어요.'],['동네 다섯 클럽을 이기고 도장을 모으면','우리 코트를 지킬 수 있대요.'],['그다음은 전국 대회, 콕이랑 컵.','온 나라의 고수들이 기다려요.'],['그리고 가슴에 태극마크.','동네에서 친 콕이 세계로 날아가요!']];
