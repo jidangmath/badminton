@@ -120,6 +120,7 @@ $('pn').onclick=function(e){var b=hb(e);if(!b||b.disabled)return;
   if(b.id==='fSave'){LG.date=$('fD').value||dkey(new Date());readFields(LG);saveLG();sheetX();rLog();rToday();return;}
   if(b.id==='fDel'){if(b.getAttribute('data-c')!=='1'){b.setAttribute('data-c','1');b.textContent='한 번 더 누르면 삭제';return;}var id=LG.id;logsSave(logs().filter(function(x){return x.id!==id;}));sheetX();rLog();return;}
   if(b.id==='sCp'){var t=$('sTx').value;try{navigator.clipboard.writeText(t).then(function(){b.textContent='복사했어요';},function(){$('sTx').select();b.textContent='길게 눌러 복사';});}catch(x){$('sTx').select();}return;}
+  if(b.id==='sIn'&&pkIn($('sTx').value))return;
   if(b.id==='sIn'){var v=$('sTx').value.trim(),p=v.indexOf('배드민턴기록:');try{var arr=JSON.parse(p>=0?v.slice(p+7):v),a=logs(),n=0;
       (Array.isArray(arr)?arr:[]).forEach(function(x){if(x&&typeof x.id==='string'&&typeof x.date==='string'&&!a.some(function(y){return y.id===x.id;})){a.push({id:x.id,date:x.date.slice(0,10),min:+x.min||0,goal:String(x.goal||''),g:String(x.g||''),coach:String(x.coach||''),good:String(x.good||''),next:String(x.next||''),link:String(x.link||''),cg:String(x.cg||''),ck:String(x.ck||''),who:(x.who==='wife'||x.who==='me')?x.who:'',ts:+x.ts||0});n++;}});
       logsSave(a);b.textContent=n+'개 가져왔어요';rLog();}catch(x){b.textContent='읽을 수 없어요';}return;}
@@ -128,6 +129,46 @@ function logSend(){var mine=logs().filter(function(x){return !x.who||x.who===H.w
   sheet('<div class="pnH"><h3>기록 보내기</h3><button class="chip" data-x="1">닫기</button></div><div class="gS">복사해서 카톡으로 보내면, 받는 사람이 [받기]에 붙여 넣어요. 내 기록 '+mine.length+'개.</div><textarea class="txt" id="sTx" rows="4" readonly></textarea><button class="big" id="sCp">복사</button>');
   $('sTx').value='배드민턴기록:'+JSON.stringify(mine);}
 function logRecv(){LG=null;sheet('<div class="pnH"><h3>기록 받기</h3><button class="chip" data-x="1">닫기</button></div><div class="gS">받은 내용을 붙여 넣어요. 같은 기록은 한 번만 들어가요.</div><textarea class="txt" id="sTx" rows="4"></textarea><button class="big" id="sIn">가져오기</button>');}
+
+/* ---------- 개인 바로가기 ---------- */
+/* 링크는 이 폰에만, 숫자로 잠가서(AES-GCM) 저장한다. 코드에는 어떤 주소도 적지 않는다. 백업(BKK)에도 넣지 않는다. */
+var PKK='kokPk',PKL=null,PKT=0;
+function b64(u){return btoa(String.fromCharCode.apply(null,new Uint8Array(u)));}
+function ub64(t){return Uint8Array.from(atob(t),function(c){return c.charCodeAt(0);});}
+function pkKey(n,s){var T=new TextEncoder();return crypto.subtle.importKey('raw',T.encode(n),'PBKDF2',false,['deriveKey']).then(function(k){
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:300000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);});}
+function pkPin(msg,go){sheet('<div class="pnH"><h3>숫자</h3><button class="chip" data-x="1">닫기</button></div><div class="gS" id="pkM" role="status">'+esc(msg)+'</div><input class="sbIn" id="pkN" type="tel" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="숫자" style="-webkit-text-security:disc;letter-spacing:6px;font-size:22px"><button class="big" id="'+go+'">확인</button>');
+  setTimeout(function(){var x=$('pkN');if(x)x.focus();},60);}
+function pkIn(t){t=String(t).trim();if(t.indexOf('바로가기')!==0)return false;
+  var L=[];t.split('\n').slice(1).forEach(function(r){var i=r.indexOf('https://');if(i<1)return;L.push([r.slice(0,i).replace(/[|:\s]+$/,'').slice(0,20)||'링크',r.slice(i).trim().split(/\s/)[0]]);});
+  if(!L.length||!window.crypto||!crypto.subtle)return false;
+  PKL={l:L,n:''};pkPin('나만 아는 숫자를 6자리 이상 정해 주세요. 잊으면 처음부터 다시 넣어야 해요.','pkSet');return true;}
+function pkOpen(){if(!localStorage.getItem(PKK))return;pkPin('숫자를 적어 주세요.','pkTry');}
+function pkShow(L){sheet('<div class="pnH"><h3>바로가기</h3><button class="chip" data-x="1">닫기</button></div>'+L.map(function(x){return '<a class="vid pkA" target="_blank" rel="noopener noreferrer" href="'+esc(x[1])+'"><span class="ic" style="background:var(--card2)">'+ic('home')+'</span><span><b>'+esc(x[0])+'</b></span></a>';}).join('')+'<button class="chip" id="pkDel" style="align-self:center">이 폰에서 지우기</button>');}
+$('pn').addEventListener('click',function(e){var b=hb(e);if(!b)return;
+  if(b.classList.contains('pkA')){setTimeout(sheetX,300);return;}
+  if(b.id==='pkDel'){if(!b.getAttribute('data-c')){b.setAttribute('data-c','1');b.textContent='한 번 더 누르면 지워요';return;}localStorage.removeItem(PKK);sheetX();return;}
+  if(b.id!=='pkSet'&&b.id!=='pkTry')return;
+  var n=$('pkN').value.replace(/\D/g,''),M=function(t){var m=$('pkM');if(m)m.textContent=t;var x=$('pkN');if(x){x.value='';x.focus();}};
+  if(b.id==='pkSet'){if(!PKL)return;
+    if(!PKL.n){if(n.length<6){M('6자리 이상으로 적어 주세요.');return;}PKL.n=n;M('한 번 더 적어 주세요.');return;}
+    if(PKL.n!==n){PKL.n='';M('두 번이 달라요. 처음부터 다시 정해 주세요.');return;}
+    var L=PKL.l,s=crypto.getRandomValues(new Uint8Array(16)),v=crypto.getRandomValues(new Uint8Array(12));PKL=null;b.disabled=true;
+    pkKey(n,s).then(function(k){return crypto.subtle.encrypt({name:'AES-GCM',iv:v},k,new TextEncoder().encode(JSON.stringify(L)));}).then(function(d){
+      localStorage.setItem(PKK,JSON.stringify({s:b64(s),v:b64(v),d:b64(d)}));pkShow(L);}).catch(function(){M('저장하지 못했어요. 다시 해 주세요.');b.disabled=false;});
+    return;}
+  if(Date.now()<PKT){M('잠시 뒤에 다시 적어 주세요.');return;}
+  b.disabled=true;var o;try{o=JSON.parse(localStorage.getItem(PKK));}catch(x){}if(!o){sheetX();return;}
+  pkKey(n,ub64(o.s)).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(o.v)},k,ub64(o.d));}).then(function(d){pkShow(JSON.parse(new TextDecoder().decode(d)));},function(){PKT=Date.now()+3000;b.disabled=false;M('숫자가 달라요.');});
+});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&$('pn').querySelector('.pkA,#pkN'))sheetX();if(document.hidden&&$('pn').querySelector('.pkA,#pkN'))$('pn').innerHTML='';});
+/* '나' 제목을 2초 누르기 */
+(function(){var t=0,x=0,y=0,off=function(){clearTimeout(t);t=0;};
+  $('vMe').addEventListener('pointerdown',function(e){if(!e.target.closest||!e.target.closest('.meTop h2'))return;x=e.clientX;y=e.clientY;off();t=setTimeout(function(){t=0;pkOpen();},2000);});
+  $('vMe').addEventListener('pointermove',function(e){if(t&&Math.abs(e.clientX-x)+Math.abs(e.clientY-y)>24)off();});
+  ['pointerup','pointercancel','pointerleave'].forEach(function(k){$('vMe').addEventListener(k,off);});
+  $('vMe').addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('.meTop h2'))e.preventDefault();});
+})();
 
 /* ---------- 화면: 나 ---------- */
 var meT='log';
