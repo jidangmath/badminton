@@ -398,7 +398,46 @@ const C=[
  {k:'복식 공수',t:'숏서브는 띄우지 않고 받기',x:['띄우면 바로 스매시가 와요', '앞에서 일찍 낮게 보내기', '치고 나서 라켓 다시 들기'],y:'짝 숏서브를 낮게 받기 20번',v:V('1R9ZIjcw_8E',107),
   m(){this.a=cv(FULL)},d(t){court(this.a,SC.recv,t)}},
  {k:'복식 공수',t:'서브 리턴은 서버 옆 빈 곳으로',x:['내가 선 코트 쪽 옆줄로, 약 25도','절반 힘으로 밀기, 시속 45~50km쯤','서비스라인 뒤 1.5~2m에 떨어지게'],y:'떨어질 곳에 수건 놓고 푸시 20번',v:V('aUemWs2HNcc',0),
-  m(){this.a=cv(FULL)},d(t){ret(this.a,t)}}];
+  m(){this.a=cv(FULL)},d(t){ret(this.a,t)}},
+ {k:'안 뜨게',t:'서브는 네트 가까이서 먼저',x:['앞 서비스라인 가까이, 라켓은 네트 높이','무릎을 굽히고 상대 라켓 보기','휘두르지 말고 짧게 밀기'],y:'짝 숏서브를 앞에서 잡기 20번',lab:0,
+  m(){[this.a,this.b]=rows('일찍: 낮게 나가요','늦게: 퍼 올려요','',Y,RD);[this.a,this.b].forEach((c,i)=>c.parentNode.querySelector('small').textContent=['높이 1.3m쯤','높이 0.9m쯤'][i])},d(t){soon(this.a,t,0);soon(this.b,t,1)}},
+ {k:'안 뜨게',t:'네트 위 20cm를 노리기',x:['20cm는 라켓 면 너비쯤','30cm까지는 괜찮아요','옆줄에서도 45cm쯤 안쪽으로'],y:'숏서브를 네트 위 20cm로 넘기기 20번',lab:0,
+  m(){this.a=cv(FULL)},d(t){safe(this.a,t)}},
+ {k:'안 뜨게',t:'밀리면 직선으로 짧게',x:['뒷줄 가까이 보낼 수 있을 때만 길게','1.4m 짧으면 거의 다 공격당해요','늦었으면 직선으로 네트 앞에'],y:'뒤 구석 백핸드, 직선으로 짧게 20번',lab:1,
+  m(){this.a=cv(FULL)},d(t){court(this.a,hand==='L'?SC.away:(SC.awayR||(SC.awayR=mirY(SC.away))),t)}},
+ {k:'안 뜨게',t:'밀리지 않으려면 치고 바로 가운데',x:['라켓을 들고 가운데로 돌아오기','상대가 칠 때 “땅” 하고 출발','백핸드만 노리면 반 발 그쪽으로'],y:'치고 돌아와서 “땅” 20번',v:V('Qj0YJNzqS_s',19),
+  m(){this.a=cv(FULL)},d(t){court(this.a,hand==='L'?SC.base:(SC.baseR||(SC.baseR=mirY(SC.base))),t)}}];
+/* ---- 안 뜨게: 숫자는 lift/ 계산(콕이 흔들리는 만큼 넣은 모의 계산)에서 가져왔다. 어림한 값 ---- */
+const mirY=S=>({...S,P:S.P.map(p=>({...p,k:p.k.map(k=>[k[0],k[1],6.1-k[2]])})),S:S.S.map(q=>[q[0],q[1],q[2],6.1-q[3],q[4],6.1-q[5]])});
+/* 왼손 기준(백핸드 쪽이 아래). 오른손은 위아래를 뒤집는다 */
+SC.away={d:9.4,P:[on(me1([0,2,3.6],[.5,2,3.6],[1.5,1.2,5],[2,1.2,5],[2.9,2.2,4.4],[4.9,2.2,4.4],[5.3,2,3.6],[6.2,1.2,5],[6.7,1.2,5],[7.8,2.4,4.4]),[1.4,2.1],[6.2,6.9]),pt1([0,4.2,2.6],[1.9,4.2,2.6],[2.9,2.6,1.6],[4.9,2.6,1.6],[5.4,4.2,2.6]),...op2([[0,11,1.5],[5,11,1.5]],[[0,10.2,4.4],[1.8,10.2,4.4],[2.9,11,4.9],[4.5,11,4.9],[5.2,10.2,4.4],[6.8,10.2,4.4],[7.8,8.2,5.1]])],
+ N:'하이클리어 하이클리어 스매시 하이클리어 드롭 언더클리어',
+ S:[[.3,1.7,11,1.5,1,5.3],[1.7,3,1,5.3,10.8,5.2],[3,3.8,10.8,5.2,2.4,3],[5,6.4,11,1.5,1,5.3],[6.4,7.6,1,5.3,8,5.4],[7.6,9,8,5.4,1.8,2.4]],
+ T:[[0,'길게 쳤는데 덜 가면',RD],[2.7,'가까이서 스매시가 와요',RD],[4.6,'직선으로 짧게 주면',Y],[7.2,'상대는 밑에서 올려야 해요',Y]]};
+SC.base={d:9.6,P:[on(me1([0,1.6,1.2],[2.6,1.6,1.2],[3.5,1,5.1],[4.3,1,5.1],[4.9,1.6,1.2],[5.7,1.6,1.2],[6.7,2,3.2],[7.1,2,3.2],[8,1.8,4.8],[9,1.8,4.8],[9.6,1.6,1.2]),[.3,.9],[5.3,5.9],[6.7,7.2],[7.9,8.7]),pt1([0,4.3,3.05]),...op2([[0,11.6,1.4]],[[0,11,4.5]])],
+ N:'하이클리어 하이클리어 하이클리어 하이클리어 스매시',
+ S:[[.6,2.1,1.6,1.2,11.8,1.5],[2.1,3.7,11.8,1.5,.6,5.5],[5.6,7,1.6,1.2,11.8,1.5],[7,8.3,11.8,1.5,1.6,5],[8.3,9.1,1.6,5,10.8,3.1]],
+ T:[[0,'치고 그대로 서 있으면',RD],[2.4,'늦게 닿아서 밀려요',RD],[4.8,'치고 바로 가운데로',Y],[6.7,'상대가 칠 때 “땅” 하고 출발',Y],[8,'먼저 닿으니 안 밀려요',Y]]};
+/* 높이 z에서 쳐서 네트(거리 N)를 mg만큼 위로 지나 R에 떨어지는 길 */
+const over=(z,N,mg,R)=>{const last=(v,a)=>flyTo(v,a,z).at(-1)[0];let lo=-10,hi=75,p;for(let i=0;i<12;i++){const a=(lo+hi)/2;let v0=5,v1=130;for(let j=0;j<12;j++){const v=(v0+v1)/2;last(v,a)<R?v0=v:v1=v}p=flyTo(v1,a,z);const q=p.find(b=>b[0]>=N);q&&q[1]<1.524+mg?lo=a:hi=a}return p};
+/* 옆에서 본 네트 앞. 가운데가 네트, 단위 m, 왼쪽이 나 */
+const sideV=(c,x0,x1,top,pt=8)=>{const[w,h,k]=fit(c),x=c.getContext('2d'),m=Math.min(w/(x1-x0),(h-pt-14)/top),X=v=>w/2+(v-(x0+x1)/2)*m,G=h-14-Math.max(0,(h-pt-14-top*m)/2),Q=z=>G-z*m;x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,w,h);x.lineCap=x.lineJoin='round';x.fillStyle='#2d6a4a';x.fillRect(0,G,w,5);ln(x,[[X(0),Q(1.524)],[X(0),G]],'#cfe0d6',3);ln(x,[[X(0),Q(1.524)],[X(0),Q(1.36)]],W,6);return{x,X,Q,m,w,h}};
+const tag=(x,s,a,b,col,z=14,al='center')=>{x.font=`800 ${z}px sans-serif`;x.textAlign=al;x.textBaseline='middle';x.lineWidth=5;x.strokeStyle='#163a29';x.strokeText(s,a,b);x.fillStyle=col;x.fillText(s,a,b)};
+const guy=(o,d,n,col,al=1)=>{const{x,X,Q,m}=o;x.globalAlpha=al;ln(x,[[X(d),Q(.78)],[X(d),Q(1.3)]],col,.32*m);for(const s of[-1,1])ln(x,[[X(d+s*.15),Q(.05)],[X(d+s*.05),Q(.78)]],col,.13*m);x.fillStyle=col;x.beginPath();x.arc(X(d),Q(1.6),.15*m,0,7);x.fill();x.globalAlpha=1};
+const trail=(o,P,i,col)=>{const{x,X,Q}=o,q=P.map(p=>[X(p[0]),Q(p[1])]);x.setLineDash([3,5]);ln(x,q,'rgba(255,255,255,.4)',2);x.setLineDash([]);if(i>0)ln(x,q.slice(0,i+1),col,3);ball(x,...q[Math.max(0,Math.min(q.length-1,i))])};
+const safe=(c,t)=>{const A=safe.a||(safe.a=[.03,.2,.42].map(g=>over(1.25,1.7,g,4.2).map(p=>[p[0]-1.7,p[1]]))),u=t%9.6,i=u/3.2|0,v=u%3.2,o=sideV(c,-2.35,2.95,2.35),{x,X,Q}=o,col=i===1?Y:RD;
+ guy(o,-2.05,'나',Y);guy(o,i===2?2.35-.85*Math.min(1,v/1.2):2.35,'상','#d5ded9',.6);
+ /* 네트 위 자 */[[0,.1,RD],[.1,.3,'#3fe58c'],[.3,.5,RD]].forEach(([a,b,k])=>{x.fillStyle=k;x.globalAlpha=.75;x.fillRect(X(0)-6,Q(1.524+b),12,(b-a)*o.m);x.globalAlpha=1});
+ let P=A[i];if(i===0){const n=P.findIndex(p=>p[0]>=-.04);P=P.slice(0,n).concat([...Array(18)].map((_,k)=>[-.1-k*.012,Math.max(.06,P[n][1]-.07-k*k*.006)]))}
+ if(i===2){const n=P.findIndex(p=>p[0]>=.85),q=P[n];P=P.slice(0,n+1);const z=[...Array(16)].map((_,k)=>[q[0]-(k+1)*.2,q[1]-(k+1)*.05]);P=P.concat(z);if(v>1)ln(x,[[X(1.4),Q(1.32)],[X(.9),Q(q[1]+.02)]],'#d5ded9',5)}
+ trail(o,P,Math.floor(P.length*Math.max(0,Math.min(1,(v-.35)/1.7))),col);
+ tag(x,['네트 위 5cm','네트 위 20cm','네트 위 40cm'][i],X(0),Q(2.2),col,19);
+ cap(['5cm를 노리면 자주 걸려요','20cm는 안 걸리고 맞기도 어려워요','40cm는 상대가 눌러 쳐요'][i],col)};
+const soon=(c,t,late)=>{const V0=soon.s||(soon.s=flyTo(32.4,26,1.1).map(p=>[2.1-p[0],p[1]])),K=late?1:0,z=late?.95:1.34,n=V0.findIndex(p=>p[0]<-.5&&p[1]<=z),h=V0[n],A=(soon.a||(soon.a=[]))[K]||(soon.a[K]=over(z,-h[0],.2,-h[0]+2.6).map(p=>[h[0]+p[0],p[1]])),u=t%4.4*60,o=sideV(c,-4.6,3.4,2.8,4),{x,X,Q}=o,i=Math.floor(u-20),col=late?RD:Y,f=i<n?0:1;
+ guy(o,h[0]-.75,'나',Y);guy(o,2.35,'상','#d5ded9',.55);const w=[h[0]-.32,z-(late?.1:.16)];ln(x,[[X(h[0]-.72),Q(1.2)],[X(w[0]),Q(w[1])]],SKN,.1*o.m);ln(x,[[X(w[0]),Q(w[1])],[X(h[0]-.05),Q(z-.17)]],'#dfe9ff',3);ln(x,[[X(h[0]-.05),Q(z-.15)],[X(h[0]-(late?.13:.05)),Q(z+.13)]],'#ff6b57',5);
+ x.setLineDash([3,5]);ln(x,V0.slice(0,n+1).map(p=>[X(p[0]),Q(p[1])]),'rgba(255,255,255,.4)',2);x.setLineDash([]);
+ if(f)trail(o,A,Math.min(A.length-1,i-n),col);else ball(x,X(V0[Math.max(0,i)][0]),Q(V0[Math.max(0,i)][1]));};
+const LAB=m=>(onSite()?'':SITE)+'lift/?m='+m+'&h='+hand;
 /* 복식 카드: 제목 → [왜, 짝에게 할 말] */
 const WY={
  '앞사람은 반 발 뒤에':['붙어 있으면 빠른 공을 못 봐요','“앞은 내가!”'],
@@ -425,7 +464,7 @@ const WY={
 const GR=[...new Set(C.map(c=>c.k))];
 {let v='';try{v=localStorage.getItem('kokPic')||''}catch(e){}const n=C.findIndex(c=>c.t===v);if(n>0)at=n}
 const show=i=>{at=(i+C.length)%C.length;t=0;const c=C[at],mine=C.map((q,j)=>j).filter(j=>C[j].k===c.k);save('kokPic',c.t);$('stage').innerHTML='<div id="pc_cap"></div>';c.m();$('kind').textContent=`${c.k} ${mine.indexOf(at)+1}/${mine.length}`;$('ttl').textContent=c.t;
- $('txt').innerHTML=c.x.map((s,j)=>`<li><b>${j+1}</b><span>${s}</span></li>`).join('');const wy=WY[c.t];$('why').hidden=!wy;$('why').parentNode.classList.toggle('why',!!wy);$('why').innerHTML=wy?`<b>왜</b><span>${wy[0]}</span><b>짝에게</b><span>${wy[1]}</span>`:'';$('try').innerHTML=`<b>해 보기</b> ${c.y}`;$('link').style.display=c.v?'':'none';if(c.v)$('link').href=c.v;
+ $('txt').innerHTML=c.x.map((s,j)=>`<li><b>${j+1}</b><span>${s}</span></li>`).join('');const wy=WY[c.t];$('why').hidden=!wy;$('why').parentNode.classList.toggle('why',!!wy);$('why').innerHTML=wy?`<b>왜</b><span>${wy[0]}</span><b>짝에게</b><span>${wy[1]}</span>`:'';$('try').innerHTML=`<b>해 보기</b> ${c.y}`;{const l=$('link'),b=c.lab!=null;l.style.display=c.v||b?'':'none';l.href=b?LAB(c.lab):c.v||'#';l.target=b&&onSite()?'_self':'_blank';l.textContent=b?'쳐 보기':'영상';l.setAttribute('aria-label',b?'안 뜨게, 어디로 칠까 열기':'이 장면 영상으로 보기')}
  $('dots').innerHTML=mine.map((j,n)=>`<button data-i="${j}" aria-label="${n+1}. ${C[j].t}" class="${j===at?'on':''}"><i></i></button>`).join('');
  $('tabs').innerHTML=GR.map(g=>`<button data-i="${C.findIndex(q=>q.k===g)}" class="${g===c.k?'on':''}" aria-pressed="${g===c.k}">${g.replace(' ','<br>')}</button>`).join('');c.d(0)};
 $('prev').onclick=()=>show(at-1);$('next').onclick=()=>show(at+1);$('tabs').onclick=$('dots').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};
