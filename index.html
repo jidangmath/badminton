@@ -400,6 +400,7 @@ nav button{font-size:11.5px}
 /* 빠르기 버튼: 세 화면이 같은 모양 */
 button.kokSp{font-size:14.5px;font-weight:800;letter-spacing:-.6px;line-height:1.2;white-space:nowrap}.kokSp small,#pc_top .kokSp small{display:block;font-size:12px;font-weight:600;color:var(--sub);letter-spacing:-.2px}.kokSp.slow{color:var(--ac)}
 #pc_stage{flex:1;min-height:170px;position:relative;background:var(--card);border-radius:18px;overflow:hidden}#pc_stage canvas{position:absolute;display:block}#pc_stage .half{position:absolute;top:34px;bottom:0;width:50%;overflow:hidden}
+#pc_stage .row2{position:absolute;left:0;width:100%;height:50%;overflow:hidden}#pc_stage .row2+.row2{border-top:2px solid var(--bg)}#pc_stage .row2 canvas{left:0;top:0;width:100%;height:100%}.row2 p{position:absolute;left:12px;top:8px;margin:0;line-height:1.25;pointer-events:none}.row2.rt p{left:auto;right:12px;text-align:right}.row2 b{display:block;font-size:16px}.row2 small,#pc_cap small{font-size:12px;font-weight:600;color:var(--sub)}
 #pc_hand{position:absolute;left:8px;bottom:8px;width:34%;max-width:140px}#pc_cap{position:absolute;left:0;right:0;top:9px;text-align:center;font-weight:800;font-size:16px;pointer-events:none}
 #pc_txt{margin:0 auto;padding:0;list-style:none;display:grid;gap:5px}#pc_txt li{display:flex;gap:9px;align-items:baseline;font-size:16px}#pc_txt span,#pc_try{word-break:keep-all;min-width:0}
 #pc_txt b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--card2);color:var(--ac);font-size:13px;line-height:22px;text-align:center}
@@ -2950,6 +2951,74 @@ const ret=(c,t)=>{const S=hand==='L'?RT:RTR,D=plan(S).dur,v0=t%(D+7.6),u=v0<D?in
  if(!bad){x.fillStyle='rgba(255,210,63,.4)';x.fillRect(X(5.2),G-2,.8*m,8)}
  x.setLineDash([3,5]);ln(x,P.map(p=>[X(p[0]),Q(p[1])]),'rgba(255,255,255,.4)',2);x.setLineDash([]);if(n)ln(x,P.slice(0,n+1).map(p=>[X(p[0]),Q(p[1])]),col,3);ball(x,X(P[n][0]),Q(P[n][1]));
  txt(bad?'시속 65km':'시속 45~50km',X(3.3),Q(2.45),col,15);cap(bad?'더 세게 치면 뒷사람까지 가요':'절반 힘으로 밀면 짧고 낮게 떨어져요',col)};
+/* ---- 맞는 순간: 라켓 면과 콕을 크게 본 그림 ----
+   각도는 도, 앞(네트 쪽)이 0, 위가 90. HIT 표: o 맞는 자리, i 콕이 오는 방향, vi 오는 거리, n 면이 보는 쪽, m 스윙 방향, sp 스윙 크기, fo 치고 나서 더 가는 거리,
+   out 콕이 나가는 방향, vo 나가는 거리, g 떨어지는 정도, turn 구르는 바퀴(헤어핀), roll 제자리 돌기, sh 손잡이가 붙는 쪽(1, -1, 없으면 0), r 결과 글, net [네트 자리, 네트 위 높이]
+   콕은 맞은 뒤 뒤집혀 코르크가 앞이 된다(Cohen 외 2015: 닿는 시간 약 1/1000초, 뒤집힘 약 0.02초, 0.13초쯤 뒤 똑바로) */
+/* 작은 폰에서도 글자가 작아지지 않게 */
+const wz=(x,z)=>z*Math.max(1,190*x.hh/100/x.canvas.clientHeight);
+const D2=a=>[Math.cos(a*Math.PI/180),-Math.sin(a*Math.PI/180)];
+const birdie=(x,a,b,g,roll=0,al=1)=>{x.save();x.globalAlpha*=al;x.translate(a,b);x.rotate(-g*Math.PI/180);x.lineJoin='round';
+ x.beginPath();x.moveTo(-7,-8);x.lineTo(-46,-20);for(let i=0;i<5;i++)x.quadraticCurveTo(-52,-16+i*8,-46,-12+i*8);x.lineTo(-7,8);x.closePath();x.fillStyle='#f4f8f5';x.fill();x.strokeStyle=INK;x.lineWidth=2;x.stroke();
+ for(let i=0;i<10;i++){const p=i*Math.PI/5+roll;if(Math.cos(p)>.05)ln(x,[[-8,7*Math.sin(p)],[-45,18*Math.sin(p)]],'#9fb5a8',1.3)}ln(x,[[-20,-11],[-20,11]],'#9fb5a8',1.2);ln(x,[[-29,-14],[-29,14]],'#9fb5a8',1.2);
+ x.beginPath();x.moveTo(-7,-9);x.lineTo(0,-9);x.arc(0,0,9,-Math.PI/2,Math.PI/2);x.lineTo(-7,9);x.closePath();x.fillStyle='#fff';x.fill();x.strokeStyle=INK;x.lineWidth=2;x.stroke();x.fillStyle='#ff4f2e';x.fillRect(-7,-8.5,4,17);x.restore()};
+const edge=(x,a,b,n,sh,bend)=>{x.save();x.translate(a,b);x.rotate(-n*Math.PI/180);if(sh){const h=sh<0?74:92;ol2(x,[[0,sh*46],[0,sh*h]],'#dfe9ff',4);ol2(x,[[0,sh*h],[0,sh*h+sh*(sh<0?36:58)]],W,9)}
+ x.beginPath();x.ellipse(0,0,6,45,0,0,7);x.strokeStyle=INK;x.lineWidth=8;x.stroke();x.fillStyle='#24513d';x.fill();x.strokeStyle='#ff6b57';x.lineWidth=4;x.stroke();x.beginPath();x.moveTo(0,-42);x.quadraticCurveTo(-bend*2,0,0,42);x.strokeStyle=W;x.lineWidth=2;x.stroke();x.restore()};
+const ar2=(x,a,b,g,l,col)=>{arrow(x,a,b,(90-g)*Math.PI/180,l,INK,8);arrow(x,a,b,(90-g)*Math.PI/180,l,col,4)};
+const meshNet=(x,a,top)=>{for(let y=top+14;y<x.hh;y+=11)ln(x,[[a-3,y],[a+3,y]],'rgba(255,255,255,.4)',1);netAt(x,a,top,x.hh+4)};
+/* 한 바퀴 5.2초: 다가옴 1.2, 맞는 순간 멈춤 1.2, 날아감 2.8 */
+const HT=u=>{u%=5.2;return u<1.2?u/1.2-1:u<2.4?0:(u-2.4)/2};
+/* 맞는 순간에는 가까이 당겨 본다 */
+const near=(x,a,b,u)=>{u%=5.2;const z=1+.32*ease(Math.max(0,Math.min(1,(u-.95)/.3,(2.7-u)/.35)));x.translate(a,b);x.scale(z,z);x.translate(-a,-b)};
+const hit=(c,S,u)=>{const x=pad(c),q=HT(u),fz=q===0,[ox,oy]=S.o;x.save();x.translate(Math.max(0,x.hw-100)*-.5+(x.hw>130?26:0),0);near(x,ox,oy,u);const N=D2(S.n),M=D2(S.m),I=D2(S.i),O=D2(S.out);
+ if(S.back)S.back(x,q);if(S.net)meshNet(x,...S.net);
+ /* 라켓 */const k=q<0?-S.sp*Math.pow(-q,1.35):S.fo*(1-Math.exp(-5*q)),rx=ox-N[0]*10+M[0]*k,ry=oy-N[1]*10+M[1]*k;
+ /* 콕 */let a=ox,b=oy,g=S.i,roll=0;
+ if(q<=0){a+=I[0]*S.vi*q;b+=I[1]*S.vi*q}
+ else{const s=S.vo*(1-Math.exp(-1.1*q))/1.1;a+=O[0]*s;b+=O[1]*s+S.g*q*q;roll=(S.roll||0)*q;
+  if(S.turn)g=S.i-360*S.turn*(1-Math.pow(1-Math.min(1,q/1.3),1.7));
+  else{const w=Math.PI/2/Math.max(.22,-Math.log(1-Math.min(.75,58/S.vo))/1.1),vx=O[0]*S.vo*Math.exp(-1.1*q),vy=O[1]*S.vo*Math.exp(-1.1*q)+2*S.g*q,dir=Math.atan2(-vy,vx)*180/Math.PI;let d=((S.i-S.out)%360+540)%360-180;g=dir+d*Math.cos(w*q)*Math.exp(-w*.5*q)}}
+ if(q>0){x.setLineDash([3,5]);ln(x,[...Array(13)].map((_,i)=>{const p=q*i/12,s=S.vo*(1-Math.exp(-1.1*p))/1.1;return[ox+O[0]*s,oy+O[1]*s+S.g*p*p]}),'rgba(255,255,255,.5)',2);x.setLineDash([])}
+ if(S.hand&&q<=0){ol2(x,[[ox-I[0]*52+34,oy-I[1]*52-26],[ox-I[0]*46+4,oy-I[1]*46-3]],SKN,9)}
+ const rk=()=>edge(x,rx,ry,S.n,S.sh||0,fz&&!S.soft?3:0);if(S.front&&q>.55){birdie(x,a,b,g,roll);S.front(x);rk()}else{rk();birdie(x,a,b,g,roll)}
+ if(fz){const px=ox-N[0]*9,py=oy-N[1]*9;x.strokeStyle=Y;x.lineWidth=3;x.beginPath();x.arc(px,py,14+3*Math.sin(u*9),0,7);x.stroke();
+  const e=S.yl||-36*(S.sh||1),T=D2(S.n+90),sx=rx-T[0]*e,sy=ry-T[1]*e;ar2(x,sx+N[0]*9,sy+N[1]*9,S.n,30,Y);word(x,'면',sx+N[0]*54,sy+N[1]*54,Y,wz(x,15));
+  if(S.sa){const p=rx+S.sa[0],z=ry+S.sa[1];ar2(x,p,z,S.m,38,B);word(x,'스윙',p+S.sa[2],z+S.sa[3],B,wz(x,14))}else if(S.sp>8){const L=S.sp>50?40:22,z=S.bs||13;ar2(x,rx-M[0]*(z+L),ry-M[1]*(z+L),S.m,L,B);word(x,'스윙',rx-M[0]*(z+L+3+wz(x,14))+(S.wx||0),ry-M[1]*(z+L+3+wz(x,14))+(S.wy||0),B,wz(x,14))}}
+ x.restore();if(q>.25)word(x,S.r,S.front?0:x.hw*.5,x.hh-13,S.c||Y,wz(x,15))};
+/* 탁구: 숙인 면으로 쓸어 올리면 공이 앞으로 구르며 휘어 떨어진다 */
+const pong=(c,u)=>{const x=pad(c),q=HT(u),ox=-32,oy=14;x.save();x.translate(Math.max(0,x.hw-100)*-.5+(x.hw>130?26:0),0);near(x,ox,oy,u);const n=-24,N=D2(n),M=D2(58),k=q<0?-74*Math.pow(-q,1.35):56*(1-Math.exp(-5*q)),rx=ox-N[0]*15+M[0]*k,ry=oy-N[1]*15+M[1]*k;let a=ox,b=oy,r=0;
+ const P=p=>[ox+190*p,oy-96*p+94*p*p];if(q<0){a-=130*q;b+=12*q}else if(q>0){[a,b]=P(q);r=q*17;x.setLineDash([3,5]);ln(x,[...Array(13)].map((_,i)=>P(q*i/12)),'rgba(255,255,255,.5)',2);x.setLineDash([])}
+ x.save();x.translate(rx,ry);x.rotate(-n*Math.PI/180);ol2(x,[[-2,30],[-2,56]],'#c79a64',9);ol2(x,[[-2,-32],[-2,32]],'#d8443a',8);x.restore();
+ x.save();x.translate(a,b);x.rotate(r);x.beginPath();x.arc(0,0,12,0,7);x.fillStyle='#ff9f43';x.fill();x.strokeStyle=INK;x.lineWidth=2;x.stroke();ln(x,[[-8,-4],[8,-4]],W,2.5);x.restore();
+ if(q>0){x.save();x.translate(a,b);x.strokeStyle=B;x.lineWidth=3;x.beginPath();x.arc(0,0,20,-2.4,-.5);x.stroke();const t=-.5;ln(x,[[20*Math.cos(t)-9,20*Math.sin(t)-3],[20*Math.cos(t),20*Math.sin(t)],[20*Math.cos(t)+2,20*Math.sin(t)-10]],B,3);x.restore()}
+ if(q===0){ar2(x,rx-M[0]*62-14,ry-M[1]*62,58,40,B);word(x,'쓸어 올리기',rx+56,ry+40,B,wz(x,14))}
+ x.restore();if(q>.25)word(x,'돌면서 휘어 떨어져요',x.hw*.5,x.hh-13,B,wz(x,14))};
+const flip=(c,u)=>{const x=pad(c),q=HT(u),p=q>0?Math.min(1,q/1.15):0,f=s=>s<.5?180*Math.cos(Math.PI*s):-45*Math.sin(4*Math.PI*(s-.5))*(2-2*s)**1.5,at=s=>[-60+134*s,8-8*s];
+ edge(x,-70+(q<0?-70*Math.pow(-q,1.35):14*(1-Math.exp(-5*q))),8,0,1,q===0?3:0);const bd=(s,g,al)=>{const[a,b]=at(s);x.save();x.translate(a,b);x.scale(.86,.86);birdie(x,0,0,g,0,al);x.restore()};
+ [[0,'맞는 순간','0초',180],[.5,'뒤집혔어요','0.02초',0],[1,'똑바로','0.13초',0]].forEach(([s,w,t,g],i)=>{if(q<0||p<s)return;if(p>s+.14)bd(s,g,.32);const a=[-58,7,68][i];word(x,t,a,-60,Y,17);word(x,w,a,-43,W,12)});
+ if(q>0){x.setLineDash([3,5]);ln(x,[at(0),at(p)],'rgba(255,255,255,.5)',2);x.setLineDash([])}
+ if(q<0){x.save();x.translate(-60-q*140,8+q*20);x.scale(.86,.86);birdie(x,0,0,180);x.restore()}else bd(p,f(p),1);
+ cap(q<0?'코르크가 라켓 쪽으로 와요':q===0?'탁! 코르크를 맞혀요':p<.5?'깃털이 앞이라 휙 뒤집혀요':'이제 코르크가 앞이에요',q===0?Y:W)};
+/* 헤어핀은 내 뒤에서 본 모습: 네트가 콕 너머에 있다. 정점을 지나면 콕은 네트 뒤로 */
+const NTY=-12,band=(x,al)=>{x.save();x.globalAlpha=al;x.fillStyle='#1d4733';x.fillRect(-x.hw,NTY,2*x.hw,x.hh-NTY);for(let i=-20;i<21;i++)ln(x,[[i*11,NTY],[i*11,x.hh]],'rgba(255,255,255,.22)',1);for(let y=NTY+11;y<x.hh;y+=11)ln(x,[[-x.hw,y],[x.hw,y]],'rgba(255,255,255,.22)',1);x.globalAlpha=1;ln(x,[[-x.hw,NTY],[x.hw,NTY]],W,7);x.restore()};
+const HAIR={i:-90,vi:120,n:90,out:90,vo:330,g:158,sh:1,yl:-28,o:[0,40],back:x=>band(x,1),front:x=>band(x,.72)};
+const kNet=a=>x=>{ln(x,[[a,-x.hh-30],[a,x.hh+30]],W,5);word(x,'네트',a+20,-x.hh+14,'#cfe0d6',wz(x,12))};
+const HIT={
+ drive:{o:[-32,14],i:183,vi:140,n:3,m:3,sp:70,fo:30,out:4,vo:400,g:3,sh:1,r:'곧고 빠르게'},
+ clear:{o:[-30,14],i:-118,vi:120,n:30,m:26,sp:80,fo:34,out:40,vo:330,g:4,sh:1,yl:34,r:'높고 멀리'},
+ smash:{o:[-14,-24],i:-118,vi:120,n:-16,m:-14,sp:84,fo:34,out:-20,vo:400,g:4,sh:1,yl:34,r:'빠르게 아래로'},
+ drop:{o:[-30,6],i:180,vi:120,n:0,m:0,sp:26,fo:10,out:0,vo:140,g:0,r:'느리게, 치는 쪽으로'},
+ cut:{o:[-26,26],i:180,vi:120,n:42,m:0,sp:90,fo:30,out:32,vo:175,g:0,roll:11,yl:-36,r:'느리게, 옆으로'},
+ hair:{...HAIR,m:90,sp:16,fo:8,turn:1,bs:18,soft:1,r:'살짝 넘어가요',c:B},
+ spin:{...HAIR,m:180,sp:70,fo:62,turn:3,sa:[24,24,-18,17],roll:4,soft:1,r:'구르며 넘어가요'},
+ tap:{o:[-34,0],i:180,vi:120,n:0,m:0,sp:34,fo:14,out:0,vo:330,g:0,back:kNet(34),r:'짧게 톡',c:B},
+ brush:{o:[8,0],i:180,vi:120,n:0,m:80,sp:84,fo:58,out:14,vo:330,g:0,sa:[-20,34,-24,-16],back:kNet(38),r:'네트 옆으로 쓸기'},
+ swing:{o:[-40,30],i:196,vi:150,n:22,m:22,sp:70,fo:34,out:46,vo:330,g:14,sh:-1,net:[34,-4],r:'높이 떠요',c:RD},
+ block:{o:[-40,30],i:196,vi:150,n:22,m:180,sp:0,fo:5,out:50,vo:235,g:78,sh:-1,net:[34,-4],r:'짧게 떨어져요'},
+ serve:{o:[-40,16],i:215,vi:0,n:18,m:12,sp:34,fo:26,out:30,vo:190,g:42,sh:-1,hand:1,net:[38,-4],r:'밀어서 낮게',c:B},
+ lift:{o:[-34,16],i:-112,vi:120,n:56,m:54,sp:80,fo:44,out:62,vo:330,g:4,sh:-1,r:'높고 멀리'}};
+/* 위아래로 나눈 두 칸: 왼쪽 위에 이름과 보는 자리 */
+const rows=(a,b,v='옆에서 본 모습',ca=B,cb=Y,up=0)=>[[a,ca],[b,cb]].map(([n,col],i)=>{const d=document.createElement('div');d.className='row2'+(up&&hand!=='L'?' rt':'');d.style.top=i*50+'%';d.innerHTML=`<canvas></canvas><p><b style="color:${col}">${n}</b><small>${v}</small></p>`;$('stage').append(d);return d.firstChild});
 const V=(id,s)=>`https://www.youtube.com/watch?v=${id}&t=${s}s`;
 const C=[
  {k:'그립',t:'맞는 순간에만 꽉',x:['평소에는 달걀 쥐듯 살살','손바닥은 조금 비우기','맞는 순간에 꽉, 바로 풀기'],y:'라켓을 살살 쥐고 “꽉, 풀고” 20번',v:V('6DFNK8gRpJY',107),
@@ -2978,6 +3047,22 @@ const C=[
  {k:'스윙',t:'빠른 공은 팔부터 뻗기',x:['몸보다 라켓이 먼저 나가기', '크게 휘두르지 않기', '몸 앞에서 짧게 맞히기'],y:'짝이 빠르게 던지면 막기 20번',v:V('jKCTS3RQB3w',404),
   m(){this.a=cv(FULL)},d(t){const F=FIG.blocksw,s=(t*.55)%F.d;me2(this.a,F,s);const h=F.sh.find(z=>z.to).hit;cap(s<h-.12?'팔을 앞으로 뻗기':s<h+.2?'몸 앞에서 짧게':'다시 준비',s>=h-.12&&s<h+.2?Y:W)}},
  {k:'스윙',t:'거리를 보고 라켓 각도 정하기',x:['가까우면 눕히고, 멀면 세우기','헤어핀은 튕기지 말고 옆으로 깎기','손목보다 손가락으로'],y:'콕을 네트 가까이, 멀리 던져 10번씩',v:V('5785XGFyHMY',128),m(){this.a=cv(FULL)},d(t){net(this.a,t)}},
+ {k:'맞는 순간',t:'드라이브는 안 감아요',x:['탁구는 공을 쓸어 회전을 줘요','배드민턴은 면으로 코르크를 똑바로','비껴 맞으면 힘이 새서 느려져요'],y:'벽에 “탁” 소리 나게 드라이브 30번',v:V('o1X9l8lASTg',0),
+  m(){[this.a,this.b]=rows('탁구: 감기','배드민턴: 똑바로')},d(t){pong(this.a,t);hit(this.b,HIT.drive,t)}},
+ {k:'맞는 순간',t:'콕은 맞자마자 뒤집혀요',x:['라켓에 닿는 시간은 약 0.001초','0.02초쯤이면 코르크가 앞으로','그래서 회전보다 면 방향이 중요해요'],y:'콕을 깃털 쪽부터 던져 뒤집히는 것 보기 10번',
+  m(){this.a=cv(FULL)},d(t){flip(this.a,t)}},
+ {k:'맞는 순간',t:'면 방향이 높이를 정해요',x:['둘 다 면으로 똑바로 맞히기','하이클리어는 면이 살짝 위로','스매시는 더 앞에서, 면이 아래로'],y:'맞는 자리에서 멈춰 면 방향 보기 10번씩',v:V('TpfJie_JAxg',0),
+  m(){[this.a,this.b]=rows('하이클리어','스매시')},d(t){hit(this.a,HIT.clear,t);hit(this.b,HIT.smash,t)}},
+ {k:'맞는 순간',t:'커트 드롭은 비껴 맞혀요',x:['보통 드롭은 면을 바로, 살살','커트는 빠른 스윙에 면만 비스듬히','힘이 새서 콕은 느리고 옆으로 가요'],y:'면 바로, 면 비스듬히 번갈아 10번씩',v:V('EPI9f21hpO4',0),
+  m(){[this.a,this.b]=rows('보통 드롭','커트 드롭','위에서 본 모습')},d(t){hit(this.a,HIT.drop,t);hit(this.b,HIT.cut,t)}},
+ {k:'맞는 순간',t:'스핀 헤어핀은 쓸어요',x:['보통 헤어핀은 살짝 받쳐 올리기','스핀은 코르크 밑을 옆으로 쓸기','콕이 구르면 상대가 바로 치기 어려워요'],y:'받치기 10번, 쓸기 10번',v:V('OArBBs_WjVs',0),
+  m(){[this.a,this.b]=halves();cap2('보통 헤어핀<br><small>내 뒤에서 본 모습</small>','스핀 헤어핀<br><small>내 뒤에서 본 모습</small>',B,Y)},d(t){hit(this.a,HIT.hair,t);hit(this.b,HIT.spin,t)}},
+ {k:'맞는 순간',t:'푸시는 짧게, 붙으면 쓸기',x:['조금 떨어진 콕은 짧게 톡','네트에 붙은 콕은 옆으로 쓸기','쓸면 라켓이 네트에 안 닿아요'],y:'네트 앞에서 톡 10번, 쓸기 10번',v:V('dGbgUaBVUBM',0),
+  m(){[this.a,this.b]=rows('네트에서 떨어지면','네트에 붙으면','위에서 본 모습')},d(t){hit(this.a,HIT.tap,t);hit(this.b,HIT.brush,t)}},
+ {k:'맞는 순간',t:'블록은 면만 대 주기',x:['스매시에는 이미 힘이 실려 있어요','휘두르지 말고 면만 대기','살살 쥐어야 짧게 떨어져요'],y:'짝이 빠르게 주면 면만 대기 20번',v:V('FkiwPDVRBVs',0),
+  m(){[this.a,this.b]=rows('✕ 휘두르기','○ 대 주기','옆에서 본 모습',RD,Y,1)},d(t){hit(this.a,HIT.swing,t);hit(this.b,HIT.block,t)}},
+ {k:'맞는 순간',t:'밑에서 칠 때도 똑바로',x:['숏서브는 짧게 밀기','언더클리어는 밑에서 위로 탁','서브는 코르크부터 맞히는 게 규칙'],y:'숏서브 10번, 언더클리어 10번',v:V('g7ICYRlPSt0',0),
+  m(){[this.a,this.b]=rows('숏서브','언더클리어','옆에서 본 모습',B,Y,1)},d(t){hit(this.a,HIT.serve,t);hit(this.b,HIT.lift,t)}},
  {k:'스텝',t:'상대가 칠 때 스플릿 스텝',x:['상대가 치기 직전에 살짝 뜨기','낮고 짧게, 높이 뛰지 않기','내려오면서 바로 바닥 차기'],y:'제자리에서 “톡, 가기” 좌우 10번씩',v:V('Qj0YJNzqS_s',19),
   m(){this.a=cv(FULL)},d(t){const s=(t*.62)%3.4,[w,h]=fit(this.a),u=s%1.7;ME.draw(this.a,FIG.splitr,s,w,h,hand==='L');cap(u<.14?'준비':u<.42?'살짝 뜨기':u<.7?'상대가 탁! 착지':u<1.3?'바로 차고 나가기':'돌아오기',u>=.42&&u<.7?Y:W)}},
  {k:'스텝',t:'출발은 눈이 먼저',x:['상대 라켓을 보기', '눈으로 먼저 방향 잡기', '그다음 발이 나가기'],y:'짝이 가리키는 쪽 보고 출발 10번',v:V('Qj0YJNzqS_s',58),
@@ -3057,7 +3142,7 @@ const WY={
 const GR=[...new Set(C.map(c=>c.k))];
 {let v='';try{v=localStorage.getItem('kokPic')||''}catch(e){}const n=C.findIndex(c=>c.t===v);if(n>0)at=n}
 const show=i=>{at=(i+C.length)%C.length;t=0;const c=C[at],mine=C.map((q,j)=>j).filter(j=>C[j].k===c.k);save('kokPic',c.t);$('stage').innerHTML='<div id="pc_cap"></div>';c.m();$('kind').textContent=`${c.k} ${mine.indexOf(at)+1}/${mine.length}`;$('ttl').textContent=c.t;
- $('txt').innerHTML=c.x.map((s,j)=>`<li><b>${j+1}</b><span>${s}</span></li>`).join('');const wy=WY[c.t];$('why').hidden=!wy;$('why').parentNode.classList.toggle('why',!!wy);$('why').innerHTML=wy?`<b>왜</b><span>${wy[0]}</span><b>짝에게</b><span>${wy[1]}</span>`:'';$('try').innerHTML=`<b>해 보기</b> ${c.y}`;$('link').href=c.v;
+ $('txt').innerHTML=c.x.map((s,j)=>`<li><b>${j+1}</b><span>${s}</span></li>`).join('');const wy=WY[c.t];$('why').hidden=!wy;$('why').parentNode.classList.toggle('why',!!wy);$('why').innerHTML=wy?`<b>왜</b><span>${wy[0]}</span><b>짝에게</b><span>${wy[1]}</span>`:'';$('try').innerHTML=`<b>해 보기</b> ${c.y}`;$('link').style.display=c.v?'':'none';if(c.v)$('link').href=c.v;
  $('dots').innerHTML=mine.map((j,n)=>`<button data-i="${j}" aria-label="${n+1}. ${C[j].t}" class="${j===at?'on':''}"><i></i></button>`).join('');
  $('tabs').innerHTML=GR.map(g=>`<button data-i="${C.findIndex(q=>q.k===g)}" class="${g===c.k?'on':''}" aria-pressed="${g===c.k}">${g.replace(' ','<br>')}</button>`).join('');c.d(0)};
 $('prev').onclick=()=>show(at-1);$('next').onclick=()=>show(at+1);$('tabs').onclick=$('dots').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};
