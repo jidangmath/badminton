@@ -27,11 +27,12 @@ function segNext(){
   if(s.t==='ready'){if(R.custom){R.end=Date.now()+3000;R.left=3;say((R.its.length>1?'고른 연습을 시작해요. ':'따라 하기. ')+R.its[0].n);}else if(R.stretch)say('스트레칭부터 해요. 천천히, 아프지 않게.');else {var co=coachLast();say('콕이랑 시작해요. 이번 주 목표는, '+block().goal+'.'+(co?' 코치님 말씀, '+co.t:''));}}
   else if(s.t==='step'){beep(1200);vib(120);say(s.ord?'순서 스텝 1분. 천천히, 정해진 순서로':s.set===1?'랜덤 스텝 '+s.of+'세트. 시작':s.set+'세트 시작');}
   else if(s.t==='do'){beep(880);vib(150);say(s.x.n+', '+s.x.min+'분. '+s.x.cue);}
-  else if(s.t==='breath'){beep(500);R.tip=TIPS[deck('kokT',TIPS.length)];say('숨 고르기. '+R.tip[1]+'. '+R.tip[2]);}
+  else if(s.t==='breath'){beep(500);R.tip=tipNext();say('숨 고르기. '+R.tip[1]+'. '+R.tip[2]);}
   else if(s.t==='rest'){beep(500);newQ();say('쉬는 시간이에요. '+R.q.sit+' '+R.q.ask);}
   draw();
 }
-function newQ(){var n=deck('kokQ',ISC.length),side=Math.random()<.5?'R':'L';var q=ISC[n](side);q.side=side;q.opts=q.opts.slice().sort(function(){return Math.random()-.5;});R.q=q;R.qa=-1;iPick=-1;}
+/* 초심은 규칙과 기본, 그 위는 규칙을 빼고 어려운 문제까지. 문제가 side를 정해 두면 그대로 쓴다 */
+function newQ(){var Q=ISC.map(function(f){return f('R');}),n=lvDeck('kokQ',lvPool(Q,function(x){return x.cat==='규칙';},function(x){return x.hard;})),side=Math.random()<.5?'R':'L';var q=ISC[n](side);q.side=q.side||side;q.opts=q.opts.slice().sort(function(){return Math.random()-.5;});R.q=q;R.qa=-1;iPick=-1;}
 function tick(){
   if(!R||R.pause)return;var now=Date.now(),s=seg();if(!s)return;
   var left=(R.end-now)/1000;
@@ -228,14 +229,14 @@ function sbSetup(){var inp=function(id,v){return '<input class="sbIn" id="'+id+'
   var h='<div class="sbTop"><button class="x" id="sbX" aria-label="닫기"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>점수판</b><span></span></div>';
   h+='<div class="card"><div class="lab" style="margin-top:0">우리 팀</div><div class="two">'+inp('sbA0',SBS.na[0])+inp('sbA1',SBS.na[1])+'</div><div class="lab">상대 팀</div><div class="two">'+inp('sbB0',SBS.nb[0])+inp('sbB1',SBS.nb[1])+'</div>';
   h+='<div class="lab">먼저 서브</div><div class="chips"><button class="chip'+(SBS.first==='a'?' on':'')+'" data-sbs="first:a">우리</button><button class="chip'+(SBS.first==='b'?' on':'')+'" data-sbs="first:b">상대</button></div><div class="muted" style="text-align:left;margin-top:6px">첫 칸에 적은 사람이 오른쪽 코트에서 시작해요.</div></div>';
-  h+='<div class="card">'+num('to','몇 점 경기',[25,21,15])+num('ch','코트 체인지',[13,11,8,0])+num('du','듀스 시작',[24,20,14])+num('cap','최대 점수',[0,30,29])+'</div>';
+  h+='<div class="card">'+num('to','몇 점 경기',[25,21,15])+num('ch','코트 체인지',[13,11,8,0])+num('du','듀스 시작',[24,20,14])+num('cap','최대 점수',[0,30,21])+'</div>';
   h+='<button class="big" id="sbGo">'+ic('play')+'경기 시작</button>';
   $('sbBody').innerHTML=h;$('sbBody').classList.remove('sbPlay');SB=null;}
 function sbReadNames(){['sbA0','sbA1','sbB0','sbB1'].forEach(function(id,i){var e=$(id);if(!e)return;var v=e.value.trim()||(i<2?['나','짝'][i]:['상대1','상대2'][i-2]);if(i<2)SBS.na[i]=v;else SBS.nb[i-2]=v;});lsSet('kokSB',SBS);}
 function sbEnd(){var w=SB.over,min=Math.max(1,Math.round((Date.now()-SB.t0)/60000));
   var g={d:dkey(new Date()),a:SB.a,b:SB.b,na:SBS.na.slice(),nb:SBS.nb.slice(),min:min,why:SB.why.slice(),to:SBS.to};
   var G=lsGet('kokGames',[]);G.unshift(g);lsSet('kokGames',G.slice(0,200));
-  var h='<div class="sbTop"><span></span><b>경기 끝</b><span></span></div><div style="text-align:center;margin:10px 0;display:flex;flex-direction:column;align-items:center">'+kok(90)+'<div class="rName">'+(w==='a'?'우리 승리!':'다음엔 이겨요')+'</div><div class="sbFin">'+SB.a+' : '+SB.b+'</div><div class="muted">'+min+'분 · 도구 탭에 저장했어요</div></div>';
+  var h='<div class="sbTop"><span></span><b>경기 끝</b><span></span></div><div style="text-align:center;margin:10px 0;display:flex;flex-direction:column;align-items:center">'+kok(90)+'<div class="rName">'+(w==='a'?'우리 승리!':'다음엔 이겨요')+'</div><div class="sbFin">'+SB.a+' : '+SB.b+'</div><div class="muted">'+min+'분 · 경기 탭에 저장했어요</div></div>';
   if(g.why.length)h+=whySum(g.why);
   h+='<div class="two"><button class="big" style="background:var(--card2);color:#fff" id="sbBack">되돌리기</button><button class="big" style="background:var(--ac);color:#1a1a1a" id="sbN">새 경기</button></div>';
   $('sbBody').innerHTML=h;$('sbBody').classList.remove('sbPlay');}
@@ -244,7 +245,9 @@ function whySum(W){var c={a:{},b:{}};W.forEach(function(x){c[x[0]][x[1]]=(c[x[0]
   return '<div class="card">'+part('a','우리가 점수를 얻은 방법')+part('b','우리가 점수를 잃은 이유')+'</div>';}
 $('sbBody').onclick=function(e){var b=hb(e);if(!b)return;var p=b.getAttribute('data-sbp'),w=b.getAttribute('data-sbw'),s=b.getAttribute('data-sbs');
   if(b.id==='sbX'){sbRot(false);if(SB&&!SB.over&&SB.hist.length&&!b.getAttribute('data-c')){b.setAttribute('data-c','1');b.style.background='var(--warn)';setTimeout(function(){b.removeAttribute('data-c');b.style.background='';},2000);return;}$('sb').classList.remove('on');wake(false);SB=null;rTool();return;}
-  if(s){var q=s.split(':');sbReadNames();SBS[q[0]]=q[0]==='first'?q[1]:+q[1];lsSet('kokSB',SBS);sbSetup();return;}
+  if(s){var q=s.split(':');sbReadNames();SBS[q[0]]=q[0]==='first'?q[1]:+q[1];
+    /* 몇 점 경기인지 고르면 나머지도 그 점수에 맞춘다. 15점은 2027년 국제 규칙 */
+    var pre=q[0]==='to'&&{25:[13,24,0],21:[11,20,30],15:[8,14,21]}[SBS.to];if(pre){SBS.ch=pre[0];SBS.du=pre[1];SBS.cap=pre[2];}lsSet('kokSB',SBS);sbSetup();return;}
   if(b.id==='sbGo'){sbReadNames();sbNew();wake(true);say('경기 시작. '+sbServer()+' 서브');sbDraw();return;}
   if(!SB)return;
   if(p){sbPoint(p);return;}

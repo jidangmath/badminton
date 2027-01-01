@@ -325,7 +325,7 @@ function fvClick(e){var b=e.target.closest('button');if(!b||!FV)return;var v;if(
 function fvTick(cv,dt){if(!FV)return;var F=FV.F,s=FV.s;if(FV.m!=='still')ME.tick(F,s,dt,FV.m==='slow');ME.draw(cv,F,s.t,cv.clientWidth,cv.clientHeight,FV.l,{still:FV.m==='still'||s.hold>0});
   var i=FV.m==='still'?FV.i:ME.stepAt(F,s.t),id=FV.m+i;if(id===FV.id)return;FV.id=id;[].forEach.call(document.querySelectorAll('#fv [data-fs]'),function(b,j){b.classList.toggle('on',j===i);});
   $('fvM').textContent={slow:'천천히',play:'보통',still:'멈춤'}[FV.m];$('fvM').className=FV.m==='play'?'':'y';$('fvN').textContent=FV.m==='play'?'그림을 누르면 천천히':F.S[i][0];$('fvD').textContent=FV.m==='play'?'숫자를 누르면 그 순간에 멈춰요':F.S[i][1];}
-var DV={'그립 바꾸기':['grip'],'그립 전환':['grip'],'오버헤드 빈 스윙':['clearsw'],'하이클리어 빈 스윙':['clearsw'],'셔틀 튕기기':['bounce'],'뒤로 가기 스텝':['backstep'],'숏서브 동작':['ssv'],'네트 앞 런지':['netlunge'],'스플릿 스텝':['split'],'드라이브 빈 스윙':['drivesw'],'스플릿 반응':['splitr'],'하이클리어 → 드롭 빈 스윙':['cdsw'],'리시브 푸시 동작':['pushsw'],'스매시 빈 스윙':['smashsw'],'수비 블록 동작':['blocksw'],'랜덤 스텝':['fall'],
+var DV={'그립 바꾸기':['grip'],'그립 전환':['grip'],'오버헤드 빈 스윙':['clearsw'],'하이클리어 빈 스윙':['clearsw'],'셔틀 튕기기':['bounce'],'뒤로 가기 스텝':['backstep'],'숏서브 동작':['ssv'],'네트 앞 런지':['netlunge'],'스플릿 스텝':['split'],'드라이브 빈 스윙':['drivesw'],'스플릿 반응':['splitr'],'하이클리어 → 드롭 빈 스윙':['cdsw'],'리시브 푸시 동작':['pushsw'],'스매시 빈 스윙':['smashsw'],'백핸드 드라이브 빈 스윙':['bhdrive'],'라운드 더 헤드 빈 스윙':['rth'],'백핸드 클리어 빈 스윙':['bhclear'],'수비 블록 동작':['blocksw'],'랜덤 스텝':['fall'],
  '하이클리어 반코트':['clearsw','clear'],'숏서브':['ssv','serve'],'게임':['','game'],'하이클리어 주고받기':['clearsw','clear'],'드롭 맛보기':['dropsw','drop'],'서브와 리시브':[['ssv','pushsw'],'sr'],'헤어핀 주고받기':['netlunge','net'],'드라이브':['drivesw','drive'],'둘이서 자리 바꾸기':['','rot'],'하이클리어와 드롭 섞기':['cdsw','mix'],'스텝 피딩':['fall','feed'],'3구까지만':[['ssv','pushsw'],'three'],'스매시와 블록':[['smashsw','blocksw'],'smb'],'드라이브 공방':['drivesw','drive2']};
 /* 몸풀기는 안내 글에 적힌 샷을 읽어 그림을 고른다. 글만 고쳐도 그림이 따라온다 */
 var WARM={'헤어핀':['netlunge','net'],'하이클리어':['clearsw','clear'],'드라이브':['drivesw','drive'],'드롭':['dropsw','drop']};
@@ -348,5 +348,5 @@ function visHtml(x){var v=dvOf(x);if(!v)return '';var h='';
 
 /* 배우기의 기초 기술·스텝 카드에도 맞는 동작 그림 */
 var CARDFIG={tech:{'포핸드 그립':'grip','백핸드 그립':'grip','준비 자세':'ready','하이클리어':'clearsw','드롭':'dropsw','스매시':'smashsw','숏서브':'ssv','롱서브':'lserve','헤어핀':'netlunge','푸시':'pushsw','드라이브':'drivesw','블록':'blocksw','언더클리어':'liftsw','백핸드 클리어':'bhclear','라운드 더 헤드':'rth','백핸드 드라이브':'bhdrive','점프 스매시':'jumpsm'},
- feet:{'스플릿 스텝':'split','앞으로 런지':'ffront','뒤로 가는 스텝':'fback','사이드 스텝':'fside','체이스 스텝':'shuffle','앱 랜덤 스텝 활용':'fall','라운드 더 헤드':'rth','시저스 점프':'scissor','쉐도우 6방향':'fall','점프 착지 후 첫발':'splitr'}};
+ feet:{'스플릿 스텝':'split','앞으로 런지':'ffront','뒤로 가는 스텝':'fback','사이드 스텝':'fside','샤세 스텝':'shuffle','앱 랜덤 스텝 활용':'fall','라운드 더 헤드':'rth','시저스 점프':'scissor','쉐도우 6방향':'fall','점프 착지 후 첫발':'splitr'}};
 LIB.forEach(function(c){var m=CARDFIG[c.id];if(m)c.it.forEach(function(x){if(!x[7]&&m[x[1]])x[7]=m[x[1]];});});
