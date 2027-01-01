@@ -3,7 +3,7 @@
    오늘 화면의 '8주 계획'에서 연다. 다른 주를 고르면 앱을 다시 열 때까지만 그 주를 보여 준다(VW는 part2) */
 var PG={tab:'wk',w:-1,pl:'home',on:[]};
 /* 고를 수 있는 연습: 내 급수 계획을 앞에 두고, 같은 이름은 한 번만. [묶음 이름, 그 묶음의 영상 주제] */
-var PKG=[['그립 · 스윙',['grip','clear','drop','smash']],['스텝',['footwork','split']],['서브 · 네트 앞',['serve','receive','net']],['드라이브 · 수비 · 복식',['drive','block','rotation','tactics']]];
+var PKG=[['그립 · 스윙',['grip','clear','drop','smash','backhand','backclear']],['스텝',['footwork','split']],['서브 · 네트 앞',['serve','receive','net']],['드라이브 · 수비 · 복식',['drive','block','rotation','tactics']]];
 function pkAll(pl){var k0=planKey(),seen={},r=[];[k0].concat(['B','D','C'].filter(function(k){return k!==k0;})).forEach(function(k){PLAN[k].forEach(function(b){b[pl].forEach(function(it){
     if(it[0]==='step'||it[2]==='몸풀기'||it[2]==='게임'||seen[it[2]])return;seen[it[2]]=1;r.push({k:'do',ic:it[1],n:it[2],min:it[3],cue:it[4],v:it[5]});});});});
   r.push({k:'step',ic:'step',n:'랜덤 스텝',ord:false,sec:stepSec(false),min:Math.round(stepSec(false)/60),cue:'켜진 칸으로 가서 치고 가운데로',v:'footwork'});return r;}
