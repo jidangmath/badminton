@@ -89,6 +89,7 @@ $('vLearn').onclick=$('vPrac').onclick=function(e){var b=hb(e);if(!b||pracClick(
   var lf=b.getAttribute('data-lvf');if(lf!==null){libLv=lf;rLearn();return;}
   if(b.id==='lbBack'){libCat=null;rLearn();return;}
   if(b.id==='lbFind'){libCat='?';rLearn();var q=$('lbQ');if(q)q.focus();return;}
+  if(b.id==='lbReal'){gmGo('real/?h='+(me().hand==='L'?'L':'R'));return;}
   if(b.id==='lbGap'){GAP.open();return;}
   if(b.id==='lbPic'){PIC.open();return;}
   if(b.id==='lbSec'){secOpen();return;}

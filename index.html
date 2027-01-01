@@ -304,7 +304,7 @@ nav button{font-size:11.5px}
 .lbDay{margin-top:10px;padding:10px 13px}.lbDay>span:last-child{min-width:0}.lbDay b,.lbDay span.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbDay span.t{display:block}
 @media (max-height:700px){#vLearn>.lbDay{padding:5px 12px;margin-top:6px!important}.lbDay .ic{width:30px!important;height:30px!important}.lbDay span.t{display:none}.lbDay b{font-size:14.5px}#vLearn>.lab{margin-top:6px!important}}
 .tile{position:relative}.tile span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-@media (max-height:620px) and (orientation:portrait){#vLearn .tile .ic{position:absolute;right:9px;top:7px}#vLearn .lbTools button{min-height:38px}}
+@media (max-height:670px) and (orientation:portrait){#vLearn .tile .ic{position:absolute;right:9px;top:7px}#vLearn .lbTools button{min-height:38px}}
 /* gate */
 #gate{align-items:center;justify-content:center;gap:14px;text-align:center}
 #gBox{width:100%;max-width:330px;display:flex;flex-direction:column;gap:14px;align-items:stretch}
@@ -372,7 +372,7 @@ nav button{font-size:11.5px}
 .gtL.many>div{padding:6px 0}.gtL.many span{line-height:1.3}
 .gtL small{display:block;font-size:12.5px;font-weight:500;color:var(--sub)}
 .lbGap{grid-template-columns:repeat(3,minmax(0,1fr))}.lbGap button{color:var(--ac);padding:9px 2px;white-space:nowrap;letter-spacing:-.4px}
-.lbTop{display:flex;gap:6px}.lbTop .ico{width:15px;height:15px}.lbTwo{grid-template-columns:1fr 1fr}.lbTwo button{color:var(--ac);min-height:42px}#vLearn .lbGap button{min-height:42px}
+.lbReal{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:0 14px;border-radius:14px;background:var(--card);color:var(--ac);font-size:16px;letter-spacing:-.5px}.lbReal .ico{width:18px;height:18px}.lbReal b{flex:1;text-align:left}.lbReal span{font-size:13px;color:var(--sub)}#vLearn>.lbReal:nth-child(n){margin-top:7px}#vLearn>.lab{margin-top:8px}#vLearn .tiles .tile{padding-top:8px;padding-bottom:8px;min-height:0}#vLearn>.tiles{gap:6px}.lbTop{display:flex;gap:6px}.lbTop .ico{width:15px;height:15px}.lbTwo{grid-template-columns:1fr 1fr}.lbTwo button{color:var(--ac);min-height:42px}#vLearn .lbGap button{min-height:42px}
 #vLearn,#vPrac{gap:0}#vLearn>:nth-child(n+2):not(.lab):not(.tiles):not(.lbTools),#vPrac>:nth-child(n+2):not(.lab):not(.tiles){margin-top:12px}#vLearn>.lab,#vPrac>.lab{margin:12px 2px 0;font-weight:700}#vLearn>.tiles,#vPrac>.tiles{margin-top:6px}#vLearn>.lbTools{margin-top:6px}
 .meTop .seg{width:200px}.meTop .seg button{padding:8px 4px;min-height:38px}.meL{display:flex;justify-content:space-between}
 .gLk{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.gLk button{min-width:0;display:flex;gap:6px;align-items:center;background:rgba(43,34,0,.12);border-radius:10px;padding:0 9px;min-height:36px;color:var(--acTx);text-align:left}.gLk i{font-style:normal;font-size:12px;opacity:.75;flex:none}.gLk b{font-size:13.5px;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1320,7 +1320,7 @@ function rLearn(){
     h='<div class="top"><h2>배우기</h2><span class="lbTop"><button class="pill" id="lbFind">'+ic('find')+'찾기</button><button class="pill" id="lbStar">★ '+starL().length+'</button></span></div>';
     var tc=todayCard(),tg=libGet(tc[0],tc[1]);
     h+='<button class="tcard lbDay" data-card="'+tc[0]+':'+tc[1]+'"><span class="ic">'+ic(tg.c.ic)+'</span><span><small>오늘의 카드 · '+esc(tg.c.n)+'</small><b>'+esc(tg.x[1])+'</b><span class="t">'+esc(tg.x[2])+'</span></span></button>';
-    h+='<div class="lbTools lbTwo"><button id="lbPic">'+ic('eye')+'그림 카드</button><button id="lbGap">'+ic('court')+'빈 곳 찾기</button></div><div class="lbTools lbTwo"><button id="lbSec">'+ic('bulb')+'비밀 모음</button><button id="lbVid">'+ic('play')+'참고 영상</button></div><div class="lab">카드로 · '+tot+'장</div>';
+    h+='<button class="lbReal" id="lbReal">'+ic('play')+'<b>잘 치는 사람과 비교</b><span>영상 6개</span></button><div class="lbTools lbTwo"><button id="lbPic">'+ic('eye')+'그림 카드</button><button id="lbGap">'+ic('court')+'빈 곳 찾기</button></div><div class="lbTools lbTwo"><button id="lbSec">'+ic('bulb')+'비밀 모음</button><button id="lbVid">'+ic('play')+'참고 영상</button></div><div class="lab">카드로 · '+tot+'장</div>';
     h+='<div class="tiles">'+LL.map(function(c){return '<button class="tile" data-cat="'+c.id+'"><span class="ic">'+ic(c.ic)+'</span><b>'+esc(c.n)+'</b><span>'+libCnt(c)+'</span></button>';}).join('')+'</div>';
   } else if(libCat==='?'){
     h='<div class="top"><button class="pill" id="lbBack">'+back+'</button></div><input id="lbQ" class="sbIn" style="text-align:left" placeholder="카드 찾기" value="'+esc(libQ)+'"><div id="lbRes">'+libResHtml()+'</div>';
@@ -1866,6 +1866,7 @@ $('vLearn').onclick=$('vPrac').onclick=function(e){var b=hb(e);if(!b||pracClick(
   var lf=b.getAttribute('data-lvf');if(lf!==null){libLv=lf;rLearn();return;}
   if(b.id==='lbBack'){libCat=null;rLearn();return;}
   if(b.id==='lbFind'){libCat='?';rLearn();var q=$('lbQ');if(q)q.focus();return;}
+  if(b.id==='lbReal'){gmGo('real/?h='+(me().hand==='L'?'L':'R'));return;}
   if(b.id==='lbGap'){GAP.open();return;}
   if(b.id==='lbPic'){PIC.open();return;}
   if(b.id==='lbSec'){secOpen();return;}
